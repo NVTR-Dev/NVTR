@@ -5,11 +5,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Microsoft.Win32;
 
 namespace NvidiaTelemetryReducer
 {
-    // What the tasks need to know about one run.
+    // What the tasks need to know about one run or preview. Each one gets its own, so a preview can't mix up a run.
     internal sealed record RunContext(
         IChangeWriter Writer,
         TargetScope Scope = TargetScope.AfterInstallOnly,
@@ -203,6 +204,38 @@ namespace NvidiaTelemetryReducer
                 log("Heads up: with _NvTopps stopped (#6), NVIDIA App's Automatic Tuning never finishes loading and the Performance tab takes about 10 seconds to show its numbers. If you use Automatic Tuning, you can keep _NvTopps running from #6.", LogSeverity.Info);
             }
             return summary;
+        }
+
+        // What Execute would do with these options right now. Goes through the same tasks, but with a writer that can
+        // only read. Services stay up, and nothing gets backed up, tracked or logged. Fine to call from any thread.
+        public PreviewResult Preview(RunOptions options, CancellationToken cancel = default)
+        {
+            var writer = new PreviewWriter(_hive, cancel);
+            string? refusal = PreInstallRefusal(options);
+            if (refusal != null)
+            {
+                writer.Counts.Failed++;
+                return new PreviewResult(writer.Items, writer.Counts, Array.Empty<string>(), refusal);
+            }
+
+            cancel.ThrowIfCancellationRequested();
+            var run = new RunContext(writer, options, refusal);
+            var roots = GetActiveRoots(run);
+            var skipped = new List<string>();
+            foreach (var t in options.SelectedTasks)
+            {
+                cancel.ThrowIfCancellationRequested();
+                writer.ActiveTaskId = t.Id;
+                try
+                {
+                    if (RunTask(run, t.Id, roots, (_, _) => { }) == false) skipped.Add(t.Id);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    writer.TaskFailed(ex);
+                }
+            }
+            return new PreviewResult(writer.Items, writer.Counts, skipped, null);
         }
 
         // true: it ran, false: skipped, null: no such task.

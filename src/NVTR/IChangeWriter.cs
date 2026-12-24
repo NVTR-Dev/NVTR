@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace NvidiaTelemetryReducer
 {
-    // Everything a task can do.
+    // Everything a task can do. ChangeWriter does it for real, PreviewWriter only says what would happen.
     internal interface IChangeWriter
     {
         // current gives the setting when it's already right, null when the file doesn't have it.
@@ -22,7 +22,7 @@ namespace NvidiaTelemetryReducer
         void RegistryAlreadySet(string subKeyPath, string valueName, string data, RegistryValueKind kind);
     }
 
-    // What has to happen to a file or a registry value.
+    // What has to happen to a file or a registry value. Both writers go by these, so they can't disagree.
     internal sealed record TextPlan(EditResult Result, string Raw, string Updated, Encoding Encoding)
     {
         public static TextPlan Make(byte[] original, Func<string, string> edit, Func<string, bool> isSet)
