@@ -219,10 +219,42 @@ public class WindowLayoutTests
         var box = d.All<ScrollViewer>().Where(v => v.ActualHeight > 100).Select(d.Box).First();
         Rect first = d.All<RichTextBox>().FirstOrDefault() is { } rich
             ? new Rect(rich.TranslatePoint(rich.Document.ContentStart.GetInsertionPosition(LogicalDirection.Forward).GetCharacterRect(LogicalDirection.Forward).TopLeft, (UIElement)d.Root), default(Size))
-            : d.All<TextBox>().Where(t => t.ActualHeight > 0).Select(t => new Rect(t.TranslatePoint(t.GetRectFromCharacterIndex(0).TopLeft, (UIElement)d.Root), default(Size))).First();
-        Assert.InRange(first.Left - box.Left, 15, 17);
-        Assert.True(first.Top - box.Top >= 8, $"Only {first.Top - box.Top:0.0} above");
+            : d.All<TextBox>().Where(t => t.ActualHeight > 0).Select(t => new Rect(t.TranslatePoint(t.GetRectFromCharacterIndex(0).TopLeft, (UIElement)d.Root), default(Size)))
+                .Concat(d.Lines().Select(l => d.Box(l.Element))).Where(r => r.Top > box.Top).MinBy(r => r.Top);
+        Assert.Equal(16, first.Left - box.Left, 1.0);
+        Assert.InRange(first.Top - box.Top, 11, 15);
     });
+
+    // Nobody should notice a change of window: same sizes for the letters and the short buttons.
+    [Fact]
+    public void Every_window_uses_the_same_sizes()
+    {
+        string[] fromMenus = ["about", "guide", "report", "folders", "log"];
+        var sizes = new System.Collections.Concurrent.ConcurrentBag<Size>();
+        foreach (var (name, make) in SampleData.Windows())
+        {
+            Drawn.RunWindow(make, d =>
+            {
+                if (fromMenus.Contains(name)) sizes.Add(new Size(d.Width, d.Height));
+                foreach (var button in d.All<Button>().Where(b => b.Content is string && b.ActualHeight == 34)) Assert.True(button.ActualWidth >= 88, $"{name}: {button.Content}");
+                SameLetters(name, d);
+            });
+        }
+        Assert.Equal(fromMenus.Length, sizes.Count);
+        Assert.Single(sizes.Distinct());
+        foreach (var page in Enum.GetValues<ShellPage>()) Drawn.Run(SampleData.Model(page), d => SameLetters(page.ToString(), d));
+
+        static void SameLetters(string name, Drawn d)
+        {
+            double[] allowed = [12.5, 13, 14, 25];
+            foreach (var line in d.Lines().Where(l => !l.Element.FontFamily.Source.Contains("Icons", StringComparison.Ordinal)))
+                Assert.True(allowed.Contains(line.Element.FontSize), $"{name}: {line.Text} is {line.Element.FontSize}");
+        }
+    }
+
+    [Fact]
+    public void The_report_fits_without_scrolling() => Drawn.RunWindow(SampleData.Windows().First(w => w.Name == "report").Make, d =>
+        Assert.Equal(0, d.All<ScrollViewer>().First(v => v.ActualHeight > 300).ScrollableHeight, 0.5));
 
     [Theory]
     [InlineData("Dark")]

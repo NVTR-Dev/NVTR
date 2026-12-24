@@ -15,8 +15,8 @@
             <GridLength x:Key="StatusWidth">112</GridLength>
 
             <Style x:Key="HeaderText" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
-                <Setter Property="FontSize" Value="12" />
-                <Setter Property="Margin" Value="12,0,12,1.4" />
+                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="Margin" Value="12,0,12,1.05" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
             <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource Ui.Code}">

@@ -152,8 +152,7 @@ re-sign NV_DISP.CAT.
         public UserGuideWindow()
         {
             Title = "User guide";
-            SetSize(820, 660, 560, 420);
-            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            OpenOverOwner();
 
             var guide = TextArea(new RichTextBox
             {
@@ -224,7 +223,7 @@ re-sign NV_DISP.CAT.
                 }
                 else if (line == lines[0] || (char.IsDigit(line[0]) && line.Contains(". ", StringComparison.Ordinal) && open == null))
                 {
-                    blocks.Add(Heading(line, line == lines[0] ? 20 : 16, line == lines[0] ? 0 : 24));
+                    blocks.Add(Heading(line, line == lines[0] ? 25 : 16, line == lines[0] ? 0 : 24));
                 }
                 else if (Subheadings.Contains(line))
                 {
@@ -258,7 +257,7 @@ re-sign NV_DISP.CAT.
         private static Paragraph Heading(string text, double size, double top) => new(new Run(text))
         {
             FontSize = size,
-            LineHeight = size > 14 ? 26 : 20,
+            LineHeight = size switch { 25 => 32, 16 => 26, _ => 20 },
             FontWeight = FontWeights.SemiBold,
             Margin = new Thickness(0, top, 0, 0)
         };

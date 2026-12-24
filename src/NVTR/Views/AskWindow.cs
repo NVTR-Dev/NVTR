@@ -61,7 +61,6 @@ namespace NvidiaTelemetryReducer.Views
                     _answer = choice.Answer;
                     Close();
                 }, main: i == 0);
-                button.MinWidth = 96;
                 button.IsDefault = i == 0;
                 button.IsCancel = i == choices.Length - 1;
                 return button;

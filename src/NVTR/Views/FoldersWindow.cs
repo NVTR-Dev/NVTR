@@ -13,8 +13,7 @@ namespace NvidiaTelemetryReducer.Views
         public FoldersWindow(IEnumerable<FolderList> lists, Action openData, Action openBackups)
         {
             Title = "Folders";
-            SetSize(820, 560, 560, 320);
-            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            OpenOverOwner();
 
             var body = new StackPanel { Margin = new Thickness(16, 12, 16, 14) };
             foreach (var list in lists)

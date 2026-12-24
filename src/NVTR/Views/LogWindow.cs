@@ -21,7 +21,7 @@ namespace NvidiaTelemetryReducer.Views
         public LogWindow(IEnumerable<LogEntry> soFar, Action clear, Action openFile, Action report)
         {
             Title = "Activity log";
-            SetSize(860, 560, 760, 320);
+            OpenOverOwner();
 
             _box = TextArea(new RichTextBox { IsReadOnly = true, IsUndoEnabled = false, FontSize = 13, Padding = new Thickness(11, 0, 11, 0) }, "Activity log");
             _box.SetResourceReference(FontFamilyProperty, "Ui.Mono");
@@ -37,7 +37,7 @@ namespace NvidiaTelemetryReducer.Views
                 {
                     clear();
                     _lines.Clear();
-                    _note.Text = "Cleared here, nvtr.log keeps everything.";
+                    _note.Text = "Cleared here, not in nvtr.log.";
                 }),
                 MakeButton("Copy", Copy),
                 close);

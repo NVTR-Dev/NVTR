@@ -491,7 +491,7 @@ namespace NvidiaTelemetryReducer
                 _logWindow.Activate();
                 return;
             }
-            _logWindow = new LogWindow(_log, _log.Clear, OpenLogFile, ReportIssue) { Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+            _logWindow = new LogWindow(_log, _log.Clear, OpenLogFile, ReportIssue) { Owner = this };
             _logWindow.Closed += (_, _) => _logWindow = null;
             _logWindow.Show();
         }

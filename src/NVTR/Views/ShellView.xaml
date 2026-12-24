@@ -69,7 +69,7 @@
             <CheckBox x:Name="RestorePointBox" TabIndex="0" Content="Make a restore point first" Style="{DynamicResource Ui.Check}" Padding="8,0,0,0"
                       IsChecked="{Binding RestorePointFirst}" IsEnabled="{Binding CanEdit}" />
             <Button x:Name="PrimaryButton" TabIndex="2" DockPanel.Dock="Right" Content="{Binding PrimaryText}" Command="{Binding Primary}"
-                    Style="{DynamicResource Ui.MainButton}" />
+                    Style="{DynamicResource Ui.MainButton}" MinWidth="188" />
             <Button x:Name="UndoButton" TabIndex="1" DockPanel.Dock="Right" Content="{Binding UndoText}" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}"
                     Style="{DynamicResource Ui.PlainButton}" Margin="0,0,8,0" />
         </DockPanel>

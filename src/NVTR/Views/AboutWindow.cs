@@ -32,8 +32,7 @@ namespace NvidiaTelemetryReducer.Views
         public AboutWindow()
         {
             Title = "About NVTR";
-            SetSize(780, 620, 620, 420);
-            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            OpenOverOwner();
 
             var logo = Framed(new Border
             {
@@ -61,6 +60,7 @@ namespace NvidiaTelemetryReducer.Views
 
             var terms = new TextBox { Text = LicenseText, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16, 12, 16, 14) };
             terms.SetResourceReference(StyleProperty, "Ui.PlainText");
+            terms.SetResourceReference(ForegroundProperty, "Ui.Text");
             AutomationProperties.SetName(terms, "License");
             var scroll = new ScrollViewer { Content = terms };
             scroll.SetResourceReference(StyleProperty, "Ui.Scroll");

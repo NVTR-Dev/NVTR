@@ -67,6 +67,13 @@ namespace NvidiaTelemetryReducer.Views
             base.OnClosed(e);
         }
 
+        // The ones that open from the menus, all the same size.
+        protected void OpenOverOwner()
+        {
+            SetSize(820, 620, 760, 420);
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        }
+
         // On a small or very scaled screen the usual size may not fit.
         protected void SetSize(double width, double height, double minWidth, double minHeight)
         {
@@ -183,7 +190,7 @@ namespace NvidiaTelemetryReducer.Views
         // and as padding of the page the box doesn't look at it.
         protected static Section Roomy(FlowDocument document)
         {
-            var inside = new Section { Padding = new Thickness(0, 10, 0, 12) };
+            var inside = new Section { Padding = new Thickness(0, 12, 0, 14) };
             document.PagePadding = new Thickness(0);
             document.Blocks.Add(inside);
             return inside;

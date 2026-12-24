@@ -67,6 +67,7 @@
 
     <Style x:Key="Ui.PlainButton" TargetType="Button">
         <Setter Property="Height" Value="34" />
+        <Setter Property="MinWidth" Value="88" />
         <Setter Property="Padding" Value="16,0" />
         <Setter Property="Background" Value="{DynamicResource Ui.Button}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Ui.ButtonLine}" />
@@ -118,7 +119,6 @@
         </Style.Triggers>
     </Style>
     <Style x:Key="Ui.MainButton" TargetType="Button" BasedOn="{StaticResource Ui.PlainButton}">
-        <Setter Property="MinWidth" Value="188" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Background" Value="{DynamicResource Ui.Green}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Ui.Green}" />
