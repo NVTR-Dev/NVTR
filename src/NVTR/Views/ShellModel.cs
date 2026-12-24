@@ -189,6 +189,8 @@ namespace NvidiaTelemetryReducer.Views
         // Turning it on doesn't start a plugin that's already stopped, only undo does.
         public bool CanChangeTuning => !Busy && NvTopps is { State: not (RowState.Changed or RowState.AlreadySet) };
 
+        public string UndoText => UndoCount > 0 ? $"Undo All Changes ({UndoCount.ToString(CultureInfo.CurrentCulture)})" : "Undo All Changes";
+
         public string UndoHelp => $"Puts back the {Count(UndoCount, "change")} NVTR recorded, newest first. " +
             "Anything that changed since NVTR wrote it (new driver, manual edit) is skipped, not overwritten.";
 

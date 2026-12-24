@@ -331,7 +331,7 @@ public class WindowLayoutTests
         Assert.Equal(dark, Keys(Theme.HighContrast()));
     });
 
-    private static double Contrast(Color a, Color b)
+    internal static double Contrast(Color a, Color b)
     {
         static double Part(byte c)
         {

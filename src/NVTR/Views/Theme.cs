@@ -134,9 +134,9 @@ namespace NvidiaTelemetryReducer.Views
                 brush.Freeze();
                 foreach (string key in keys) colors["Ui." + key] = brush;
             }
-            Add(SystemColors.WindowColor, "Chrome", "List", "Band", "Hover", "Selected", "Button");
-            Add(SystemColors.WindowTextColor, "Text", "Soft", "Line", "Frame", "Rule", "ButtonLine", "New", "Warn", "Bad");
-            Add(SystemColors.HighlightColor, "Green");
+            Add(SystemColors.WindowColor, "Chrome", "List", "Band", "Hover", "Selected", "Button", "ButtonHover", "ButtonDown");
+            Add(SystemColors.WindowTextColor, "Text", "Soft", "Line", "Frame", "Rule", "ButtonLine", "GreenLine", "New", "Warn", "Bad");
+            Add(SystemColors.HighlightColor, "Green", "GreenHover", "GreenDown");
             Add(SystemColors.HighlightTextColor, "OnGreen");
             return colors;
         }

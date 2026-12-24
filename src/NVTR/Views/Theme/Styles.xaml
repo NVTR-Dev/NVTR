@@ -83,23 +83,19 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="4">
-                            <TextBlock x:Name="Label"
-                                       Style="{StaticResource Ui.TextBlock}"
-                                       Text="{TemplateBinding Content}"
-                                       FontWeight="{TemplateBinding FontWeight}"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       Margin="{TemplateBinding Padding}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" />
+                            <views:InkCentered Margin="{TemplateBinding Padding}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               UseLayoutRounding="False">
+                                <TextBlock x:Name="Label"
+                                           Style="{StaticResource Ui.TextBlock}"
+                                           Text="{TemplateBinding Content}"
+                                           FontWeight="{TemplateBinding FontWeight}"
+                                           Foreground="{TemplateBinding Foreground}" />
+                            </views:InkCentered>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Ui.Soft}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Label" Property="Opacity" Value="0.7" />
-                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.55" />
                             <Setter TargetName="Fill" Property="Opacity" Value="0.55" />
@@ -111,6 +107,15 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.ButtonHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.Soft}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.ButtonDown}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="Ui.MainButton" TargetType="Button" BasedOn="{StaticResource Ui.PlainButton}">
         <Setter Property="MinWidth" Value="188" />
@@ -118,6 +123,56 @@
         <Setter Property="Background" Value="{DynamicResource Ui.Green}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Ui.Green}" />
         <Setter Property="Foreground" Value="{DynamicResource Ui.OnGreen}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.GreenHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.GreenLine}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.GreenDown}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.GreenDown}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- A stretch of green that runs along the line. The mask moves by its own width, so it goes from side to side in any window. -->
+    <Style x:Key="Ui.Working" TargetType="ProgressBar">
+        <Setter Property="Height" Value="3" />
+        <Setter Property="IsIndeterminate" Value="True" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Rectangle Fill="{DynamicResource Ui.Green}">
+                        <Rectangle.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <LinearGradientBrush.RelativeTransform>
+                                    <TranslateTransform x:Name="Move" X="-0.3" />
+                                </LinearGradientBrush.RelativeTransform>
+                                <GradientStop Offset="0" Color="Transparent" />
+                                <GradientStop Offset="0" Color="Black" />
+                                <GradientStop Offset="0.3" Color="Black" />
+                                <GradientStop Offset="0.3" Color="Transparent" />
+                            </LinearGradientBrush>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsVisible" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="Run">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="Move" Storyboard.TargetProperty="X" From="-0.3" To="1" Duration="0:0:1.6" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="Run" />
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="Ui.Link" TargetType="Button">

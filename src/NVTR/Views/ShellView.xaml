@@ -97,7 +97,7 @@
                           IsChecked="{Binding RestorePointFirst}" IsEnabled="{Binding CanEdit}" />
                 <Button x:Name="PrimaryButton" TabIndex="2" DockPanel.Dock="Right" Content="{Binding PrimaryText}" Command="{Binding Primary}"
                         Style="{DynamicResource Ui.MainButton}" />
-                <Button x:Name="UndoButton" TabIndex="1" DockPanel.Dock="Right" Content="Undo All Changes" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}"
+                <Button x:Name="UndoButton" TabIndex="1" DockPanel.Dock="Right" Content="{Binding UndoText}" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}"
                         Style="{DynamicResource Ui.PlainButton}" Margin="0,0,8,0" />
             </DockPanel>
         </StackPanel>
@@ -110,5 +110,7 @@
                            AutomationProperties.LiveSetting="Polite" />
             </DockPanel>
         </Border>
+        <ProgressBar x:Name="WorkingLine" Grid.Row="4" VerticalAlignment="Top" Style="{DynamicResource Ui.Working}"
+                     Visibility="{Binding Busy, Converter={StaticResource Show}}" AutomationProperties.Name="Working" />
     </Grid>
 </UserControl>

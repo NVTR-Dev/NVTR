@@ -11,8 +11,13 @@
     <SolidColorBrush x:Key="Ui.Hover" Color="#F1F3EE" />
     <SolidColorBrush x:Key="Ui.Selected" Color="#CFD6C5" />
     <SolidColorBrush x:Key="Ui.Button" Color="#FDFDFC" />
+    <SolidColorBrush x:Key="Ui.ButtonHover" Color="#E1E7D7" />
+    <SolidColorBrush x:Key="Ui.ButtonDown" Color="#CDD5C0" />
     <SolidColorBrush x:Key="Ui.ButtonLine" Color="#B9BDB3" />
     <SolidColorBrush x:Key="Ui.Green" Color="#76B900" />
+    <SolidColorBrush x:Key="Ui.GreenHover" Color="#93DB1F" />
+    <SolidColorBrush x:Key="Ui.GreenDown" Color="#5F9600" />
+    <SolidColorBrush x:Key="Ui.GreenLine" Color="#93DB1F" />
     <SolidColorBrush x:Key="Ui.OnGreen" Color="#10160A" />
     <SolidColorBrush x:Key="Ui.New" Color="#3B6500" />
     <SolidColorBrush x:Key="Ui.Warn" Color="#7D5000" />
