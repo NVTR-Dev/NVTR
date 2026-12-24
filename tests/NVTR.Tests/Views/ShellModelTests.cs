@@ -20,7 +20,7 @@ public class ShellModelTests
     {
         var model = SampleData.Model();
         foreach (var group in model.Tasks.Groups) group.IsOn = false;
-        Assert.Equal(("6 changes", "3 changes", "2 changes"), (model.LoggingResult, model.PluginsResult, model.ReportsResult));
+        Assert.Equal(("6 to change", "3 to change", "2 to change"), (model.LoggingResult, model.PluginsResult, model.ReportsResult));
         Assert.Equal("Enable Basic Settings", model.PrimaryText);
         model.Page = ShellPage.Tasks;
         Assert.Equal("Nothing to apply", model.PrimaryText);
@@ -33,7 +33,7 @@ public class ShellModelTests
         var row = model.Tasks.Rows.Single(r => r.HasOwnCheck);
         model.UsesAutomaticTuning = true;
         Assert.False(row.IsOn);
-        Assert.Equal("2 changes", model.PluginsResult);
+        Assert.Equal("2 to change", model.PluginsResult);
         row.IsOn = true;
         Assert.False(model.UsesAutomaticTuning);
     }

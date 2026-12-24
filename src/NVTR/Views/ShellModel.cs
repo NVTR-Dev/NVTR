@@ -169,7 +169,7 @@ namespace NvidiaTelemetryReducer.Views
         {
             if (Tasks.Checking || Tasks.Groups.Count == 0) return "Checking...";
             var rows = BasicRows(ids).ToList();
-            if (Pending(rows) is > 0 and var n) return Count(n, "change");
+            if (Pending(rows) is > 0 and var n) return $"{n.ToString(CultureInfo.CurrentCulture)} to change";
             return rows.Count == 0 ? "Not found" : AllSet(rows) ? "Done" : "See Tasks";
         }
 

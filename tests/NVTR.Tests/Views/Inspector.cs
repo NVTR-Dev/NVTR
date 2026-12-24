@@ -88,7 +88,10 @@ internal static class Inspector
             double Pixels(double units) => Math.Round(units * scale, MidpointRounding.AwayFromZero);
             box = new Rect(new Point(box.Left + Pixels(line.Left), box.Top + Pixels(line.Top)), new Point(box.Right - Pixels(line.Right), box.Bottom - Pixels(line.Bottom)));
             double left = part.Ink.Left - box.Left, right = box.Right - part.Ink.Right, above = part.Ink.Top - box.Top, below = box.Bottom - part.Ink.Bottom;
-            if (part.Element is not TextBlock { TextWrapping: not TextWrapping.NoWrap } && Almost(left - right, least, 8 * scale) && left < 40 * scale) yield return FormattableString.Invariant($"middle: '{part.Name}' has {left:0.0} left and {right:0.0} right");
+            // A small box with a color of its own and one thing in it: that one goes in the middle, however far it is
+            bool own = around is Border { ActualWidth: < 160, Background: SolidColorBrush { Color.A: > 0 } } && parts.Count(o => box.Contains(o.Ink)) == 1;
+            if (own && Math.Abs(left - right) > least) yield return FormattableString.Invariant($"middle: '{part.Name}' has {left:0.0} left and {right:0.0} right, alone in its box");
+            else if (part.Element is not TextBlock { TextWrapping: not TextWrapping.NoWrap } && Almost(left - right, least, 8 * scale) && left < 40 * scale) yield return FormattableString.Invariant($"middle: '{part.Name}' has {left:0.0} left and {right:0.0} right");
             if (Almost(above - below, least, 8 * scale) && above < 40 * scale && Alone(part, parts, box)) yield return FormattableString.Invariant($"middle: '{part.Name}' has {above:0.0} above and {below:0.0} below");
         }
     }
