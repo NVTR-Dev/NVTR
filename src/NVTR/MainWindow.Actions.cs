@@ -101,7 +101,7 @@ namespace NvidiaTelemetryReducer
                 }
                 finally
                 {
-                    SetBusy(false, "Ready.");
+                    SetBusy(false, "Ready");
                 }
 
                 foreach (var item in report.Items.Where(i => i.State == HistoryState.Problem))
@@ -262,7 +262,7 @@ namespace NvidiaTelemetryReducer
                 string? refusal;
                 SetBusy(true, "Checking the folder...");
                 try { refusal = await Task.Run(() => _engine.WhyPreInstallRefused(prePath)); }
-                finally { SetBusy(false, "Ready."); }
+                finally { SetBusy(false, "Ready"); }
                 if (refusal != null)
                 {
                     AppendLog($"[ERROR] Pre-install folder refused: {refusal}.", LogSeverity.Error);
@@ -379,7 +379,7 @@ namespace NvidiaTelemetryReducer
                 // Busy while waiting, so a second click can't start another run meanwhile.
                 SetBusy(true, "Waiting for NVIDIA apps to close...");
                 try { open = await NvidiaApps.WaitForNvidiaAppsToClose(TimeSpan.FromSeconds(5)); }
-                finally { SetBusy(false, "Ready."); }
+                finally { SetBusy(false, "Ready"); }
             }
         }
 

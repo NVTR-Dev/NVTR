@@ -311,7 +311,7 @@ namespace NvidiaTelemetryReducer
                     _model.Status = "That folder doesn't exist";
                     return;
                 }
-                _model.Status = "Ready.";
+                _model.Status = "Ready";
                 // Reads the DriverStore folder list, so off the UI thread.
                 if (await Task.Run(() => _engine.WhyPreInstallRefused(path)) is { } refusal)
                 {
