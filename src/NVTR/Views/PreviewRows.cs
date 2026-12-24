@@ -10,32 +10,34 @@ namespace NvidiaTelemetryReducer.Views
     {
         private const string NvTopps = "_NvTopps";
 
-        // In the order they show up. The ones that are off by default go last.
-        private static readonly (string Id, string Title, string Description)[] Bands =
+        // Named like in m_w_h's guide, in the order they show up. The ones that are off by default go last.
+        internal static readonly (string Id, string Title, string Description)[] Bands =
         [
-            ("1", "CONF files", "NVIDIA App's message bus log"),
-            ("2", "JSON files", "Log levels in NVIDIA App"),
-            ("3", "NVI installer files", "Log level of NVIDIA App's own installer"),
-            ("4", "Driver service", "Log level of the driver's main service"),
+            ("1", "CONF files", "Log levels of NVIDIA App and the driver"),
+            ("2", "JSON files", "Log levels, added where they're missing"),
+            ("3", "NVI files", "Log levels of NVIDIA's installer"),
+            ("4", "arguments.txt", "Log level of the driver's container service"),
             ("6", "Telemetry plugins", "Stops them loading, the files stay"),
-            ("9", "Registry", "Log levels the driver sets when it installs"),
-            ("10", "Telemetry address", "Where NVIDIA App sends its reports"),
-            ("7", "INF files", "NV_DISP.CAT needs signing again after this"),
-            ("5", "AI server", "Deletes two files, with a backup")
+            ("9", "Registry", "Log levels set by the driver's .INF files"),
+            ("10", "Telemetry endpoint", "The server NVIDIA App sends telemetry to"),
+            ("7", "INF files", "Log levels, but NV_DISP.CAT needs re-signing"),
+            ("5", "AI server (MCP)", "Deletes its two files, with a backup")
         ];
 
         // The longer explanation, for the tooltip.
         private static readonly Dictionary<string, string> Help = new()
         {
-            ["1"] = "Sets \"LogLevel\": 1-6 to 0 in the NVIDIA App and driver .conf files.",
-            ["2"] = "Sets \"logLevel\": 1-6 to 0 in .json files, and adds \"logLevel\": 0 next to \"logSizeLimit\" where it's missing.",
-            ["3"] = "Sets \"LogLevel\" value=\"1-6\" to 0 in the installer .nvi files. Keeps the file encoding.",
-            ["4"] = @"Sets -l 1-6 to -l 0 in Display.NvContainer\arguments.txt.",
-            ["5"] = "Deletes McpServerPlugin.dll and NvAppMcpServer.exe, the NVIDIA App AI server. Backed up first.",
-            ["6"] = "Stops NVIDIA's _NvGSTPlugin, _NvTopps and _DisplayDriverRAS telemetry plugins. Other NVIDIA plugins aren't touched.",
-            ["7"] = "LogLevel 0 in the driver .INF, adds the missing LogLevel lines and sets -r -l # -p to 0. You'll need to re-sign NV_DISP.CAT.",
-            ["9"] = @"LogLevel 0 for NvcDispCorePlugin and Watchdog, and -l 0 in the Watchdog\Session parameters. No .INF edits needed.",
-            ["10"] = "Replaces prod.otel.kaizen.nvidia.com with 0.0.0.0 in NvTelemetry.json and NVIDIA App's config.json. Leaves ops-gx.nvidia.com alone."
+            ["1"] = "Changes \"LogLevel\" from 1-6 to 0 in the .conf files of NVIDIA App and the driver. At 0 only the most serious errors get logged.",
+            ["2"] = "Changes \"LogLevel\" from 1-6 to 0 in the .json files of NVIDIA App and the driver, and adds \"logLevel\": 0 after \"logSizeLimit\" where it's missing. In product-config.json it changes \"level\" from \"debug\" to \"error\".",
+            ["3"] = "Changes \"LogLevel\" from 1-6 to 0 in the .nvi files that NVIDIA's installer uses.",
+            ["4"] = @"Changes -l from 1-6 to 0 in Display.NvContainer\arguments.txt, for NVDisplay.ContainerLocalSystem.",
+            ["5"] = "Deletes McpServerPlugin.dll and NvAppMcpServer.exe, which are NVIDIA App's AI server. They get backed up first.",
+            ["6"] = "_NvGSTPlugin is the Game Session Telemetry plugin, _DisplayDriverRAS is the NVIDIA Services Telemetry plugin and _NvTopps does both driver diagnostics and telemetry. " +
+                "To stop them, NVTR sets DisableLoad to 1 in the registry. It can also delete their DLLs. _NvMsgBusBroadcast and NvProfileUpdaterPlugin aren't touched, they aren't telemetry.",
+            ["7"] = "Changes LogLevel from 1-6 to 0 in the driver's .INF files, adds it to the log entries that don't have it and changes -r -l # -p to -r -l 0 -p. " +
+                "This breaks the driver's signature: NV_DISP.CAT has to be re-signed before you install it.",
+            ["9"] = @"Sets LogLevel to 0 for NvcDispCorePlugin and Watchdog, and -l to 0 in Watchdog\Session. The driver's .INF files set these when it installs. Changing them here needs no re-signing.",
+            ["10"] = @"Replaces prod.otel.kaizen.nvidia.com with 0.0.0.0 in NvTelemetry.json and in NVIDIA App's www\assets\config\config.json. Signed .js files and ops-gx.nvidia.com aren't touched."
         };
 
         // Same order as PluginCleanupMode.
@@ -192,7 +194,9 @@ namespace NvidiaTelemetryReducer.Views
                     HasOwnCheck = isNvTopps,
                     IsOn = !isNvTopps || stopNvTopps,
                     Note = isNvTopps ? "Automatic Tuning might not work" : null,
-                    NoteHelp = "On by default, like m_w_h's guide. There's less telemetry, but NVIDIA App's Automatic Tuning might not work, and the Performance tab can take about 10 seconds to show its numbers. If you'd rather keep Automatic Tuning, undo all changes, turn this off and apply again."
+                    NoteHelp = "Checked, NVTR stops it, like m_w_h's guide says. There's less telemetry, but no diagnostics either, and that can affect what uses them: " +
+                        "NVIDIA App's Automatic Tuning might not work, and its Performance tab can take about 10 seconds to show its numbers. " +
+                        "If you'd rather keep Automatic Tuning, undo all changes, uncheck this and apply again."
                 });
             }
             // The one with its own checkbox last, away from the two without.
@@ -218,7 +222,7 @@ namespace NvidiaTelemetryReducer.Views
             item.State == PreviewState.Unexpected && (item.Target == PreviewTarget.File || item.ValueName != null);
 
         private static string WhatIsMissing(PreviewItem item) =>
-            !LacksTheSetting(item) ? "Not found" : item.TaskId == "10" ? "No address" : "No log level";
+            !LacksTheSetting(item) ? "Not found" : item.TaskId == "10" ? "No endpoint" : "No log level";
 
         private static string LastOf(string path) => path[(path.LastIndexOf('\\') + 1)..];
 

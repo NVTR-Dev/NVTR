@@ -6,11 +6,12 @@
     <Grid>
         <ScrollViewer x:Name="StepsPage" Style="{DynamicResource Ui.Scroll}">
             <StackPanel Width="680" Margin="32,26" HorizontalAlignment="Left">
-                <TextBlock Style="{DynamicResource Ui.Title}" Text="Change an installer before you run it" />
-                <TextBlock Style="{DynamicResource Ui.SoftText}" Text="NVIDIA's files get installed with the log levels already turned down." Margin="0,6,0,0" />
+                <TextBlock Style="{DynamicResource Ui.Title}" Text="Change an NVIDIA installer before you run it" />
+                <TextBlock Style="{DynamicResource Ui.SoftText}" Text="Its files get installed with log level 0 and the telemetry endpoint replaced with 0.0.0.0." Margin="0,6,0,0" />
                 <Border x:Name="StepsBox" BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource Ui.Frame}" Margin="0,22,0,0">
                     <Grid>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
@@ -30,16 +31,25 @@
                                         Background="{DynamicResource Ui.Band}" CornerRadius="0,0,0,0">
                                     <TextBlock Style="{DynamicResource Ui.Strong}" Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Pick that folder. NVTR lists what it would change, like in Tasks." Margin="60,0,16,0" VerticalAlignment="Center" />
+                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Pick that folder, the one with setup.exe in it. NVTR shows every change it would make." Margin="60,0,16,0" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
-                        <Border Grid.Row="2" Height="44" BorderThickness="0,0,0,0" BorderBrush="{DynamicResource Ui.Frame}">
+                        <Border Grid.Row="2" Height="45" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Frame}">
+                            <Grid>
+                                <Border Width="44" HorizontalAlignment="Left" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Ui.Frame}"
+                                        Background="{DynamicResource Ui.Band}" CornerRadius="0,0,0,0">
+                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Apply the changes, then run setup.exe from that same folder." Margin="60,0,16,0" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Border Grid.Row="3" Height="44" BorderThickness="0,0,0,0" BorderBrush="{DynamicResource Ui.Frame}">
                             <Grid>
                                 <Border Width="44" HorizontalAlignment="Left" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Ui.Frame}"
                                         Background="{DynamicResource Ui.Band}" CornerRadius="0,0,0,3">
-                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Apply the changes, then run setup.exe from the same folder." Margin="60,0,16,0" VerticalAlignment="Center" />
+                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Once it's installed, use Basic Mode for the telemetry plugins and the registry." Margin="60,0,16,0" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
                     </Grid>

@@ -206,7 +206,7 @@ public class WindowLayoutTests
             }
             CheckBox In(string name) => d.All<CheckBox>().First(b => System.Windows.Automation.AutomationProperties.GetName(b) == name);
             Assert.Equal("green check", Look(In("CONF files")));
-            Assert.Equal("empty x", Look(In("AI server")));
+            Assert.Equal("empty x", Look(In("AI server (MCP)")));
             Assert.Equal("green dash", Look(In("All tasks")));
             Assert.Equal("empty", Look((CheckBox)d.Named("RestorePointBox")));
         });

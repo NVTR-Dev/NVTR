@@ -127,7 +127,7 @@ public class PreviewRowsTests
             new("6", PreviewTarget.Registry, PreviewState.Unexpected, Service),
             new("9", PreviewTarget.Registry, PreviewState.Unexpected, Service + @"\Watchdog\Session") { ValueName = "Parameters" }]);
         string Status(string id) => groups.Single(g => g.Id == id).Rows.Single().Status;
-        Assert.Equal(("No log level", "No address", "Not found", "No log level"), (Status("1"), Status("10"), Status("6"), Status("9")));
+        Assert.Equal(("No log level", "No endpoint", "Not found", "No log level"), (Status("1"), Status("10"), Status("6"), Status("9")));
         Assert.Contains("without the setting", groups[0].Rows[0].Details);
 
         var row = groups[0].Rows[0];

@@ -58,18 +58,18 @@ internal static class SampleData
 
     public static List<TaskGroup> Groups() =>
     [
-        Group("1", "CONF files", "NVIDIA App's message bus log",
+        Group("1",
             Row("messagebus.conf", "\"LogLevel\": 4", "\"LogLevel\": 0", App + "messagebus.conf")),
-        Group("2", "JSON files", "Log levels in NVIDIA App",
+        Group("2",
             Row("product-config.json", "\"level\": \"debug\"", "\"level\": \"error\"", App + "product-config.json"),
             Row("NvTelemetry.json", "Not set", "\"logLevel\": 0", App + "NvTelemetry.json")),
-        Group("3", "NVI installer files", "Log level of NVIDIA App's own installer",
+        Group("3",
             Row("ShadowPlay.nvi", "value=\"3\"", "value=\"0\"", App + "ShadowPlay.nvi")),
-        Group("4", "Driver service", "Log level of the driver's main service",
+        Group("4",
             Row("arguments.txt", "-l 3", "-l 0", @"C:\Windows\System32\DriverStore\FileRepository\nv_dispi.inf_amd64\Display.NvContainer\arguments.txt")),
         new TaskGroup
         {
-            Id = "6", Title = "Telemetry plugins", Description = "Stops them loading, the files stay",
+            Id = "6", Title = Band("6").Title, Description = Band("6").Description,
             Modes = ["Don't load them", "Delete their files", "Do both"]
         }.Add(
             Row("_NvGSTPlugin", "Loads", "Doesn't load", Service + "_NvGSTPlugin"),
@@ -79,19 +79,22 @@ internal static class SampleData
                 Name = "_NvTopps", Before = "Loads", After = "Doesn't load", FullPath = Service + "_NvTopps",
                 HasOwnCheck = true, Note = "Automatic Tuning might not work"
             }),
-        Group("9", "Registry", "Log levels the driver sets when it installs",
+        Group("9",
             Row("NvcDispCorePlugin", "LogLevel = 3", "LogLevel = 0", Service + @"Parameters\LocalSystem\NvcDispCorePlugin"),
             Row(@"Watchdog\Session", "-r -l 0 -p", "-r -l 0 -p", Service + @"Parameters\LocalSystem\Watchdog\Session", RowState.AlreadySet)),
-        Group("10", "Telemetry address", "Where NVIDIA App sends its reports",
+        Group("10",
             Row("NvTelemetry.json", Endpoint, "0.0.0.0", App + "NvTelemetry.json"),
             Row("config.json", Endpoint, "0.0.0.0", App + @"www\assets\config\config.json")),
-        Off(Group("5", "AI server", "Deletes two files, with a backup",
+        Off(Group("5",
             Row("McpServerPlugin.dll", "Installed", "Deleted", App + @"Plugins\aiuser\McpServerPlugin.dll"),
             Row("NvAppMcpServer.exe", "Installed", "Deleted", App + @"McpServer\NvAppMcpServer.exe")))
     ];
 
-    private static TaskGroup Group(string id, string title, string description, params ChangeRow[] rows) =>
-        new TaskGroup { Id = id, Title = title, Description = description }.Add(rows);
+    // With the app's own names, so the tests measure what people see.
+    private static (string Id, string Title, string Description) Band(string id) => PreviewRows.Bands.First(b => b.Id == id);
+
+    private static TaskGroup Group(string id, params ChangeRow[] rows) =>
+        new TaskGroup { Id = id, Title = Band(id).Title, Description = Band(id).Description }.Add(rows);
 
     private static TaskGroup Off(TaskGroup group)
     {

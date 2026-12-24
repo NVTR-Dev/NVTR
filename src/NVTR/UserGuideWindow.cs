@@ -47,7 +47,8 @@ namespace NvidiaTelemetryReducer
   Select a row to see its full path.
 - Extracted installer does the same with an NVIDIA installer before you
   install it. Extract it with 7-Zip, pick the folder, click "Apply" and run
-  setup.exe from that folder.
+  setup.exe from that folder. Then use Basic Mode or Tasks: the telemetry
+  plugins and the registry can only be changed once the driver is installed.
 - "Also change the installed driver and app" does both at once.
 - Tools > Theme and Tools > Text size change how NVTR looks.
 - Keyboard: Ctrl+Tab changes tabs, the arrows move through the list and Space
@@ -62,8 +63,9 @@ Logging Configuration (PRE/POST)
      Replaces "LogLevel": 1-6 with 0 in NVIDIA .CONF files.
 -  #2 JSON Files (Default: ON)
      Inserts "logLevel": 0 after "logSizeLimit" when missing in the same
-     object, and replaces "LogLevel"/"logLevel": 1-6 with 0.
--  #3 NVI Installer Files (Default: ON)
+     object, and replaces "LogLevel"/"logLevel": 1-6 with 0. In
+     product-config.json it replaces "level": "debug" with "error".
+-  #3 NVI Files (Default: ON)
      Replaces "LogLevel" value="1-6" with "0" (preserves UTF-16/UTF-8).
 -  #4 Display.NvContainer arguments.txt (Default: ON, Admin)
      Replaces multiline -l <1-6> entries with -l 0 (CRLF-safe). When

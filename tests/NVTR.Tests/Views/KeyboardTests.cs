@@ -44,8 +44,8 @@ public class KeyboardTests
     [Theory]
     [InlineData("Basic", "Basic Mode > I use Automatic Tuning in NVIDIA App > See each change in Tasks > " +
         "Make a restore point first > Undo All Changes (3) > Enable Basic Settings > CoffeeButton > _File")]
-    [InlineData("Tasks", "Tasks > All tasks > CONF files > JSON files > NVI installer files > Driver service > Telemetry plugins > " +
-        "How to stop the plugins > _NvTopps > Registry > Telemetry address > AI server > Full path of the selected row > " +
+    [InlineData("Tasks", "Tasks > All tasks > CONF files > JSON files > NVI files > arguments.txt > Telemetry plugins > " +
+        "How to stop the plugins > _NvTopps > Registry > Telemetry endpoint > AI server (MCP) > Full path of the selected row > " +
         "Make a restore point first > Undo All Changes (3) > Apply 11 Changes > CoffeeButton > _File")]
     [InlineData("Installer", "Extracted installer > Installer folder > Browse... > Undo All Changes (3) > CoffeeButton > _File")]
     public void Tab_goes_the_way_it_reads(string page, string expected)

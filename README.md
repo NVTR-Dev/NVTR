@@ -39,6 +39,8 @@ install it:
 1. Extract the installer to a folder, for example with 7-Zip.
 2. Pick that folder and click "Apply".
 3. Run `setup.exe` from the same folder.
+4. Use Basic Mode or Tasks afterwards. The telemetry plugins and the registry can
+   only be changed once the driver is installed.
 
 To change your installed driver and NVIDIA App at the same time, check "Also
 change the installed driver and app".
@@ -54,13 +56,13 @@ NVIDIA's log levels go from 0 to 6. At 0 it only logs the most serious errors.
 |---|---|---|---|
 | **#1** CONF files | Sets the log level to 0 in `.conf` files | Installed, installer | On |
 | **#2** JSON files | Same for `.json` files. Adds `logLevel` where it's missing, and changes `debug` to `error` in `product-config.json` | Installed, installer | On |
-| **#3** NVI installer files | Same for `.nvi` files | Installed, installer | On |
-| **#4** Driver service | Sets the log level (`-l`) to 0 in `arguments.txt`, for the driver's container service | Installed, installer | On |
-| **#5** AI server | Removes NVIDIA App's AI server: `McpServerPlugin.dll` and `NvAppMcpServer.exe` | Installed | Off |
+| **#3** NVI files | Same for `.nvi` files | Installed, installer | On |
+| **#4** arguments.txt | Sets the log level (`-l`) to 0 in `arguments.txt`, for the driver's container service | Installed, installer | On |
+| **#5** AI server (MCP) | Removes NVIDIA App's AI server: `McpServerPlugin.dll` and `NvAppMcpServer.exe` | Installed | Off |
 | **#6** Telemetry plugins | Stops `_NvGSTPlugin`, `_NvTopps` and `_DisplayDriverRAS` from loading | Installed | On |
 | **#7** INF files | Sets the log levels to 0 in the driver's `.inf` files | Installer | Off |
 | **#9** Registry | Sets the log levels to 0 in the registry, without touching `.inf` files | Installed | On |
-| **#10** Telemetry address | Replaces `prod.otel.kaizen.nvidia.com` with `0.0.0.0` in `NvTelemetry.json` and NVIDIA App's `www\assets\config\config.json` | Installed, installer | On |
+| **#10** Telemetry endpoint | Replaces `prod.otel.kaizen.nvidia.com` with `0.0.0.0` in `NvTelemetry.json` and NVIDIA App's `www\assets\config\config.json` | Installed, installer | On |
 
 Some details:
 
