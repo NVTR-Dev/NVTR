@@ -46,6 +46,8 @@ internal static class SampleData
             new("Extracted installer", [], "No folder picked."),
             new("Settings", [@"C:\Users\Someone\AppData\Local\NvidiaTelemetryReducer\settings.json"], "")
         ], () => { }, () => { })),
+        ("question", () => new AskWindow("Files or registry values changed.\n\nRestart the NVIDIA services now?", "Restart NVIDIA services",
+            System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question)),
         ("log", () => new LogWindow(
         [
             new("14:32:05", "Session started", LogSeverity.Header),

@@ -45,7 +45,7 @@ namespace NvidiaTelemetryReducer
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
             var body = new StackPanel { Margin = new Thickness(16, 12, 16, 16) };
-            body.Children.Add(SoftText($"Makes a .txt with your NVTR version, Windows and .NET info, your settings, this session's log and the last 200 lines of nvtr.log. Attach it to a GitHub issue ({AppInfo.GitHubUrl}) or post it in the Guru3D thread."));
+            body.Children.Add(SoftText("Makes a .txt with your NVTR version, Windows and .NET info, your settings, this session's log and the last 200 lines of nvtr.log. Attach it to an issue on GitHub or post it in the Guru3D thread. Both are in the Help menu."));
 
             body.Children.Add(Text("What's wrong? (optional)", "Ui.Strong", 14));
             _descriptionBox = AnswerBox(96, "What's wrong?");
@@ -99,12 +99,12 @@ namespace NvidiaTelemetryReducer
             try
             {
                 Clipboard.SetText(GenerateReport());
-                MessageBox.Show(this, "Report copied.", "Copied",
+                AskWindow.Show(this, "Report copied.", "Copied",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Could not copy report to clipboard: {ex.Message}", "Clipboard Error",
+                AskWindow.Show(this, $"Could not copy report to clipboard: {ex.Message}", "Couldn't copy it",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
@@ -133,9 +133,9 @@ namespace NvidiaTelemetryReducer
                 SavedReportPath = dlg.FileName;
                 LogFile.TryAppendRawLogLine($"[INFO] Issue diagnostic report exported: {dlg.FileName}");
 
-                var open = MessageBox.Show(this,
+                var open = AskWindow.Show(this,
                     $"Saved to:\n{dlg.FileName}\n\nShow it in Explorer?",
-                    "Report Saved",
+                    "Report saved",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Information);
 
@@ -158,7 +158,7 @@ namespace NvidiaTelemetryReducer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Failed to save report: {ex.Message}", "Save Error",
+                AskWindow.Show(this, $"Failed to save report: {ex.Message}", "Couldn't save it",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

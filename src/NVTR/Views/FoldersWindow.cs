@@ -20,18 +20,19 @@ namespace NvidiaTelemetryReducer.Views
             foreach (var list in lists)
             {
                 body.Children.Add(Text(list.Title, "Ui.Strong", body.Children.Count == 0 ? 0 : 18));
-                if (list.Paths.Count == 0) body.Children.Add(SoftText(list.WhenEmpty, 2));
-                foreach (string path in list.Paths)
+                if (list.Paths.Count == 0)
                 {
-                    var box = new TextBox { Text = path, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) };
-                    box.SetResourceReference(StyleProperty, "Ui.PlainText");
-                    body.Children.Add(box);
+                    body.Children.Add(SoftText(list.WhenEmpty, -2));
+                    continue;
                 }
+                var box = new TextBox { Text = string.Join("\n", list.Paths), IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
+                box.SetResourceReference(StyleProperty, "Ui.PlainText");
+                body.Children.Add(box);
             }
 
             var scroll = new ScrollViewer { Content = body };
             scroll.SetResourceReference(StyleProperty, "Ui.Scroll");
-            var close = MakeButton("Close", Close, main: true);
+            var close = MakeButton("Close", Close);
             close.IsCancel = true;
             Content = Page(Framed(scroll), null, MakeButton("Open NVTR's folder", openData), MakeButton("Open backups", openBackups), close);
         }

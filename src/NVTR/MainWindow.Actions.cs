@@ -42,7 +42,7 @@ namespace NvidiaTelemetryReducer
             await CheckAsync();
             await OfferServiceStartAsync();
 
-            if (ledgerMessage != null) MessageBox.Show(this, ledgerMessage, title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            if (ledgerMessage != null) AskWindow.Show(this, ledgerMessage, title, MessageBoxButton.OK, MessageBoxImage.Warning);
             else if (_checkOldHistory) OfferCleanStart();
             else OfferReapply();
         }
@@ -56,7 +56,7 @@ namespace NvidiaTelemetryReducer
                 if (left.Count == 0) return;
 
                 AppendLog($"[WARN] Still stopped since an earlier run: {string.Join(", ", left)}.", LogSeverity.Warning);
-                var answer = MessageBox.Show(this, StoppedServices.Question(left), "NVIDIA services stopped",
+                var answer = AskWindow.Show(this, StoppedServices.Question(left), "NVIDIA services stopped",
                     MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (answer != MessageBoxResult.Yes)
                 {
@@ -77,7 +77,7 @@ namespace NvidiaTelemetryReducer
                 }
                 if (!running)
                 {
-                    MessageBox.Show(this, "Some services didn't start, the Activity Log says which ones. Restarting Windows usually fixes it.",
+                    AskWindow.Show(this, "Some services didn't start, the Activity Log says which ones. Restarting Windows usually fixes it.",
                         "NVIDIA services stopped", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
@@ -114,7 +114,7 @@ namespace NvidiaTelemetryReducer
 
                 if (CleanStart.Question(report) is { } question)
                 {
-                    var answer = MessageBox.Show(this, question, "Start clean?", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    var answer = AskWindow.Show(this, question, "Start clean?", MessageBoxButton.YesNo, MessageBoxImage.Question);
                     if (answer == MessageBoxResult.Yes && await ReadyToUndoAsync())
                     {
                         await RunUndoAsync("\n\nNow pick your tasks and apply them again.");
@@ -122,7 +122,7 @@ namespace NvidiaTelemetryReducer
                 }
                 else if (CleanStart.UntrackedNote(_lastVersion, report) is { } note)
                 {
-                    MessageBox.Show(this, note, "Updated from an older NVTR", MessageBoxButton.OK, MessageBoxImage.Information);
+                    AskWindow.Show(this, note, "Updated from an older NVTR", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
@@ -141,7 +141,7 @@ namespace NvidiaTelemetryReducer
                 if (DriverUpdate.Question(_lastDriver, driver, DriverUpdate.TasksToReapply(_engine.Tasks)) is not { } question) return;
 
                 AppendLog($"NVIDIA driver changed since the last run: {_lastDriver} -> {driver}.", LogSeverity.Info);
-                var answer = MessageBox.Show(this, question, "NVIDIA driver changed", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                var answer = AskWindow.Show(this, question, "NVIDIA driver changed", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (answer == MessageBoxResult.Yes)
                 {
                     // A finished run saves the new driver. If this one gets cancelled, it asks again next time.
@@ -181,11 +181,12 @@ namespace NvidiaTelemetryReducer
             if (_isBusy)
             {
                 e.Cancel = true;
-                MessageBox.Show(this,
+                // Once it's done not closing, a window in the middle of that can't open another one.
+                Dispatcher.BeginInvoke(() => AskWindow.Show(this,
                     "NVTR is still working. It'll finish in a moment and start NVIDIA's services again.",
                     "Still working",
                     MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                    MessageBoxImage.Information));
                 return;
             }
 
@@ -212,7 +213,7 @@ namespace NvidiaTelemetryReducer
 
                 if (!Elevation.IsAdmin())
                 {
-                    MessageBox.Show(this,
+                    AskWindow.Show(this,
                         "Your settings are saved, but applying them needs admin rights. Run NVTR as administrator and click Enable Basic Settings again.",
                         "Admin rights needed",
                         MessageBoxButton.OK,
@@ -233,7 +234,7 @@ namespace NvidiaTelemetryReducer
                 : _engine.Tasks.Where(t => t.Enabled && PreviewRows.AppliesTo(t, scope)).ToList();
             if (selected.Count == 0)
             {
-                MessageBox.Show(this, "Turn on at least one task first.", "Nothing selected",
+                AskWindow.Show(this, "Turn on at least one task first.", "Nothing selected",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
@@ -242,14 +243,14 @@ namespace NvidiaTelemetryReducer
             if (NewerLedgerMessage() is { } newer)
             {
                 AppendLog("[ERROR] Not running: " + newer, LogSeverity.Error);
-                MessageBox.Show(this, newer, "Newer NVTR needed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                AskWindow.Show(this, newer, "Newer NVTR needed", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             string prePath = _preInstallPath;
             if (scope == TargetScope.PreInstallOnly && (string.IsNullOrWhiteSpace(prePath) || !Directory.Exists(prePath)))
             {
-                MessageBox.Show(this, "Pick the extracted installer folder first.",
+                AskWindow.Show(this, "Pick the extracted installer folder first.",
                     "No folder picked", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -265,7 +266,7 @@ namespace NvidiaTelemetryReducer
                 if (refusal != null)
                 {
                     AppendLog($"[ERROR] Pre-install folder refused: {refusal}.", LogSeverity.Error);
-                    MessageBox.Show(this,
+                    AskWindow.Show(this,
                         $"That folder can't be used: {refusal}. Pick the folder you extracted the NVIDIA installer to.",
                         "Wrong folder", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
@@ -277,7 +278,7 @@ namespace NvidiaTelemetryReducer
 
             if (needsAdmin && !Elevation.IsAdmin())
             {
-                MessageBox.Show(this,
+                AskWindow.Show(this,
                     "Some of the selected tasks need admin rights. Run NVTR as administrator, or turn those tasks off.",
                     "Admin rights needed", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
@@ -294,9 +295,9 @@ namespace NvidiaTelemetryReducer
                 var rp = await CreateRestorePointAsync();
                 if (!rp.Success)
                 {
-                    var goOn = MessageBox.Show(this,
+                    var goOn = AskWindow.Show(this,
                         $"The restore point wasn't created:\n{rp.Message}\n\nRun anyway without one?",
-                        "System Restore Point",
+                        "No restore point",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Warning);
                     if (goOn != MessageBoxResult.Yes) return;
@@ -324,7 +325,7 @@ namespace NvidiaTelemetryReducer
             {
                 AppendLog($"[ERROR] Unhandled failure: {ex.Message}", LogSeverity.Error);
                 LogFile.TryAppendCrashLog($"ExecuteSelectedTasksAsync ({sourceLabel})", ex);
-                MessageBox.Show(this, ex.Message, "Execution Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                AskWindow.Show(this, ex.Message, "The run stopped", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -345,7 +346,7 @@ namespace NvidiaTelemetryReducer
 
             if (counts.ProblemText() is { } problems)
             {
-                MessageBox.Show(this, problems, "Finished with problems", MessageBoxButton.OK, MessageBoxImage.Warning);
+                AskWindow.Show(this, problems, "Finished with problems", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             if (summary.LiveSystemModified && !summary.ServicesRestarted)
             {
@@ -361,7 +362,7 @@ namespace NvidiaTelemetryReducer
             {
                 if (open.Count == 0) return true;
 
-                var answer = MessageBox.Show(this,
+                var answer = AskWindow.Show(this,
                     $"Please close {string.Join(" and ", open)} first.\n\n" +
                     "NVTR changes files they use, and while they're open they can lock them or write their own settings back over the changes.\n\n" +
                     "Close them, then click OK. Cancel stops here.",
@@ -384,7 +385,7 @@ namespace NvidiaTelemetryReducer
 
         private async Task OfferServiceRestartAsync()
         {
-            var result = MessageBox.Show(this,
+            var result = AskWindow.Show(this,
                 "Files or registry values changed.\n\nRestart the NVIDIA services now?",
                 "Restart NVIDIA services",
                 MessageBoxButton.YesNo,
@@ -409,11 +410,10 @@ namespace NvidiaTelemetryReducer
             int pending = _engine.Ledger.Counts().Pending;
             if (pending == 0 || !await ReadyToUndoAsync()) return;
 
-            var confirm = MessageBox.Show(this,
-                $"Undo {pending} tracked change(s)?\n\n" +
+            var confirm = AskWindow.Show(this,
                 "Files and registry values go back to how they were before NVTR changed them, newest first. " +
                 "Anything that changed since NVTR wrote it (a new driver, a manual edit) is skipped, not overwritten.",
-                "Undo All Changes",
+                $"Undo {ShellModel.Count(pending, "change")}?",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes) return;
@@ -425,7 +425,7 @@ namespace NvidiaTelemetryReducer
         {
             if (!Elevation.IsAdmin())
             {
-                MessageBox.Show(this,
+                AskWindow.Show(this,
                     "Undo changes NVIDIA files and registry values, so it needs admin rights. Run NVTR as administrator and try again.",
                     "Admin rights needed", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
@@ -447,7 +447,7 @@ namespace NvidiaTelemetryReducer
             {
                 AppendLog($"[ERROR] Undo failed: {ex.Message}", LogSeverity.Error);
                 LogFile.TryAppendCrashLog("RunUndoAsync", ex);
-                MessageBox.Show(this, ex.Message, "Undo Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                AskWindow.Show(this, ex.Message, "Undo stopped", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -470,7 +470,7 @@ namespace NvidiaTelemetryReducer
             {
                 result += "\n\nThe Activity Log has the details for each one.";
             }
-            MessageBox.Show(this, result + whatNext, "Undo Finished", MessageBoxButton.OK,
+            AskWindow.Show(this, result + whatNext, "Undo finished", MessageBoxButton.OK,
                 summary.Failed > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
 
             if (summary.LiveSystemModified && !summary.ServicesRestarted)
@@ -504,10 +504,10 @@ namespace NvidiaTelemetryReducer
 
             if (result.ProtectionDisabled)
             {
-                var open = MessageBox.Show(this,
+                var open = AskWindow.Show(this,
                     "System Protection looks turned off for the system drive, so Windows can't create a restore point.\n\n" +
                     "Open System Protection settings to turn it on?",
-                    "System Protection Is Off",
+                    "System Protection is off",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
                 if (open == MessageBoxResult.Yes)
@@ -528,7 +528,7 @@ namespace NvidiaTelemetryReducer
             catch (Exception ex)
             {
                 AppendLog($"[RP] Could not open System Protection settings: {ex.Message}", LogSeverity.Warning);
-                MessageBox.Show(this, ex.Message, "Open System Protection Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                AskWindow.Show(this, ex.Message, "Couldn't open System Protection", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

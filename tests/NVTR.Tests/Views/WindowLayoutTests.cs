@@ -208,6 +208,22 @@ public class WindowLayoutTests
         Assert.Equal(d.Height - 16, buttons[0].Bottom, 0.5);
     });
 
+    // The text starts 17 from the edge of its box (16 and the line), with some room above.
+    [Theory]
+    [InlineData("about")]
+    [InlineData("guide")]
+    [InlineData("folders")]
+    [InlineData("log")]
+    public void Every_window_starts_its_text_in_the_same_place(string name) => Drawn.RunWindow(SampleData.Windows().First(w => w.Name == name).Make, d =>
+    {
+        var box = d.All<ScrollViewer>().Where(v => v.ActualHeight > 100).Select(d.Box).First();
+        Rect first = d.All<RichTextBox>().FirstOrDefault() is { } rich
+            ? new Rect(rich.TranslatePoint(rich.Document.ContentStart.GetInsertionPosition(LogicalDirection.Forward).GetCharacterRect(LogicalDirection.Forward).TopLeft, (UIElement)d.Root), default(Size))
+            : d.All<TextBox>().Where(t => t.ActualHeight > 0).Select(t => new Rect(t.TranslatePoint(t.GetRectFromCharacterIndex(0).TopLeft, (UIElement)d.Root), default(Size))).First();
+        Assert.InRange(first.Left - box.Left, 15, 17);
+        Assert.True(first.Top - box.Top >= 8, $"Only {first.Top - box.Top:0.0} above");
+    });
+
     [Theory]
     [InlineData("Dark")]
     [InlineData("Light")]
@@ -222,6 +238,9 @@ public class WindowLayoutTests
             Assert.True(ratio >= 4.5, $"{text} on {back} is {ratio:0.00}");
         }
         Assert.True(Contrast(Of("Ui.OnGreen"), Of("Ui.Green")) >= 4.5);
+        // The menu item under the mouse: easy to read and easy to tell from the rest
+        Assert.True(Contrast(Of("Ui.OnMenuPick"), Of("Ui.MenuPick")) >= 4.5);
+        Assert.True(Contrast(Of("Ui.MenuPick"), Of("Ui.Chrome")) >= 1.25);
         // What tells a checkbox that's off from the background
         foreach (string back in new[] { "Ui.Chrome", "Ui.List", "Ui.Band" }) Assert.True(Contrast(Of("Ui.Soft"), Of(back)) >= 3);
     }, theme);
@@ -377,7 +396,9 @@ public class WindowLayoutTests
     [Fact]
     public void Every_address_in_the_guide_is_a_link() => Drawn.RunWindow(() => new UserGuideWindow(), d =>
     {
-        var links = ((Paragraph)d.All<RichTextBox>().Single().Document.Blocks.FirstBlock).Inlines.OfType<Hyperlink>().ToList();
+        static IEnumerable<Hyperlink> Links(DependencyObject from) => LogicalTreeHelper.GetChildren(from).OfType<DependencyObject>()
+            .SelectMany(child => child is Hyperlink link ? [link] : Links(child));
+        var links = Links(d.All<RichTextBox>().Single().Document).ToList();
         Assert.Equal(UserGuideWindow.UserGuideText.Split("https://").Length - 1, links.Count);
         Assert.Contains(links, l => l.NavigateUri.AbsoluteUri == "https://github.com/sponsors/Exostenza");
     });

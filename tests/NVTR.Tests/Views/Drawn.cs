@@ -47,7 +47,8 @@ internal sealed class Drawn
         Run(() =>
         {
             var window = make();
-            (width, height) = (window.Width - 16, window.Height - 39);
+            // The questions are as high as what they say
+            (width, height) = (window.Width - 16, double.IsNaN(window.Height) ? 170 : window.Height - 39);
             var content = (FrameworkElement)window.Content;
             window.Content = null;
             return content;

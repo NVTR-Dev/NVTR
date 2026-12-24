@@ -364,7 +364,10 @@
                             <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Button}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.MenuPick}" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnMenuPick}" />
+                            <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource Ui.OnMenuPick}" />
+                            <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.OnMenuPick}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Label" Property="Opacity" Value="0.55" />
@@ -383,7 +386,7 @@
                     <Grid>
                         <Border x:Name="Root" CornerRadius="4" Padding="10,5" Background="Transparent">
                             <!-- AccessText for Alt+F, Alt+T and Alt+H -->
-                            <AccessText Text="{TemplateBinding Header}" FontSize="14" Foreground="{DynamicResource Ui.Text}"
+                            <AccessText x:Name="Label" Text="{TemplateBinding Header}" FontSize="14" Foreground="{DynamicResource Ui.Text}"
                                         LineHeight="18" LineStackingStrategy="BlockLineHeight" Margin="0,0.3,0,1.7" UseLayoutRounding="False" />
                         </Border>
                         <Border Margin="0,0,0,-2">
@@ -401,10 +404,12 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Button}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.MenuPick}" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnMenuPick}" />
                         </Trigger>
                         <Trigger Property="IsSubmenuOpen" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Button}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.MenuPick}" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnMenuPick}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -446,7 +451,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Button}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.ButtonHover}" />
                             <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -578,6 +583,8 @@
         <Setter Property="CaretBrush" Value="{DynamicResource Ui.Text}" />
         <Setter Property="Background" Value="{DynamicResource Ui.List}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Ui.Frame}" />
+        <!-- A round number, so every line is as far from the next one at the usual scales -->
+        <Setter Property="Block.LineHeight" Value="20" />
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
         <Setter Property="Template">
@@ -600,6 +607,7 @@
     <Style x:Key="Ui.PlainText" TargetType="TextBox">
         <Setter Property="FontFamily" Value="{StaticResource Ui.Mono}" />
         <Setter Property="FontSize" Value="13" />
+        <Setter Property="Block.LineHeight" Value="20" />
         <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -616,11 +624,12 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBoxItem">
                     <Border x:Name="Root" CornerRadius="4" Padding="8,3" Background="Transparent">
-                        <TextBlock Style="{StaticResource Ui.TextBlock}" Text="{TemplateBinding Content}" />
+                        <TextBlock x:Name="Label" Style="{StaticResource Ui.TextBlock}" Text="{TemplateBinding Content}" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Button}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.MenuPick}" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnMenuPick}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -658,6 +667,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.ButtonHover}" />
                                             <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Ui.Soft}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>

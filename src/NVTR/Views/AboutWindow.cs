@@ -1,6 +1,7 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -58,8 +59,12 @@ namespace NvidiaTelemetryReducer.Views
             var warning = Text("No warranty, use it at your own risk. Editing .INF files without re-signing NV_DISP.CAT, deleting DLLs or editing the registry can break your driver install, so make a restore point first.");
             warning.Margin = new Thickness(0, 0, 0, 12);
 
-            var license = TextArea(new TextBox { Text = LicenseText, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 12.5 }, "License");
-            license.SetResourceReference(FontFamilyProperty, "Ui.Mono");
+            var terms = new TextBox { Text = LicenseText, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16, 12, 16, 14) };
+            terms.SetResourceReference(StyleProperty, "Ui.PlainText");
+            AutomationProperties.SetName(terms, "License");
+            var scroll = new ScrollViewer { Content = terms };
+            scroll.SetResourceReference(StyleProperty, "Ui.Scroll");
+            var license = Framed(scroll);
 
             var body = new DockPanel();
             DockPanel.SetDock(top, Dock.Top);
@@ -68,7 +73,7 @@ namespace NvidiaTelemetryReducer.Views
             body.Children.Add(warning);
             body.Children.Add(license);
 
-            var close = MakeButton("Close", Close, main: true);
+            var close = MakeButton("Close", Close);
             close.IsCancel = true;
             Content = Page(body, CoffeeButton(),
                 MakeButton("GitHub", () => Open(AppInfo.GitHubUrl)),

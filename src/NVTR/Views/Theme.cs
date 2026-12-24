@@ -136,8 +136,8 @@ namespace NvidiaTelemetryReducer.Views
             }
             Add(SystemColors.WindowColor, "Chrome", "List", "Band", "Hover", "Selected", "Button", "ButtonHover", "ButtonDown");
             Add(SystemColors.WindowTextColor, "Text", "Soft", "Line", "Frame", "Rule", "ButtonLine", "GreenLine", "New", "Warn", "Bad");
-            Add(SystemColors.HighlightColor, "Green", "GreenHover", "GreenDown");
-            Add(SystemColors.HighlightTextColor, "OnGreen");
+            Add(SystemColors.HighlightColor, "Green", "GreenHover", "GreenDown", "MenuPick");
+            Add(SystemColors.HighlightTextColor, "OnGreen", "OnMenuPick");
             return colors;
         }
 

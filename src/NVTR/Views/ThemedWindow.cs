@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -178,6 +179,16 @@ namespace NvidiaTelemetryReducer.Views
             return box;
         }
 
+        // Room above and below that scrolls with the text. As padding of the box it would cut the text off before the edge,
+        // and as padding of the page the box doesn't look at it.
+        protected static Section Roomy(FlowDocument document)
+        {
+            var inside = new Section { Padding = new Thickness(0, 10, 0, 12) };
+            document.PagePadding = new Thickness(0);
+            document.Blocks.Add(inside);
+            return inside;
+        }
+
         protected static Border Framed(UIElement child)
         {
             var frame = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Child = child };
@@ -221,7 +232,7 @@ namespace NvidiaTelemetryReducer.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Could not open:\n{target}\n\n{ex.Message}", "Open failed",
+                AskWindow.Show(this, $"Could not open:\n{target}\n\n{ex.Message}", "Open failed",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }

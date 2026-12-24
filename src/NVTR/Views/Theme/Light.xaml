@@ -10,6 +10,8 @@
     <SolidColorBrush x:Key="Ui.Soft" Color="#585C54" />
     <SolidColorBrush x:Key="Ui.Hover" Color="#F1F3EE" />
     <SolidColorBrush x:Key="Ui.Selected" Color="#CFD6C5" />
+    <SolidColorBrush x:Key="Ui.MenuPick" Color="#CFD6C5" />
+    <SolidColorBrush x:Key="Ui.OnMenuPick" Color="#1A1C18" />
     <SolidColorBrush x:Key="Ui.Button" Color="#FDFDFC" />
     <SolidColorBrush x:Key="Ui.ButtonHover" Color="#E1E7D7" />
     <SolidColorBrush x:Key="Ui.ButtonDown" Color="#CDD5C0" />

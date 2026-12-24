@@ -329,7 +329,7 @@ namespace NvidiaTelemetryReducer
         private void ShowRefusedFolder(string refusal)
         {
             AppendLog($"[ERROR] Pre-install folder refused: {refusal}.", LogSeverity.Error);
-            MessageBox.Show(this,
+            AskWindow.Show(this,
                 $"That folder can't be used: {refusal}. Pick the folder you extracted the NVIDIA installer to.",
                 "Wrong folder", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
