@@ -42,6 +42,9 @@ install it:
 To change your installed driver and NVIDIA App at the same time, check "Also
 change the installed driver and app".
 
+The **Tools** menu also has the theme (Light, Dark or Onyx, which is pure black for
+OLED screens) and the text size.
+
 ## 3. Task reference
 
 NVIDIA's log levels go from 0 to 6. At 0 it only logs the most serious errors.
