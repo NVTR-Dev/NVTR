@@ -230,7 +230,7 @@
                                 BorderBrush="{DynamicResource Ui.Soft}"
                                 Background="Transparent" />
                         <Path x:Name="Mark" Width="16" Height="16" Visibility="Collapsed"
-                              Data="M3.05,7.71 L6.59,11.24 L12.95,4.88"
+                              Data="M3.05,7.3 L6.59,10.83 L12.95,4.47"
                               Stroke="{DynamicResource Ui.OnGreen}" StrokeThickness="2"
                               SnapsToDevicePixels="False" />
                         <Path x:Name="Cross" Width="16" Height="16" Visibility="Collapsed"
@@ -337,9 +337,9 @@
                         <Grid>
                             <TextBlock x:Name="Label" Style="{StaticResource Ui.TextBlock}" Text="{TemplateBinding Header}" />
                             <Path x:Name="Arrow" Width="4" Height="8" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="Collapsed"
-                                  Data="M0,0 L4,4 L0,8" Stroke="{DynamicResource Ui.Soft}" StrokeThickness="1.4" SnapsToDevicePixels="False" />
+                                  UseLayoutRounding="False" Data="M0,0 L4,4 L0,8" Stroke="{DynamicResource Ui.Soft}" StrokeThickness="1.4" SnapsToDevicePixels="False" />
                             <Path x:Name="Mark" Width="10" Height="8" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
-                                  Data="M0,3.5 L3.5,7 L10,0.5" Stroke="{DynamicResource Ui.New}" StrokeThickness="2" SnapsToDevicePixels="False" />
+                                  UseLayoutRounding="False" Data="M0,3.4 L3.5,6.9 L10,0.4" Stroke="{DynamicResource Ui.New}" StrokeThickness="2" SnapsToDevicePixels="False" />
                             <!-- Margins and not the popup's offsets, which don't grow with the text size.
                                  These ones put the first item of the submenu at the same height as this one. -->
                             <Border Margin="0,-10,-16,0">
@@ -440,10 +440,10 @@
                     <Grid Background="Transparent">
                         <Border x:Name="Root" Height="25" CornerRadius="4" />
                         <StackPanel Orientation="Horizontal" Margin="8,0">
-                            <Canvas Width="16" Height="16" VerticalAlignment="Center">
-                                <Path Data="M2.6,6.6 H11.4 V10.8 A2.6,2.6 0 0 1 8.8,13.4 H5.2 A2.6,2.6 0 0 1 2.6,10.8 Z"
+                            <Canvas Width="16" Height="16" VerticalAlignment="Center" UseLayoutRounding="False">
+                                <Path Canvas.Top="0.2" Data="M2.6,6.6 H11.4 V10.8 A2.6,2.6 0 0 1 8.8,13.4 H5.2 A2.6,2.6 0 0 1 2.6,10.8 Z"
                                       Fill="#A8693A" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2" SnapsToDevicePixels="False" />
-                                <Path Data="M11.4,7.6 H12.4 A1.7,1.7 0 0 1 12.4,11 H11.4 M5.4,4.6 C4.6,3.7 6.2,3.2 5.4,2.2 M8.6,4.6 C7.8,3.7 9.4,3.2 8.6,2.2"
+                                <Path Canvas.Top="0.2" Data="M11.4,7.6 H12.4 A1.7,1.7 0 0 1 12.4,11 H11.4 M5.4,4.6 C4.6,3.7 6.2,3.2 5.4,2.2 M8.6,4.6 C7.8,3.7 9.4,3.2 8.6,2.2"
                                       Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2" SnapsToDevicePixels="False" />
                             </Canvas>
                             <TextBlock Style="{StaticResource Ui.Small}" Foreground="{TemplateBinding Foreground}" Text="Buy us a coffee" Margin="6,0,0,1.05" VerticalAlignment="Center" />
@@ -645,7 +645,7 @@
                     <Setter Property="Control.Template">
                         <Setter.Value>
                             <ControlTemplate>
-                                <Rectangle Width="158" Height="31" Margin="1,0,0,0" HorizontalAlignment="Left" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                                <Rectangle Width="158" Height="32" Margin="1,0,0,0" HorizontalAlignment="Left" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
                             </ControlTemplate>
                         </Setter.Value>
                     </Setter>
@@ -657,12 +657,12 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
-                        <ToggleButton x:Name="Frame" Width="152" Height="25" Margin="4,0,0,0" HorizontalAlignment="Left" Focusable="False" ClickMode="Press"
+                        <ToggleButton x:Name="Frame" Width="152" Height="26" Margin="4,0,0,0" HorizontalAlignment="Left" Focusable="False" ClickMode="Press"
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border x:Name="Root" BorderThickness="1" CornerRadius="4" Background="{DynamicResource Ui.Button}" BorderBrush="{DynamicResource Ui.ButtonLine}">
-                                        <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,1,9,0" Data="M0,0 L4,4 L8,0"
+                                        <Path HorizontalAlignment="Right" VerticalAlignment="Center" Width="8" Height="4.5" Margin="0,0,9,0" UseLayoutRounding="False" Data="M0,0 L4,4 L8,0"
                                               Stroke="{DynamicResource Ui.Soft}" StrokeThickness="1.4" SnapsToDevicePixels="False" />
                                     </Border>
                                     <ControlTemplate.Triggers>
@@ -676,7 +676,7 @@
                         </ToggleButton>
                         <TextBlock x:Name="Label" Style="{StaticResource Ui.TextBlock}" IsHitTestVisible="False" Margin="12,0,30,0"
                                    VerticalAlignment="Center" Text="{TemplateBinding SelectionBoxItem}" />
-                        <Border Width="152" Height="29" Margin="4,0,0,0" HorizontalAlignment="Left">
+                        <Border Width="152" Height="30" Margin="4,0,0,0" HorizontalAlignment="Left">
                             <views:CrispPopup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
                                    IsOpen="{TemplateBinding IsDropDownOpen}">
                                 <Border MinWidth="{Binding ActualWidth, ElementName=Frame}" Margin="0,0,12,12" Padding="4" BorderThickness="1" CornerRadius="7"

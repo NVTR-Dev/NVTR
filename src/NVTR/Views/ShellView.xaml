@@ -112,8 +112,12 @@
                     <RadioButton x:Name="TasksTab" Content="Tasks" Style="{DynamicResource Ui.Tab}" />
                     <RadioButton x:Name="InstallerTab" Content="Extracted installer" Style="{DynamicResource Ui.Tab}" />
                 </StackPanel>
-                <TextBlock x:Name="PcLabel" Style="{DynamicResource Ui.SoftText}" Text="{Binding PcText}"
-                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,22,0,0" />
+                <!-- Built like a tab, so it stands on the same line as their text at any scale -->
+                <Grid Height="36" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                    <views:InkCentered Margin="0,9,0,0" VerticalAlignment="Top" UseLayoutRounding="False">
+                        <TextBlock x:Name="PcLabel" Style="{DynamicResource Ui.SoftText}" Text="{Binding PcText}" />
+                    </views:InkCentered>
+                </Grid>
             </Grid>
         </Grid>
     </DockPanel>

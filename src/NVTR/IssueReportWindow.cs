@@ -53,9 +53,9 @@ namespace NvidiaTelemetryReducer
             _stepsBox = AnswerBox("How to make it happen");
             body.Children.Add(_stepsBox);
 
-            _scrubPathsCheck = Check("Hide my Windows username in file paths (do this if you're posting it publicly)", 16);
+            _scrubPathsCheck = Check("Hide my Windows username in file paths (do this if you're posting it publicly)", 14);
             body.Children.Add(_scrubPathsCheck);
-            _includeSnapshotCheck = Check("Include NVIDIA driver, service and registry info (read only)", 8);
+            _includeSnapshotCheck = Check("Include NVIDIA driver, service and registry info (read only)", 4);
             body.Children.Add(_includeSnapshotCheck);
 
             var scroll = new ScrollViewer { Content = body };
@@ -75,7 +75,7 @@ namespace NvidiaTelemetryReducer
 
         private static CheckBox Check(string text, double top)
         {
-            var box = new CheckBox { Content = text, IsChecked = true, Padding = new Thickness(8, 0, 0, 0), Margin = new Thickness(0, top, 0, 0) };
+            var box = new CheckBox { Content = text, IsChecked = true, Height = 24, Padding = new Thickness(8, 0, 0, 0), Margin = new Thickness(0, top, 0, 0) };
             box.SetResourceReference(StyleProperty, "Ui.Check");
             return box;
         }

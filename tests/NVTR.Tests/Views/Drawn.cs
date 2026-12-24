@@ -122,6 +122,32 @@ internal sealed class Drawn
         Settle();
     }
 
+    // Menus open in a window of their own, so this puts what one would show in place of the page.
+    public void OpenMenu(string name)
+    {
+        var item = AllMenus(All<MenuItem>()).First(m => ((string)m.Header).Replace("_", "", StringComparison.Ordinal) == name);
+        if (item.Parent is MenuItem above) OpenMenu(((string)above.Header).Replace("_", "", StringComparison.Ordinal));
+        item.ApplyTemplate();
+        var popup = (System.Windows.Controls.Primitives.Popup)item.Template.FindName("PART_Popup", item);
+        var frame = (Border)popup.Child;
+        popup.Child = null;
+        // The real window fills in the themes and the sizes
+        var items = item.HasItems ? item.Items.Cast<Control>().ToList() : [new MenuItem { Header = "Same as Windows", IsChecked = true }, new MenuItem { Header = "125%" }];
+        item.Items.Clear();
+        var list = new StackPanel();
+        foreach (var one in items)
+        {
+            if (one is MenuItem) one.SetResourceReference(FrameworkElement.StyleProperty, "Ui.MenuItem");
+            list.Children.Add(one);
+        }
+        frame.Child = list;
+        _root.Child = frame;
+        Settle();
+    }
+
+    private static IEnumerable<MenuItem> AllMenus(IEnumerable<MenuItem> menus) =>
+        menus.SelectMany(m => AllMenus(m.Items.OfType<MenuItem>()).Prepend(m));
+
     public object Resource(string key) => _root.FindResource(key);
 
     public IEnumerable<T> All<T>() where T : DependencyObject => Below(_root).OfType<T>();

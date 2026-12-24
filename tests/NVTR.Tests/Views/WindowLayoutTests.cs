@@ -297,7 +297,7 @@ public class WindowLayoutTests
         var combo = d.All<ComboBox>().Single(b => b.ActualWidth > 0);
         var frame = d.Box((FrameworkElement)combo.Template.FindName("Frame", combo));
         var band = d.Box((FrameworkElement)VisualTreeHelper.GetParent(combo));
-        Assert.Equal((152, 25), (frame.Width, frame.Height));
+        Assert.Equal((152, 26), (frame.Width, frame.Height));
         Assert.Equal(frame.Top - band.Top, band.Bottom - frame.Bottom, 0.1);
         Assert.True(frame.Right < d.LineOf("Status").Left - 12);
     }, width: width);

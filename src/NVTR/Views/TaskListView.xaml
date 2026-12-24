@@ -16,7 +16,7 @@
 
             <Style x:Key="HeaderText" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
                 <Setter Property="FontSize" Value="12.5" />
-                <Setter Property="Margin" Value="12,0,12,1.05" />
+                <Setter Property="Margin" Value="12,0,12,1.2" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
             <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource Ui.Code}">
@@ -62,8 +62,9 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource Ui.Rule}" />
             </Style>
 
+            <!-- 32 without the lines: an even number, or the checkbox and the text can't both be in the middle -->
             <DataTemplate DataType="{x:Type views:TaskGroup}">
-                <Border x:Name="Band" Height="33" BorderThickness="0,1,0,1" BorderBrush="{DynamicResource Ui.Rule}" Background="{DynamicResource Ui.Band}">
+                <Border x:Name="Band" Height="34" BorderThickness="0,1,0,1" BorderBrush="{DynamicResource Ui.Rule}" Background="{DynamicResource Ui.Band}">
                     <Grid>
                         <Border x:Name="TopLine" Height="1" Margin="0,-1,0,0" VerticalAlignment="Top" Background="{DynamicResource Ui.Frame}" />
                         <CheckBox Style="{StaticResource Ui.TaskCheck}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
@@ -98,7 +99,7 @@
                 </Border>
                 <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
-                        <Setter TargetName="Band" Property="Height" Value="32" />
+                        <Setter TargetName="Band" Property="Height" Value="33" />
                         <Setter TargetName="Band" Property="BorderThickness" Value="0,0,0,1" />
                         <Setter TargetName="TopLine" Property="Visibility" Value="Collapsed" />
                     </DataTrigger>

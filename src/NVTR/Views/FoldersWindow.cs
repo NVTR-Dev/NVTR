@@ -21,7 +21,10 @@ namespace NvidiaTelemetryReducer.Views
                 body.Children.Add(Text(list.Title, "Ui.Strong", body.Children.Count == 0 ? 0 : 18));
                 if (list.Paths.Count == 0)
                 {
-                    body.Children.Add(SoftText(list.WhenEmpty, -2));
+                    var none = SoftText(list.WhenEmpty, -2);
+                    // As far from the next title as a path would be
+                    none.Margin = new Thickness(0, -2, 0, 4);
+                    body.Children.Add(none);
                     continue;
                 }
                 var box = new TextBox { Text = string.Join("\n", list.Paths), IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };

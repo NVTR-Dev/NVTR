@@ -34,7 +34,9 @@ namespace NvidiaTelemetryReducer.Views
                 Text = image switch { MessageBoxImage.Error => "\uE783", MessageBoxImage.Warning => "\uE7BA", MessageBoxImage.Question => "\uE9CE", _ => "\uE946" },
                 FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
                 FontSize = 20,
-                Margin = new Thickness(0, 0, 14, 0),
+                // Level with the title
+                Margin = new Thickness(0, 0.55, 14, 0),
+                UseLayoutRounding = false,
                 VerticalAlignment = VerticalAlignment.Top
             };
             icon.SetResourceReference(TextBlock.ForegroundProperty,
