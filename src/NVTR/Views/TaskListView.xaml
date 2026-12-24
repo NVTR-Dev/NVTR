@@ -183,7 +183,7 @@
                                            Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
                                 <!-- Inside the scroller on purpose: it loses the same width to the scrollbar as the rows do -->
                                 <Border x:Name="Header" DockPanel.Dock="Top" Height="31" BorderThickness="0,0,0,1"
-                                        BorderBrush="{DynamicResource Ui.Frame}" Background="{DynamicResource Ui.Chrome}">
+                                        BorderBrush="{DynamicResource Ui.Frame}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="40" />

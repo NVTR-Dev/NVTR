@@ -44,8 +44,8 @@ public class WindowLayoutTests
     [Fact]
     public void Tasks_match_the_design() => Drawn.Run(SampleData.Model(ShellPage.Tasks), d =>
     {
-        Same(16, 85, 1048, 521, d.Box("Panel"));
-        Same(16, 618, 1048, 30, d.Box("PathBox"));
+        Same(16, 85, 1048, 563, d.Box("Panel"));
+        Same(17, 613, 1046, 34, d.Box("PathBox"));
         foreach (var (text, left) in new[] { ("File or registry key", 69.0), ("Now", 485), ("After", 735), ("Status", 949) })
         {
             Assert.Equal(left, d.LineOf(text).Left, 0.6);
@@ -53,6 +53,67 @@ public class WindowLayoutTests
         Assert.Equal(69, d.LineOf("messagebus.conf").Left, 0.6);
         Assert.Equal(485, d.LineOf("\"LogLevel\": 4").Left, 0.6);
     });
+
+    // The picked tab opens into its page, so there's one color from one to the other and no line in between.
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    [InlineData("Onyx")]
+    public void The_tab_and_its_page_are_one_piece(string theme)
+    {
+        var model = SampleData.Model(ShellPage.Basic);
+        Drawn.Run(model, d =>
+        {
+            foreach (var (page, folder) in new[] { (ShellPage.Basic, ""), (ShellPage.Tasks, ""), (ShellPage.Installer, ""), (ShellPage.Installer, @"C:\NVIDIA") })
+            {
+                (model.Page, model.InstallerFolder) = (page, folder);
+                d.Settle();
+                var tab = d.Box(page + "Tab");
+                var strip = new int[20];
+                // Next to the edge of the tab, where there are no letters above or below
+                d.Pixels().CopyPixels(new Int32Rect((int)tab.Left + 5, (int)tab.Bottom - 12, 1, strip.Length), strip, 4, 0);
+                Assert.True(strip.Distinct().Count() == 1, $"{page} {folder}: {string.Join(" ", strip)}");
+            }
+        }, theme);
+    }
+
+    // The window can be any number of pixels high, and some of them round differently.
+    public static TheoryData<double, int> Heights()
+    {
+        var data = new TheoryData<double, int>();
+        foreach (double scale in new[] { 1, 1.25, 1.5, 1.75, 2 })
+        for (int extra = 0; extra < 4; extra++) data.Add(scale, extra);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(Heights))]
+    public void Nothing_moves_when_the_tab_changes(double scale, int extraPixels)
+    {
+        var model = SampleData.Model(ShellPage.Basic);
+        double height = (Math.Round(740 * scale) + extraPixels) / scale;
+        Drawn.Run(model, d =>
+        {
+            Dictionary<string, Rect> Places()
+            {
+                d.Settle();
+                var places = new[] { "MenuBar", "BasicTab", "TasksTab", "InstallerTab", "Panel", "RestorePointBox", "UndoButton", "PrimaryButton", "CoffeeButton" }
+                    .ToDictionary(name => name, d.Box);
+                foreach (var tab in d.All<RadioButton>())
+                {
+                    var label = (TextBlock)tab.Template.FindName("Label", tab);
+                    places[$"'{label.Text}'"] = d.Box(label);
+                }
+                return places;
+            }
+            var basic = Places();
+            foreach (var (page, folder) in new[] { (ShellPage.Tasks, ""), (ShellPage.Installer, ""), (ShellPage.Installer, @"C:\NVIDIA") })
+            {
+                (model.Page, model.InstallerFolder) = (page, folder);
+                foreach (var (name, place) in Places()) Assert.True(place == basic[name], $"{name} goes from {basic[name]} to {place} in {page}");
+            }
+        }, height: height, scale: scale);
+    }
 
     public static TheoryData<string, bool, double, bool> EveryLook()
     {

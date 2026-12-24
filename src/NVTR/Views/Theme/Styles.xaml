@@ -298,8 +298,10 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Grid Background="Transparent">
                         <Border x:Name="Root" Margin="0,0,0,-1" BorderThickness="1,1,1,0" CornerRadius="5,5,0,0" BorderBrush="Transparent" />
-                        <TextBlock x:Name="Label" Style="{StaticResource Ui.SoftText}"
-                                   Text="{TemplateBinding Content}" Margin="15,9,15,0" VerticalAlignment="Top" />
+                        <!-- Same weight picked or not: bold letters are wider, and every tab would move a bit with each click -->
+                        <views:InkCentered Margin="15,9,15,0" VerticalAlignment="Top" UseLayoutRounding="False">
+                            <TextBlock x:Name="Label" Style="{StaticResource Ui.SoftText}" Text="{TemplateBinding Content}" />
+                        </views:InkCentered>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -309,7 +311,6 @@
                             <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.List}" />
                             <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Ui.Frame}" />
                             <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.Text}" />
-                            <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
