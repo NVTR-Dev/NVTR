@@ -1,6 +1,5 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
-using NvidiaTelemetryReducer;
 using NvidiaTelemetryReducer.Views;
 
 namespace NVTR.Tests.Views;
@@ -55,12 +54,4 @@ public class ShellModelTests
         model.Busy = true;
         Assert.False(model.Primary.Enabled || model.Undo.Enabled || model.CanEdit || model.Tasks.Groups.Any(g => g.CanEdit));
     }
-
-    [Theory]
-    [InlineData("32.0.16.2147", "621.47")]
-    [InlineData("31.0.15.3699", "536.99")]
-    [InlineData("32.0.16.2147, 31.0.15.3699", "621.47, 536.99")]
-    [InlineData("something else", "something else")]
-    public void Driver_versions_read_like_NVIDIA_writes_them(string windows, string nvidia) =>
-        Assert.Equal(nvidia, SystemInfo.NvidiaVersion(windows));
 }

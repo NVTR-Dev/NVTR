@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.0] - Unreleased
+
+### Added
+
+- Tasks now shows every file and registry key NVTR would change, with its value now and after. After a run, each one says how it went.
+- "I use Automatic Tuning in NVIDIA App" on Basic Mode. Check it and NVTR leaves `_NvTopps` running.
+- Light theme. NVTR follows the one you use in Windows.
+
+### Changed
+
+- New window, with Basic Mode, Tasks and Extracted installer as tabs. Everything else is in the menus at the top, including the Activity Log.
+- The restore point is now a checkbox next to the buttons, on by default. NVTR used to ask every time.
+- Pre-Install Only and Both are now in Extracted installer.
+
 ## [0.9.1] - 2026-12-23
 
 ### Changed

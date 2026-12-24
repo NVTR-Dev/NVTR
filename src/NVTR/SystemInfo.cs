@@ -93,15 +93,6 @@ namespace NvidiaTelemetryReducer
             }
         }
 
-        // Windows says 32.0.16.2147 and NVIDIA says 621.47: it's the last five digits.
-        internal static string NvidiaVersion(string windowsVersion) => string.Join(", ", windowsVersion.Split(", ").Select(v =>
-        {
-            string digits = string.Concat(v.Split('.').TakeLast(2));
-            return v.Count(c => c == '.') == 3 && digits.Length >= 5 && digits.All(char.IsAsciiDigit)
-                ? $"{digits[^5..^2]}.{digits[^2..]}"
-                : v;
-        }));
-
         private static List<(string? Desc, string? Version, string? Date)> NvidiaAdapters(RegistryKey hive)
         {
             const string displayClass = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";

@@ -57,7 +57,8 @@ namespace NvidiaTelemetryReducer.Views
                 {
                     Id = id,
                     Title = title,
-                    Help = Help[id],
+                    // The log and the guide call them by number.
+                    Help = $"Task {id}. {Help[id]}",
                     Description = id != "6" ? description : pluginMode switch
                     {
                         PluginCleanupMode.DeleteDllsOnly => "Deletes their files, with a backup",

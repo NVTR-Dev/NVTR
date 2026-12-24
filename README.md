@@ -12,29 +12,35 @@ You need 64-bit Windows and the .NET 10 Desktop Runtime (x64). Get NVTR from the
 
 1. Close NVIDIA App and NVIDIA Control Panel.
 2. Run NVTR as administrator.
-3. On "Basic Mode", click "Enable Basic Settings".
+3. If you use Automatic Tuning in NVIDIA App, check "I use Automatic Tuning in
+   NVIDIA App". [Here's why](#_nvtopps-and-automatic-tuning).
+4. Click "Enable Basic Settings".
 
-This runs the 7 tasks that are on by default. NVIDIA's services stop while it
-works and start again when it's done.
+This runs the 7 tasks that are on by default. NVTR makes a restore point first,
+unless you uncheck it. NVIDIA's services stop while it works and start again
+when it's done.
 
 **After updating the driver or NVIDIA App**, run it again. Updates put NVIDIA's
 files back.
 
-**To go back**, click "Undo All Changes" on Basic Mode or Tasks. The Activity Log
-shows what was restored.
+**To go back**, click "Undo All Changes". File > Activity log shows what was
+restored.
 
-**If you use Automatic Tuning in NVIDIA App**, read the note on
-[_NvTopps](#_nvtopps-and-automatic-tuning) first.
+## 2. Tasks and Extracted installer
 
-## 2. Target scopes (Tasks tab)
+**Tasks** lists every file and registry key NVTR would change on your PC, with
+its value now and after. Uncheck what you don't want and click "Apply". Select a
+row to see its full path.
 
-Choose what the tasks change:
+**Extracted installer** does the same with an NVIDIA installer, before you
+install it:
 
-- **After-Install Only:** the driver and NVIDIA App you have installed. This is
-  what Basic Mode uses.
-- **Pre-Install Only:** an NVIDIA installer you extracted to a folder, for example
-  with 7-Zip, before you install it.
-- **Both:** the two at once.
+1. Extract the installer to a folder, for example with 7-Zip.
+2. Pick that folder and click "Apply".
+3. Run `setup.exe` from the same folder.
+
+To change your installed driver and NVIDIA App at the same time, check "Also
+change the installed driver and app".
 
 ## 3. Task reference
 
@@ -42,19 +48,20 @@ NVIDIA's log levels go from 0 to 6. At 0 it only logs the most serious errors.
 
 | Task | What it does | Works on | Default |
 |---|---|---|---|
-| **#1** CONF Files | Sets the log level to 0 in `.conf` files | Installed, installer | On |
-| **#2** JSON Files | Same for `.json` files. Adds `logLevel` where it's missing, and changes `debug` to `error` in `product-config.json` | Installed, installer | On |
-| **#3** NVI Installer Files | Same for `.nvi` files | Installed, installer | On |
-| **#4** arguments.txt | Sets the log level (`-l`) to 0 for the driver's container service | Installed, installer | On |
-| **#5** NVIDIA App AI Server (MCP) | Removes `McpServerPlugin.dll` and `NvAppMcpServer.exe` | Installed | Off |
-| **#6** Driver Telemetry Plugins | Stops `_NvGSTPlugin`, `_NvTopps` and `_DisplayDriverRAS` from loading | Installed | On |
-| **#7** INF Logging & Watchdog | Sets the log levels to 0 in the driver's `.inf` files | Installer | Off |
-| **#9** Registry LogLevel | Sets the log levels to 0 in the registry, without touching `.inf` files | Installed | On |
-| **#10** Telemetry Endpoint | Replaces `prod.otel.kaizen.nvidia.com` with `0.0.0.0` in `NvTelemetry.json` and NVIDIA App's `www\assets\config\config.json` | Installed, installer | On |
+| **#1** CONF files | Sets the log level to 0 in `.conf` files | Installed, installer | On |
+| **#2** JSON files | Same for `.json` files. Adds `logLevel` where it's missing, and changes `debug` to `error` in `product-config.json` | Installed, installer | On |
+| **#3** NVI installer files | Same for `.nvi` files | Installed, installer | On |
+| **#4** Driver service | Sets the log level (`-l`) to 0 in `arguments.txt`, for the driver's container service | Installed, installer | On |
+| **#5** AI server | Removes NVIDIA App's AI server: `McpServerPlugin.dll` and `NvAppMcpServer.exe` | Installed | Off |
+| **#6** Telemetry plugins | Stops `_NvGSTPlugin`, `_NvTopps` and `_DisplayDriverRAS` from loading | Installed | On |
+| **#7** INF files | Sets the log levels to 0 in the driver's `.inf` files | Installer | Off |
+| **#9** Registry | Sets the log levels to 0 in the registry, without touching `.inf` files | Installed | On |
+| **#10** Telemetry address | Replaces `prod.otel.kaizen.nvidia.com` with `0.0.0.0` in `NvTelemetry.json` and NVIDIA App's `www\assets\config\config.json` | Installed, installer | On |
 
 Some details:
 
-- **#6** keeps the DLLs by default. You can also choose to delete them, or both.
+- **#6** keeps the DLLs by default. The dropdown next to it can delete them, or do
+  both.
   It leaves `_NvMsgBusBroadcast.dll` and `NvProfileUpdaterPlugin.dll` alone,
   because NVIDIA uses them for other things.
 - **#7** breaks the driver's signature. Only use it if you know how to re-sign
@@ -70,8 +77,9 @@ on Brian's tests with an RTX 3070 and driver 621.47.
 If you use Automatic Tuning:
 
 1. Undo all changes, if you already ran NVTR.
-2. On the Tasks page, turn off "Stop _NvTopps too" in #6.
-3. Run the tasks from there.
+2. On Basic Mode, check "I use Automatic Tuning in NVIDIA App". It's the same as
+   unchecking `_NvTopps` in Tasks.
+3. Apply again.
 
 ## 4. Service handling & TrustedInstaller (v0.9.1)
 
@@ -97,7 +105,7 @@ are copied here the first time you open NVTR.
 
 ## 6. Reporting an issue
 
-1. Open "Activity Log" and click "Report Issue".
+1. Click Help > Report an issue.
 2. Tell us what happened and how to make it happen again.
 3. Keep "Hide my Windows username in file paths" checked if you're going to
    share the report in public.

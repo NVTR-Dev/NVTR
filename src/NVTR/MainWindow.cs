@@ -316,7 +316,7 @@ namespace NvidiaTelemetryReducer
             var picked = folder.Length == 0 ? null : Preview(folderScope, mode);
 
             string? driver = SystemInfo.ReadNvidiaDriverVersion();
-            return new Checked(SystemInfo.ReadNvidiaCards(), driver == null ? null : SystemInfo.NvidiaVersion(driver), ServicesText(),
+            return new Checked(SystemInfo.ReadNvidiaCards(), driver == null ? null : DriverUpdate.ShortVersion(driver), ServicesText(),
                 PreviewRows.Build(installed, tasks, TargetScope.AfterInstallOnly, mode, stopNvTopps),
                 recommended == null ? [] : PreviewRows.Build(recommended, tasks, TargetScope.AfterInstallOnly, PluginCleanupMode.DisableLoadOnly, stopNvTopps),
                 picked == null ? [] : PreviewRows.Build(picked, tasks, folderScope, mode, stopNvTopps),

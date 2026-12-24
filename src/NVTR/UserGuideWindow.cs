@@ -24,27 +24,32 @@ namespace NvidiaTelemetryReducer
 
 1. QUICK START (BASIC MODE)
 
-- Launch as Administrator (required for live-system changes).
-- Stay on "Basic Mode" (the top tab on the left).
+- Close NVIDIA App and NVIDIA Control Panel.
+- If you use Automatic Tuning in NVIDIA App, check "I use Automatic Tuning in
+  NVIDIA App". Section 3, #6 says why.
 - Click "Enable Basic Settings".
-   This selects After-Install Only, saves the 7 safest defaults, backs up
-   every modified file and registry key first, stops running NVIDIA services
-   (which can lock files), applies changes (temporarily elevating to
-   TrustedInstaller rights when modifying DriverStore\FileRepository), and
-   restarts those NVIDIA services automatically when done.
+   This runs the 7 tasks that are on by default. NVTR makes a restore point
+   first (unless you uncheck it), backs up every file and registry value it
+   changes, stops the NVIDIA services that can lock files and starts them
+   again when it's done.
 - A driver or NVIDIA App update puts these files back, so run it again
   after updating either.
-- To go back, click "Undo All Changes" on Basic Mode or Tasks. The Activity
-  Log shows what it restored.
-   
+- To go back, click "Undo All Changes". File > Activity log shows what it
+  restored.
+
 ----------------------------
 
-2. TARGET SCOPES (TASKS TAB)
+2. TASKS AND EXTRACTED INSTALLER
 
-- After-Install Only (Live System): Patches installed NVIDIA files/registry.
-- Pre-Install Only (Extracted Installer): Patches an extracted driver/app
-  folder (e.g., extracted with 7-Zip) before installation.
-- Both: Runs against the extracted folder and the live system together.
+- Tasks lists every file and registry key NVTR would change on your PC, with
+  its value now and after. Uncheck what you don't want and click "Apply".
+  Select a row to see its full path.
+- Extracted installer does the same with an NVIDIA installer before you
+  install it. Extract it with 7-Zip, pick the folder, click "Apply" and run
+  setup.exe from that folder.
+- "Also change the installed driver and app" does both at once.
+- Keyboard: Ctrl+Tab changes tabs, the arrows move through the list and Space
+  checks or unchecks.
 
 ----------------------------------------
 
@@ -73,10 +78,11 @@ Component Removal, Plugins & Post-Install Registry (POST-ONLY, Admin)
      With _NvTopps stopped, NVIDIA App's Automatic Tuning never finishes
      loading and the Performance tab takes about 10 seconds to show its
      numbers (based on Brian's tests with an RTX 3070 and driver 621.47).
-     If you use Automatic Tuning, undo all changes, turn off "Stop _NvTopps
-     too" in #6 and run the tasks again from the Tasks page.
-     Modes: DisableLoad Registry (default, reversible, no DLL deletion),
-     Delete Optional DLLs, or Both.
+     If you use Automatic Tuning, undo all changes, check "I use Automatic
+     Tuning in NVIDIA App" on Basic Mode and apply again. It's the same as
+     unchecking _NvTopps in Tasks.
+     The dropdown next to it: Don't load them (default, keeps the DLLs),
+     Delete their files, or Do both.
 -  #9 Post-Install Registry LogLevel (Default: ON)
      Sets LogLevel=0 under NvcDispCorePlugin and Watchdog, and updates
      Watchdog\Session Parameters (-r -l # -p -> -r -l 0 -p). Avoids editing
@@ -113,14 +119,12 @@ Network Telemetry Endpoint (PRE/POST, Admin)
 5. SAVED SETTINGS, BACKUPS & LOGS
 
 - Settings file:   %LocalAppData%\NvidiaTelemetryReducer\settings.json
-  Every toggle, scope, Task #6 mode, and pre-install path change saves
-  automatically and reloads on next launch.
+  Everything you pick saves on its own.
 - Persistent log:  %LocalAppData%\NvidiaTelemetryReducer\nvtr.log
   Uses 24-hour timestamps and rotates to nvtr.old.log above 2 MB.
 - Backups:         %LocalAppData%\NvidiaTelemetryReducer\backups\<yyyyMMdd_HHmmss>\
   Original files are copied under files\ and registry exports under reg\
-  before modification. Run the app as Administrator and click
-  "Open Backup Folder" (bottom left) to inspect or restore originals.
+  before modification. File > Open backups shows them.
   Backups from older versions (kept in %Temp%\NvidiaLogReducer_Backup)
   are copied here on first launch. The old folder is left as is.
   
@@ -128,8 +132,8 @@ Network Telemetry Endpoint (PRE/POST, Admin)
 
 6. REPORTING AN ISSUE
 
-Open "Activity Log" and click "Report Issue...". Enter an optional summary
-and repro steps, keep "Hide my Windows username in file paths" checked if
+Click Help > Report an issue. Tell us what happened and how to make it happen
+again, keep "Hide my Windows username in file paths" checked if
 sharing publicly, and save the generated .txt report. Submit it on:
 - GitHub: https://github.com/NVTR-Dev/NVTR
 - Guru3D: https://forums.guru3d.com/threads/nvidia-telemetry-logging-reducer.462827/
@@ -149,7 +153,7 @@ and avoid editing .INF files unless you plan to re-sign NV_DISP.CAT.
         {
             GuideTitle,
             "1. QUICK START (BASIC MODE)",
-            "2. TARGET SCOPES (TASKS TAB)",
+            "2. TASKS AND EXTRACTED INSTALLER",
             "3. TASK REFERENCE (DEFAULTS: 7 OF 9 ON)",
             "Logging Configuration (PRE/POST)",
             "Component Removal, Plugins & Post-Install Registry (POST-ONLY, Admin)",
