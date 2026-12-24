@@ -105,6 +105,38 @@ public class PreviewRowsTests
     }
 
     [Fact]
+    public void Rows_with_the_same_name_say_which_one_they_are()
+    {
+        const string app = @"C:\Program Files\NVIDIA Corporation\";
+        const string driver = @"C:\Windows\System32\DriverStore\FileRepository\nv_dispi.inf_amd64\Display.NvContainer\";
+        string Folders(params string[] paths) => string.Join(" | ",
+            Build([.. paths.Select(p => File("1", PreviewState.AlreadySet, p))]).Single(g => g.Id == "1").Rows.Select(r => r.Folder ?? "-"));
+
+        Assert.Equal("FrameViewSDK | - | Driver",
+            Folders(app + @"FrameViewSDK\plugins\messagebus.conf", app + @"FrameViewSDK\client.conf", driver + "messagebus.conf"));
+        Assert.Equal(@"NVIDIA App, one\x | NVIDIA App, two\x | Driver",
+            Folders(app + @"NVIDIA App\one\x\a.conf", app + @"NVIDIA App\two\x\A.conf", driver + "a.conf"));
+        Assert.Equal("Display.Driver | GFExperience", Folders(@"D:\610.1\Display.Driver\a.conf", @"D:\610.1\GFExperience\a.conf"));
+    }
+
+    [Fact]
+    public void A_file_without_the_setting_does_not_look_like_a_missing_file()
+    {
+        var groups = Build([
+            File("1", PreviewState.Unexpected, @"C:\a\a.conf"), File("10", PreviewState.Unexpected, @"C:\a\NvTelemetry.json"),
+            new("6", PreviewTarget.Registry, PreviewState.Unexpected, Service),
+            new("9", PreviewTarget.Registry, PreviewState.Unexpected, Service + @"\Watchdog\Session") { ValueName = "Parameters" }]);
+        string Status(string id) => groups.Single(g => g.Id == id).Rows.Single().Status;
+        Assert.Equal(("No log level", "No address", "Not found", "No log level"), (Status("1"), Status("10"), Status("6"), Status("9")));
+        Assert.Contains("without the setting", groups[0].Rows[0].Details);
+
+        var row = groups[0].Rows[0];
+        Assert.True(row.NeedsALook);
+        groups[0].IsOn = false;
+        Assert.Equal(("Off", false), (row.Status, row.NeedsALook));
+    }
+
+    [Fact]
     public void After_a_run_each_row_says_what_really_happened()
     {
         var v = new PreviewValue("4", "0");

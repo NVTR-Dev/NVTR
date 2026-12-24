@@ -14,6 +14,10 @@
 - The restore point is now a checkbox next to the buttons, on by default. NVTR used to ask every time.
 - Pre-Install Only and Both are now in Extracted installer.
 
+### Fixed
+
+- A double click could start two runs at once with an extracted installer picked.
+
 ## [0.9.1] - 2026-12-23
 
 ### Changed

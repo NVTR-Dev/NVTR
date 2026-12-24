@@ -88,6 +88,38 @@ public class WindowLayoutTests
         }, width: width, height: small ? 640 : 740, scale: scale);
     }
 
+    // The ones the made-up PC doesn't have: two files with the same name, a task that found nothing and a missing setting.
+    [Theory]
+    [InlineData(960)]
+    [InlineData(1080)]
+    public void Folders_and_empty_tasks_fit_too(double width)
+    {
+        var model = SampleData.Model(ShellPage.Tasks);
+        model.Tasks.Groups =
+        [
+            new TaskGroup { Id = "2", Title = "JSON files", Description = "Log levels in NVIDIA App" },
+            new TaskGroup { Id = "1", Title = "CONF files" }.Add(
+                new ChangeRow { Name = "messagebus.conf", Folder = "FrameViewSDK", State = RowState.Unexpected, WhatIsMissing = "No log level" },
+                new ChangeRow { Name = "messagebus.conf", Folder = @"NVIDIA App, " + new string('x', 200) },
+                new ChangeRow { Name = "other.conf" })
+        ];
+        Drawn.Run(model, d =>
+        {
+            double status = d.LineOf("Status").Left;
+            Assert.Equal(status, d.LineOf("Nothing found").Left, 0.6);
+            Assert.Equal(status, d.LineOf("No log level").Left, 0.6);
+            foreach (string text in new[] { "Nothing found", "No log level", "FrameViewSDK" })
+            {
+                var block = d.LineOf(text).Element;
+                double shown = block.ActualWidth;
+                block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Assert.True(shown >= block.DesiredSize.Width - block.Margin.Left - block.Margin.Right - 1.5, $"'{text}' is cut off");
+            }
+            var tooLong = d.Lines().Single(l => l.Text.EndsWith("xx", StringComparison.Ordinal));
+            Assert.True(tooLong.Left + tooLong.Width <= d.LineOf("Now").Left - 12, "The folder runs into the next column");
+        }, width: width);
+    }
+
     [Fact]
     public void Long_texts_use_the_whole_width() => Drawn.RunWindow(() => new UserGuideWindow(), d =>
     {

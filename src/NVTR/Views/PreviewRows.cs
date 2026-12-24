@@ -69,7 +69,7 @@ namespace NvidiaTelemetryReducer.Views
                     Mode = id == "6" ? (int)pluginMode : 0,
                     IsOn = task.Enabled
                 };
-                group.Add(id == "6" ? PluginRows(items, stopNvTopps) : items.Select(Row).ToArray());
+                group.Add(id == "6" ? PluginRows(items, stopNvTopps) : Rows(items));
                 groups.Add(group);
             }
             return groups;
@@ -98,17 +98,65 @@ namespace NvidiaTelemetryReducer.Views
 
         private static (string, string) Key(TaskGroup group, ChangeRow row) => (group.Id, row.Key.ToUpperInvariant());
 
-        private static ChangeRow Row(PreviewItem item)
+        private static ChangeRow[] Rows(List<PreviewItem> items)
+        {
+            var folders = Folders(items);
+            return items.Select(i => Row(i, folders.GetValueOrDefault(i.Path))).ToArray();
+        }
+
+        // Several NVIDIA programs have a file with the same name, so those rows also say which one it is: the program,
+        // plus as much of the path as it takes when that's the same too.
+        private static Dictionary<string, string> Folders(List<PreviewItem> items)
+        {
+            var folders = new Dictionary<string, string>();
+            foreach (var sameName in items.Where(i => i.Target == PreviewTarget.File).GroupBy(Name, StringComparer.OrdinalIgnoreCase))
+            {
+                var paths = sameName.Select(i => i.Path).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                if (paths.Count == 1) continue;
+                foreach (var program in paths.GroupBy(Program))
+                {
+                    var same = program.ToList();
+                    int parts = 0;
+                    if (program.Key.Length == 0 || same.Count > 1)
+                    {
+                        do parts++;
+                        while (same.Select(p => EndOfFolder(p, parts)).Distinct(StringComparer.OrdinalIgnoreCase).Count() < same.Count);
+                    }
+                    foreach (string path in same)
+                    {
+                        folders[path] = string.Join(", ", new[] { program.Key, EndOfFolder(path, parts) }.Where(s => s.Length > 0));
+                    }
+                }
+            }
+            return folders;
+        }
+
+        private static string Program(string path)
+        {
+            if (path.Contains(@"\DriverStore\FileRepository\", StringComparison.OrdinalIgnoreCase)) return "Driver";
+            const string company = @"\NVIDIA Corporation\";
+            int start = path.LastIndexOf(company, StringComparison.OrdinalIgnoreCase);
+            if (start < 0) return "";
+            string rest = path[(start + company.Length)..];
+            return rest.Contains('\\', StringComparison.Ordinal) ? rest[..rest.IndexOf('\\', StringComparison.Ordinal)] : "";
+        }
+
+        private static string EndOfFolder(string path, int parts) =>
+            string.Join('\\', path.Split('\\')[..^1].TakeLast(parts));
+
+        private static ChangeRow Row(PreviewItem item, string? folder)
         {
             var values = Values(item);
             return new ChangeRow
             {
                 Key = $"{item.Path}|{item.ValueName}",
                 Name = Name(item),
+                Folder = folder,
                 FullPath = item.ValueName == null ? item.Path : $@"{item.Path}\{item.ValueName}",
                 Before = Short(values.Select(v => v.Before ?? "Not set"), item),
                 After = Short(values.Select(v => v.After ?? "Deleted"), item),
                 Details = Details(item, values),
+                WhatIsMissing = WhatIsMissing(item),
                 State = State(item.State)
             };
         }
@@ -121,7 +169,7 @@ namespace NvidiaTelemetryReducer.Views
             {
                 if (plugin.Key.Length == 0)
                 {
-                    rows.AddRange(plugin.Select(Row));
+                    rows.AddRange(Rows([.. plugin]));
                     continue;
                 }
 
@@ -165,6 +213,12 @@ namespace NvidiaTelemetryReducer.Views
             PreviewState.CantRead => RowState.CantRead,
             _ => RowState.Unexpected
         };
+
+        private static bool LacksTheSetting(PreviewItem item) =>
+            item.State == PreviewState.Unexpected && (item.Target == PreviewTarget.File || item.ValueName != null);
+
+        private static string WhatIsMissing(PreviewItem item) =>
+            !LacksTheSetting(item) ? "Not found" : item.TaskId == "10" ? "No address" : "No log level";
 
         private static string LastOf(string path) => path[(path.LastIndexOf('\\') + 1)..];
 
@@ -211,6 +265,7 @@ namespace NvidiaTelemetryReducer.Views
             var lines = new List<string> { item.Path };
             lines.AddRange(item.OtherPaths);
             if (item.Error != null) lines.Add(item.Error);
+            if (LacksTheSetting(item)) lines.Add("It's there, but without the setting NVTR looks for. NVIDIA may have changed it.");
             foreach (var v in values)
             {
                 lines.Add(v.Before == v.After ? v.Before ?? "" : $"{v.Before ?? "Not set"}  to  {v.After ?? "Deleted"}");

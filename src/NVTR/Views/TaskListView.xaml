@@ -52,10 +52,7 @@
                     <DataTrigger Binding="{Binding Status}" Value="Failed">
                         <Setter Property="Foreground" Value="{DynamicResource Ui.Bad}" />
                     </DataTrigger>
-                    <DataTrigger Binding="{Binding Status}" Value="Can't read">
-                        <Setter Property="Foreground" Value="{DynamicResource Ui.Warn}" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding Status}" Value="Not found">
+                    <DataTrigger Binding="{Binding NeedsALook}" Value="True">
                         <Setter Property="Foreground" Value="{DynamicResource Ui.Warn}" />
                     </DataTrigger>
                 </Style.Triggers>
@@ -79,6 +76,13 @@
                                       Visibility="{Binding HasModes, Converter={StaticResource Show}}"
                                       AutomationProperties.Name="How to stop the plugins" />
                         </StackPanel>
+                        <Grid Visibility="{Binding IsEmpty, Converter={StaticResource Show}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{DynamicResource StatusWidth}" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="1" Style="{StaticResource Ui.SoftText}" FontSize="13" Margin="13,6,0,0" Text="Nothing found" />
+                        </Grid>
                     </Grid>
                 </Border>
                 <DataTemplate.Triggers>
@@ -105,6 +109,9 @@
                                   Visibility="{Binding HasOwnCheck, Converter={StaticResource Show}}" />
                         <DockPanel Grid.Column="1" LastChildFill="False">
                             <TextBlock Style="{StaticResource Cell}" Margin="12,3,0,0" Text="{Binding Name}" ToolTip="{Binding FullPath}" />
+                            <TextBlock Style="{StaticResource Ui.SoftText}" FontSize="12.5" Margin="10,3,8,0" VerticalAlignment="Top" TextTrimming="CharacterEllipsis"
+                                       Text="{Binding Folder}" ToolTip="{Binding FullPath}"
+                                       Visibility="{Binding ShowFolder, Converter={StaticResource Show}}" />
                             <TextBlock Style="{StaticResource Ui.TextBlock}" FontSize="12.5" Margin="10,3,0,0" VerticalAlignment="Top"
                                        Foreground="{DynamicResource Ui.Warn}" Text="{Binding Note}" ToolTip="{Binding NoteHelp}"
                                        Visibility="{Binding ShowNote, Converter={StaticResource Show}}" />
@@ -155,7 +162,7 @@
              ScrollViewer.CanContentScroll="False" AutomationProperties.Name="Changes">
         <ListBox.Template>
             <ControlTemplate TargetType="ListBox">
-                <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <ScrollViewer.Template>
                         <ControlTemplate TargetType="ScrollViewer">
                             <DockPanel>

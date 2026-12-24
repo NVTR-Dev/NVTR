@@ -257,8 +257,11 @@ namespace NvidiaTelemetryReducer
             if (scope is TargetScope.PreInstallOnly or TargetScope.Both &&
                 !string.IsNullOrWhiteSpace(prePath) && Directory.Exists(prePath))
             {
-                // Reads the DriverStore folder list, so off the UI thread.
-                string? refusal = await Task.Run(() => _engine.WhyPreInstallRefused(prePath));
+                // Reads the DriverStore folder list, so off the UI thread. Busy meanwhile, or a double click would run it twice.
+                string? refusal;
+                SetBusy(true, "Checking the folder...");
+                try { refusal = await Task.Run(() => _engine.WhyPreInstallRefused(prePath)); }
+                finally { SetBusy(false, "Ready."); }
                 if (refusal != null)
                 {
                     AppendLog($"[ERROR] Pre-install folder refused: {refusal}.", LogSeverity.Error);
@@ -315,6 +318,7 @@ namespace NvidiaTelemetryReducer
             try
             {
                 summary = await Task.Run(() => _engine.Execute(options, AppendLog));
+                if (summary.ServicesRestarted) _restartNeeded = false;
             }
             catch (Exception ex)
             {
@@ -437,6 +441,7 @@ namespace NvidiaTelemetryReducer
             try
             {
                 summary = await Task.Run(() => _engine.UndoAllTrackedChanges(AppendLog));
+                if (summary.ServicesRestarted) _restartNeeded = false;
             }
             catch (Exception ex)
             {

@@ -8,6 +8,8 @@ namespace NvidiaTelemetryReducer.Views
 {
     internal partial class InstallerView : UserControl
     {
+        private string? _tried;
+
         public InstallerView()
         {
             InitializeComponent();
@@ -17,11 +19,12 @@ namespace NvidiaTelemetryReducer.Views
             // A path can be pasted too.
             FolderBox.KeyDown += (_, e) =>
             {
-                if (e.Key == Key.Enter) FolderTyped?.Invoke(FolderBox.Text);
+                if (e.Key == Key.Enter) UseTyped();
             };
             FolderBox.LostKeyboardFocus += (_, e) =>
             {
-                if (FolderBox.Text.Trim().Length > 0 && e.NewFocus != BrowseButton) FolderTyped?.Invoke(FolderBox.Text);
+                // Not the same one twice: the message saying it can't be used takes the focus away too.
+                if (FolderBox.Text.Trim().Length > 0 && FolderBox.Text != _tried && e.NewFocus != BrowseButton) UseTyped();
             };
             DataContextChanged += (_, e) =>
             {
@@ -33,6 +36,12 @@ namespace NvidiaTelemetryReducer.Views
 
         public event Action? PickFolder;
         public event Action<string>? FolderTyped;
+
+        private void UseTyped()
+        {
+            _tried = FolderBox.Text;
+            FolderTyped?.Invoke(_tried);
+        }
 
         private void ShowPart(ShellModel model)
         {

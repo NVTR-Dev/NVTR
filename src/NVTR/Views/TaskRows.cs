@@ -29,6 +29,7 @@ namespace NvidiaTelemetryReducer.Views
         // Only the plugins can be stopped in more than one way.
         public IReadOnlyList<string> Modes { get; init; } = [];
         public bool HasModes => Modes.Count > 0;
+        public bool IsEmpty => Rows.Count == 0;
 
         public int Mode
         {
@@ -85,12 +86,16 @@ namespace NvidiaTelemetryReducer.Views
         public string Key { get; init; } = "";
         public string Name { get; init; } = "";
         public string FullPath { get; init; } = "";
+        // Only when another row of the task has the same name.
+        public string? Folder { get; init; }
         public string Before { get; init; } = "";
         public string After { get; init; } = "";
         public string? Details { get; init; }
         public string? Note { get; init; }
         public string? NoteHelp { get; init; }
         public bool HasOwnCheck { get; init; }
+        // What Unexpected means here: the file or key is missing, or it's there without the setting.
+        public string WhatIsMissing { get; init; } = "Not found";
         public int Values { get; init; } = 1;
         public bool CanSelect { get; } = true;
 
@@ -127,7 +132,9 @@ namespace NvidiaTelemetryReducer.Views
         public bool Active => IsOn && Group?.IsOn != false;
         public bool WillChange => Active && State == RowState.WillChange;
         public bool Dimmed => !Active && State != RowState.Changed;
+        public bool ShowFolder => Folder != null;
         public bool ShowNote => Note != null && Active;
+        public bool NeedsALook => Active && State is (RowState.CantRead or RowState.Unexpected);
 
         public string SecondValue
         {
@@ -146,7 +153,7 @@ namespace NvidiaTelemetryReducer.Views
             RowState.WillChange => "Will change",
             RowState.Failed => "Failed",
             RowState.CantRead => "Can't read",
-            _ => "Not found"
+            _ => WhatIsMissing
         };
 
         internal void Refresh() => Raise();
