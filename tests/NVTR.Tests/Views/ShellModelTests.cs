@@ -1,0 +1,66 @@
+// NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
+// SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
+using NvidiaTelemetryReducer;
+using NvidiaTelemetryReducer.Views;
+
+namespace NVTR.Tests.Views;
+
+public class ShellModelTests
+{
+    [Fact]
+    public void Finding_nothing_is_not_the_same_as_being_done()
+    {
+        var model = new ShellModel();
+        model.Tasks.Groups = [new TaskGroup { Id = "1" }];
+        Assert.False(model.BasicDone);
+        Assert.Equal(("Not found", "Nothing to apply", false), (model.LoggingResult, model.PrimaryText, model.Primary.Enabled));
+    }
+
+    [Fact]
+    public void Basic_mode_counts_the_recommended_tasks_even_if_they_are_off()
+    {
+        var model = SampleData.Model();
+        foreach (var group in model.Tasks.Groups) group.IsOn = false;
+        Assert.Equal(("6 changes", "3 changes", "2 changes"), (model.LoggingResult, model.PluginsResult, model.ReportsResult));
+        Assert.Equal("Enable Basic Settings", model.PrimaryText);
+        model.Page = ShellPage.Tasks;
+        Assert.Equal("Nothing to apply", model.PrimaryText);
+    }
+
+    [Fact]
+    public void Automatic_tuning_and_the_NvTopps_checkbox_are_the_same_thing()
+    {
+        var model = SampleData.Model();
+        var row = model.Tasks.Rows.Single(r => r.HasOwnCheck);
+        model.UsesAutomaticTuning = true;
+        Assert.False(row.IsOn);
+        Assert.Equal("2 changes", model.PluginsResult);
+        row.IsOn = true;
+        Assert.False(model.UsesAutomaticTuning);
+    }
+
+    [Fact]
+    public void After_a_run_there_is_nothing_left_to_enable()
+    {
+        var model = SampleData.Model(applied: true);
+        Assert.True(model.BasicDone);
+        Assert.Equal(("Done", "Already enabled", false, true),
+            (model.LoggingResult, model.PrimaryText, model.Primary.Enabled, model.Undo.Enabled));
+    }
+
+    [Fact]
+    public void Nothing_can_be_pressed_while_it_works()
+    {
+        var model = SampleData.Model(applied: true);
+        model.Busy = true;
+        Assert.False(model.Primary.Enabled || model.Undo.Enabled || model.CanEdit || model.Tasks.Groups.Any(g => g.CanEdit));
+    }
+
+    [Theory]
+    [InlineData("32.0.16.2147", "621.47")]
+    [InlineData("31.0.15.3699", "536.99")]
+    [InlineData("32.0.16.2147, 31.0.15.3699", "621.47, 536.99")]
+    [InlineData("something else", "something else")]
+    public void Driver_versions_read_like_NVIDIA_writes_them(string windows, string nvidia) =>
+        Assert.Equal(nvidia, SystemInfo.NvidiaVersion(windows));
+}

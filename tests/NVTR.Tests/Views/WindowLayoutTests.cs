@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
-using NvidiaTelemetryReducer.Ui;
+using NvidiaTelemetryReducer;
+using NvidiaTelemetryReducer.Views;
 
-namespace NVTR.Tests.Ui;
+namespace NVTR.Tests.Views;
 
 // The numbers come from the design. If one of these fails, something moved.
 [Collection("Window")]
@@ -85,6 +87,32 @@ public class WindowLayoutTests
             }
         }, width: width, height: small ? 640 : 740, scale: scale);
     }
+
+    [Fact]
+    public void Long_texts_use_the_whole_width() => Drawn.RunWindow(() => new UserGuideWindow(), d =>
+    {
+        var box = d.All<RichTextBox>().Single();
+        double right = 0;
+        for (var p = box.Document.ContentStart; p != null; p = p.GetNextInsertionPosition(LogicalDirection.Forward))
+        {
+            right = Math.Max(right, p.GetCharacterRect(LogicalDirection.Forward).X);
+        }
+        Assert.True(right > 600, $"It wraps at {right:0}");
+    });
+
+    public static TheoryData<string> SmallWindows() => [.. SampleData.Windows().Select(w => w.Name)];
+
+    // Same rule as the main window: 16 around, and the buttons in one row at the bottom right.
+    [Theory]
+    [MemberData(nameof(SmallWindows))]
+    public void Small_windows_line_up(string name) => Drawn.RunWindow(SampleData.Windows().First(w => w.Name == name).Make, d =>
+    {
+        var buttons = d.All<Button>().Where(b => b.Content is string && b.ActualHeight == 34).Select(d.Box).ToList();
+        Assert.True(buttons.Count > 1);
+        Assert.Single(buttons.Select(b => b.Y).Distinct());
+        Assert.Equal(d.Width - 16, buttons.Max(b => b.Right), 0.5);
+        Assert.Equal(d.Height - 16, buttons[0].Bottom, 0.5);
+    });
 
     [Theory]
     [InlineData(false)]

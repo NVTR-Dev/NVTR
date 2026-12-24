@@ -1,9 +1,9 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using NvidiaTelemetryReducer;
-using NvidiaTelemetryReducer.Ui;
+using NvidiaTelemetryReducer.Views;
 
-namespace NVTR.Tests.Ui;
+namespace NVTR.Tests.Views;
 
 // Made-up PC for drawing the window. Paths and values look like the real ones, nothing is read from anywhere.
 internal static class SampleData
@@ -35,6 +35,27 @@ internal static class SampleData
         model.Status = "11 changed, 1 already set, 0 failed";
     }
 
+    public static (string Name, Func<System.Windows.Window> Make)[] Windows() =>
+    [
+        ("about", () => new AboutWindow()),
+        ("guide", () => new UserGuideWindow()),
+        ("report", () => new IssueReportWindow(null!, TargetScope.AfterInstallOnly, "", PluginCleanupMode.DisableLoadOnly, "")),
+        ("folders", () => new FoldersWindow(
+        [
+            new("Installed driver and NVIDIA App", [App.TrimEnd('\\'), @"C:\Windows\System32\DriverStore\FileRepository\nv_dispi.inf_amd64"], ""),
+            new("Extracted installer", [], "No folder picked."),
+            new("Settings", [@"C:\Users\Someone\AppData\Local\NvidiaTelemetryReducer\settings.json"], "")
+        ], () => { }, () => { })),
+        ("log", () => new LogWindow(
+        [
+            new("14:32:05", "Session started", LogSeverity.Header),
+            new("14:32:06", "[CONF] Updated: " + App + "messagebus.conf", LogSeverity.Success),
+            new("14:32:06", "Summary: 1 .CONF file(s) updated, 0 already set, 0 failed.", LogSeverity.Info),
+            new("14:32:07", "[WARN] _NvTopps is still stopped from an earlier run.", LogSeverity.Warning),
+            new("14:32:08", "[ERROR] Access denied.", LogSeverity.Error)
+        ], () => { }, () => { }, () => { }))
+    ];
+
     public static List<TaskGroup> Groups() =>
     [
         Group("1", "CONF files", "NVIDIA App's message bus log",
@@ -46,7 +67,11 @@ internal static class SampleData
             Row("ShadowPlay.nvi", "value=\"3\"", "value=\"0\"", App + "ShadowPlay.nvi")),
         Group("4", "Driver service", "Log level of the driver's main service",
             Row("arguments.txt", "-l 3", "-l 0", @"C:\Windows\System32\DriverStore\FileRepository\nv_dispi.inf_amd64\Display.NvContainer\arguments.txt")),
-        Group("6", "Telemetry plugins", "Stops them loading, the files stay",
+        new TaskGroup
+        {
+            Id = "6", Title = "Telemetry plugins", Description = "Stops them loading, the files stay",
+            Modes = ["Don't load them", "Delete their files", "Do both"]
+        }.Add(
             Row("_NvGSTPlugin", "Loads", "Doesn't load", Service + "_NvGSTPlugin"),
             Row("_DisplayDriverRAS", "Loads", "Doesn't load", Service + "_DisplayDriverRAS"),
             new ChangeRow

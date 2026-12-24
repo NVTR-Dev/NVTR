@@ -3,7 +3,7 @@
 using System.IO;
 using Microsoft.Win32;
 
-namespace NvidiaTelemetryReducer.Ui
+namespace NvidiaTelemetryReducer.Views
 {
     // Turns what the engine's preview found into the rows of the list.
     internal static class PreviewRows
@@ -24,6 +24,9 @@ namespace NvidiaTelemetryReducer.Ui
             ("5", "AI server", "Deletes two files, with a backup")
         ];
 
+        // Same order as PluginCleanupMode.
+        private static readonly string[] PluginModes = ["Don't load them", "Delete their files", "Do both"];
+
         // Everything, on or off: a task that's off still shows what it would do. So the preview has to be made with
         // every task and with _NvTopps in it.
         public static List<TaskGroup> Build(PreviewResult preview, IReadOnlyList<TaskItem> tasks, TargetScope scope,
@@ -40,9 +43,14 @@ namespace NvidiaTelemetryReducer.Ui
                 {
                     Id = id,
                     Title = title,
-                    Description = id == "6" && pluginMode != PluginCleanupMode.DisableLoadOnly
-                        ? "Deletes their files, with a backup"
-                        : description,
+                    Description = id != "6" ? description : pluginMode switch
+                    {
+                        PluginCleanupMode.DeleteDllsOnly => "Deletes their files, with a backup",
+                        PluginCleanupMode.Both => "Stops them loading and deletes the files, with a backup",
+                        _ => description
+                    },
+                    Modes = id == "6" ? PluginModes : [],
+                    Mode = id == "6" ? (int)pluginMode : 0,
                     IsOn = task.Enabled
                 };
                 group.Add(id == "6" ? PluginRows(items, stopNvTopps) : items.Select(Row).ToArray());

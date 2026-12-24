@@ -4,7 +4,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 
-namespace NvidiaTelemetryReducer.Ui
+namespace NvidiaTelemetryReducer.Views
 {
     internal partial class ShellView : UserControl
     {

@@ -1,8 +1,8 @@
-<UserControl x:Class="NvidiaTelemetryReducer.Ui.TaskListView"
+<UserControl x:Class="NvidiaTelemetryReducer.Views.TaskListView"
              x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="clr-namespace:NvidiaTelemetryReducer.Ui">
+             xmlns:views="clr-namespace:NvidiaTelemetryReducer.Views">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -62,7 +62,7 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource Ui.Rule}" />
             </Style>
 
-            <DataTemplate DataType="{x:Type ui:TaskGroup}">
+            <DataTemplate DataType="{x:Type views:TaskGroup}">
                 <Border x:Name="Band" Height="33" BorderThickness="0,1,0,1" BorderBrush="{DynamicResource Ui.Rule}" Background="{DynamicResource Ui.Band}">
                     <Grid>
                         <Border x:Name="TopLine" Height="1" Margin="0,-1,0,0" VerticalAlignment="Top" Background="{DynamicResource Ui.Frame}" />
@@ -71,6 +71,10 @@
                         <StackPanel Orientation="Horizontal" Margin="52,6,12,0">
                             <TextBlock Style="{StaticResource Ui.Strong}" Text="{Binding Title}" />
                             <TextBlock Style="{StaticResource Ui.SoftText}" Text="{Binding Description}" Margin="10,0,0,0" />
+                            <ComboBox Style="{StaticResource Ui.Combo}" Width="152" Margin="16,-2,0,0" VerticalAlignment="Top"
+                                      ItemsSource="{Binding Modes}" SelectedIndex="{Binding Mode}" IsEnabled="{Binding CanEdit}"
+                                      Visibility="{Binding HasModes, Converter={StaticResource Show}}"
+                                      AutomationProperties.Name="How to stop the plugins" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -83,7 +87,7 @@
                 </DataTemplate.Triggers>
             </DataTemplate>
 
-            <DataTemplate DataType="{x:Type ui:ChangeRow}">
+            <DataTemplate DataType="{x:Type views:ChangeRow}">
                 <Border Height="27" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Rule}">
                     <Grid>
                         <Grid.ColumnDefinitions>

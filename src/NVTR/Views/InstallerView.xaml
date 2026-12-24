@@ -1,8 +1,8 @@
-<UserControl x:Class="NvidiaTelemetryReducer.Ui.InstallerView"
+<UserControl x:Class="NvidiaTelemetryReducer.Views.InstallerView"
              x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="clr-namespace:NvidiaTelemetryReducer.Ui">
+             xmlns:views="clr-namespace:NvidiaTelemetryReducer.Views">
     <Grid>
         <ScrollViewer x:Name="StepsPage" Style="{DynamicResource Ui.Scroll}">
             <StackPanel Width="680" Margin="32,26" HorizontalAlignment="Left">
@@ -56,11 +56,12 @@
                 <DockPanel>
                     <CheckBox x:Name="AlsoInstalledBox" DockPanel.Dock="Right" Content="Also change the installed driver and app" Padding="8,0,0,0" Margin="20,0,4,0"
                               VerticalAlignment="Center" Style="{DynamicResource Ui.Check}" IsChecked="{Binding AlsoInstalled}" IsEnabled="{Binding CanEdit}" />
+                    <Button x:Name="ClearFolderButton" DockPanel.Dock="Right" Content="Clear" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
                     <Button x:Name="ChangeFolderButton" DockPanel.Dock="Right" Content="Change..." Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
                     <TextBox x:Name="PickedFolderBox" IsReadOnly="True" Style="{DynamicResource Ui.TextBox}" Text="{Binding InstallerFolder, Mode=OneWay}" AutomationProperties.Name="Installer folder" />
                 </DockPanel>
             </Border>
-            <ui:TaskListView x:Name="ChangesList" DataContext="{Binding Installer}" />
+            <views:TaskListView x:Name="ChangesList" DataContext="{Binding Installer}" />
         </DockPanel>
     </Grid>
 </UserControl>

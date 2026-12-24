@@ -1,6 +1,6 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
-namespace NvidiaTelemetryReducer.Ui
+namespace NvidiaTelemetryReducer.Views
 {
     // The list in Tasks, and the same one in Extracted installer.
     internal sealed class TaskListModel : Observable

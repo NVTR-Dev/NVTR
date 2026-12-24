@@ -41,6 +41,7 @@ namespace NvidiaTelemetryReducer
                 ? Path.GetFullPath(e.Args[0])
                 : null;
 
+            Views.Theme.Start(this);
             var window = new MainWindow(initialPath) { StartupLedgerSetAside = ledgerSetAside };
             window.Show();
         }

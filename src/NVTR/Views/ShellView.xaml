@@ -1,8 +1,8 @@
-<UserControl x:Class="NvidiaTelemetryReducer.Ui.ShellView"
+<UserControl x:Class="NvidiaTelemetryReducer.Views.ShellView"
              x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="clr-namespace:NvidiaTelemetryReducer.Ui"
+             xmlns:views="clr-namespace:NvidiaTelemetryReducer.Views"
              FontFamily="{DynamicResource Ui.Font}"
              Background="{DynamicResource Ui.Chrome}"
              UseLayoutRounding="True"
@@ -57,9 +57,9 @@
         <Border x:Name="Panel" Grid.Row="2" Margin="16,0" BorderThickness="1" CornerRadius="0,4,4,4"
                 BorderBrush="{DynamicResource Ui.Frame}" Background="{DynamicResource Ui.List}">
             <Grid>
-                <ui:BasicView x:Name="BasicPage" />
-                <ui:TaskListView x:Name="TasksPage" DataContext="{Binding Tasks}" />
-                <ui:InstallerView x:Name="InstallerPage" />
+                <views:BasicView x:Name="BasicPage" />
+                <views:TaskListView x:Name="TasksPage" DataContext="{Binding Tasks}" />
+                <views:InstallerView x:Name="InstallerPage" />
             </Grid>
         </Border>
 

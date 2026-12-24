@@ -1,0 +1,39 @@
+// NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
+// SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
+using System.Windows;
+using System.Windows.Controls;
+
+namespace NvidiaTelemetryReducer.Views
+{
+    internal sealed record FolderList(string Title, IReadOnlyList<string> Paths, string WhenEmpty);
+
+    // Where NVTR looks, and where it keeps its own things.
+    internal sealed class FoldersWindow : ThemedWindow
+    {
+        public FoldersWindow(IEnumerable<FolderList> lists, Action openData, Action openBackups)
+        {
+            Title = "Folders";
+            SetSize(820, 560, 560, 320);
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+            var body = new StackPanel { Margin = new Thickness(16, 12, 16, 14) };
+            foreach (var list in lists)
+            {
+                body.Children.Add(Text(list.Title, "Ui.Strong", body.Children.Count == 0 ? 0 : 18));
+                if (list.Paths.Count == 0) body.Children.Add(SoftText(list.WhenEmpty, 2));
+                foreach (string path in list.Paths)
+                {
+                    var box = new TextBox { Text = path, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) };
+                    box.SetResourceReference(StyleProperty, "Ui.PlainText");
+                    body.Children.Add(box);
+                }
+            }
+
+            var scroll = new ScrollViewer { Content = body };
+            scroll.SetResourceReference(StyleProperty, "Ui.Scroll");
+            var close = MakeButton("Close", Close, main: true);
+            close.IsCancel = true;
+            Content = Page(Framed(scroll), null, MakeButton("Open NVTR's folder", openData), MakeButton("Open backups", openBackups), close);
+        }
+    }
+}

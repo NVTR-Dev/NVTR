@@ -6,9 +6,9 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using NvidiaTelemetryReducer.Ui;
+using NvidiaTelemetryReducer.Views;
 
-namespace NVTR.Tests.Ui;
+namespace NVTR.Tests.Views;
 
 // Lays the window's content out off screen, at any size and scale, so tests can measure it and save it as a PNG.
 internal sealed class Drawn
@@ -20,20 +20,41 @@ internal sealed class Drawn
     {
         _scale = scale;
         _root = new Border { Child = view, Width = width, Height = height };
+        _root.SetResourceReference(Border.BackgroundProperty, "Ui.Chrome");
+        _root.SetResourceReference(TextElement.ForegroundProperty, "Ui.Text");
+        _root.SetResourceReference(TextElement.FontFamilyProperty, "Ui.Font");
+        _root.UseLayoutRounding = true;
         // Without this WPF rounds to the pixels of whatever screen the tests run on.
         VisualTreeHelper.SetRootDpi(_root, new DpiScale(scale, scale));
         foreach (string file in new[] { light ? "Light" : "Dark", "Styles" })
         {
             _root.Resources.MergedDictionaries.Add(new ResourceDictionary
             {
-                Source = new Uri($"pack://application:,,,/NvidiaTelemetryReducer;component/Ui/Theme/{file}.xaml")
+                Source = new Uri($"pack://application:,,,/NvidiaTelemetryReducer;component/Views/Theme/{file}.xaml")
             });
         }
         Settle();
     }
 
     // WPF needs its own kind of thread, and xUnit's aren't.
-    public static void Run(ShellModel model, Action<Drawn> check, bool light = false, double width = 1080, double height = 740, double scale = 1)
+    public static void Run(ShellModel model, Action<Drawn> check, bool light = false, double width = 1080, double height = 740, double scale = 1) =>
+        Run(() => new ShellView(model), check, light, width, height, scale);
+
+    // The window never gets shown, only what's inside.
+    public static void RunWindow(Func<System.Windows.Window> make, Action<Drawn> check, bool light = false, double scale = 1)
+    {
+        double width = 0, height = 0;
+        Run(() =>
+        {
+            var window = make();
+            (width, height) = (window.Width - 16, window.Height - 39);
+            var content = (FrameworkElement)window.Content;
+            window.Content = null;
+            return content;
+        }, check, light, 0, 0, scale, () => new Size(width, height));
+    }
+
+    private static void Run(Func<FrameworkElement> make, Action<Drawn> check, bool light, double width, double height, double scale, Func<Size>? size = null)
     {
         Exception? failure = null;
         var thread = new Thread(() =>
@@ -41,7 +62,9 @@ internal sealed class Drawn
             try
             {
                 _ = System.IO.Packaging.PackUriHelper.UriSchemePack;
-                check(new Drawn(new ShellView(model), light, width, height, scale));
+                var view = make();
+                var area = size?.Invoke() ?? new Size(width, height);
+                check(new Drawn(view, light, area.Width, area.Height, scale));
             }
             catch (Exception ex)
             {
@@ -68,6 +91,9 @@ internal sealed class Drawn
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Loaded);
         }
     }
+
+    public double Width => _root.Width;
+    public double Height => _root.Height;
 
     public object Resource(string key) => _root.FindResource(key);
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Globalization;
 
-namespace NvidiaTelemetryReducer.Ui
+namespace NvidiaTelemetryReducer.Views
 {
     internal enum ShellPage
     {
@@ -16,6 +16,8 @@ namespace NvidiaTelemetryReducer.Ui
     internal sealed class ShellModel : Observable
     {
         private static readonly string[] LoggingTasks = ["1", "2", "3", "4", "9"];
+
+        public const string NotFound = "Not found";
 
         private ShellPage _page;
         private bool _busy;
@@ -35,6 +37,7 @@ namespace NvidiaTelemetryReducer.Ui
             Undo = new Command(() => UndoPressed?.Invoke());
             SeeTasks = new Command(() => Page = ShellPage.Tasks);
             Tasks.Changed += Refresh;
+            Recommended.Changed += Refresh;
             Installer.Changed += Refresh;
             Refresh();
         }
@@ -44,6 +47,9 @@ namespace NvidiaTelemetryReducer.Ui
 
         public TaskListModel Tasks { get; } = new();
         public TaskListModel Installer { get; } = new();
+
+        // What Basic Mode would do. Empty when Tasks already has the same rows, which is unless the plugins get deleted.
+        public TaskListModel Recommended { get; } = new();
 
         public Command Primary { get; }
         public Command Undo { get; }
@@ -112,7 +118,12 @@ namespace NvidiaTelemetryReducer.Ui
             }
         }
 
-        public string PcText => $"{GraphicsCard}, driver {Driver}";
+        public string PcText => GraphicsCard switch
+        {
+            "" => "",
+            NotFound => "No NVIDIA card found",
+            _ => $"{GraphicsCard}, driver {Driver}"
+        };
         public bool HasInstallerFolder => InstallerFolder.Length > 0;
         public bool CanEdit => !Busy;
         public string SelectedPath => (Page == ShellPage.Installer ? Installer : Tasks).SelectedPath;
@@ -120,9 +131,11 @@ namespace NvidiaTelemetryReducer.Ui
 
         public string PrimaryText { get; private set; } = "";
 
+        private IReadOnlyList<TaskGroup> BasicGroups => Recommended.Groups.Count > 0 ? Recommended.Groups : Tasks.Groups;
+
         // Basic Mode is the recommended tasks, whatever is ticked in Tasks.
         private IEnumerable<ChangeRow> BasicRows(params string[] ids) =>
-            Tasks.Groups.Where(g => ids.Length == 0
+            BasicGroups.Where(g => ids.Length == 0
                     ? TaskCatalog.GetDefaultTaskEnabledMap().GetValueOrDefault(g.Id)
                     : ids.Contains(g.Id))
                 .SelectMany(g => g.Rows)
@@ -131,8 +144,14 @@ namespace NvidiaTelemetryReducer.Ui
         private static int Pending(IEnumerable<ChangeRow> rows) =>
             rows.Where(r => r.State == RowState.WillChange).Sum(r => r.Values);
 
-        public bool BasicDone => Tasks.Groups.Count > 0 && !Tasks.Checking && Pending(BasicRows()) == 0 &&
-            !BasicRows().Any(r => r.State is RowState.CantRead or RowState.Failed);
+        private static bool CanBeTried(IEnumerable<ChangeRow> rows) =>
+            Pending(rows) > 0 || rows.Any(r => r.State is RowState.CantRead or RowState.Failed);
+
+        // Finding nothing at all isn't the same as having nothing left to do.
+        private static bool AllSet(List<ChangeRow> rows) =>
+            rows.Count > 0 && rows.TrueForAll(r => r.State is RowState.Changed or RowState.AlreadySet);
+
+        public bool BasicDone => !Tasks.Checking && AllSet([.. BasicRows()]);
 
         public string BasicTitle => BasicDone
             ? "NVIDIA's logging and telemetry are turned down"
@@ -149,9 +168,9 @@ namespace NvidiaTelemetryReducer.Ui
         private string ResultText(params string[] ids)
         {
             if (Tasks.Checking || Tasks.Groups.Count == 0) return "Checking...";
-            int n = Pending(BasicRows(ids));
-            if (n > 0) return Count(n, "change");
-            return BasicRows(ids).Any(r => r.State is RowState.CantRead or RowState.Failed) ? "See Tasks" : "Done";
+            var rows = BasicRows(ids).ToList();
+            if (Pending(rows) is > 0 and var n) return Count(n, "change");
+            return rows.Count == 0 ? "Not found" : AllSet(rows) ? "Done" : "See Tasks";
         }
 
         // The same thing as the _NvTopps checkbox in Tasks, asked the way people think about it.
@@ -160,12 +179,12 @@ namespace NvidiaTelemetryReducer.Ui
             get => NvTopps is { IsOn: false };
             set
             {
-                if (NvTopps is { } row) row.IsOn = !value;
+                foreach (var row in Tasks.Rows.Concat(Recommended.Rows).Where(r => r.HasOwnCheck)) row.IsOn = !value;
                 Raise();
             }
         }
 
-        private ChangeRow? NvTopps => Tasks.Rows.FirstOrDefault(r => r.HasOwnCheck);
+        private ChangeRow? NvTopps => BasicGroups.SelectMany(g => g.Rows).FirstOrDefault(r => r.HasOwnCheck);
 
         // Turning it on doesn't start a plugin that's already stopped, only undo does.
         public bool CanChangeTuning => !Busy && NvTopps is { State: not (RowState.Changed or RowState.AlreadySet) };
@@ -194,8 +213,8 @@ namespace NvidiaTelemetryReducer.Ui
             }
             else if (Page == ShellPage.Basic)
             {
-                ready = !BasicDone;
-                PrimaryText = ready ? "Enable Basic Settings" : "Already enabled";
+                ready = CanBeTried([.. BasicRows()]);
+                PrimaryText = ready ? "Enable Basic Settings" : BasicDone ? "Already enabled" : "Nothing to apply";
             }
             else
             {

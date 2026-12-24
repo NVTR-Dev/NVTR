@@ -1,9 +1,9 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Globalization;
-using NvidiaTelemetryReducer.Ui;
+using NvidiaTelemetryReducer.Views;
 
-namespace NVTR.Tests.Ui;
+namespace NVTR.Tests.Views;
 
 // Not a check: saves the window to PNG files to look at them. Only runs when NVTR_DRAW says which folder.
 [Collection("Window")]
@@ -31,6 +31,20 @@ public class DrawWindow
             string name = string.Join('-', page, applied ? "after" : "before", light ? "light" : "dark",
                 small ? "small" : "normal", (scale * 100).ToString(CultureInfo.InvariantCulture)).ToLowerInvariant();
             Drawn.Run(model, d => d.Save(Path.Combine(folder, name + ".png")), light, small ? 960 : 1080, small ? 640 : 740, scale);
+        }
+    }
+
+    [Fact]
+    public void Save_small_windows()
+    {
+        if (Environment.GetEnvironmentVariable("NVTR_DRAW") is not { Length: > 0 } folder) return;
+        Directory.CreateDirectory(folder);
+        foreach (var (name, make) in SampleData.Windows())
+        foreach (bool light in new[] { false, true })
+        foreach (double scale in new[] { 1, 1.5 })
+        {
+            Drawn.RunWindow(make, d => d.Save(Path.Combine(folder,
+                FormattableString.Invariant($"window-{name}-{(light ? "light" : "dark")}-{scale * 100}.png"))), light, scale);
         }
     }
 }

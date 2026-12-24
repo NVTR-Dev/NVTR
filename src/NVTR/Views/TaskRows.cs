@@ -1,6 +1,6 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
-namespace NvidiaTelemetryReducer.Ui
+namespace NvidiaTelemetryReducer.Views
 {
     internal enum RowState
     {
@@ -17,6 +17,7 @@ namespace NvidiaTelemetryReducer.Ui
     {
         private bool _isOn = true;
         private bool _canEdit = true;
+        private int _mode;
 
         public string Id { get; init; } = "";
         public string Title { get; init; } = "";
@@ -24,7 +25,22 @@ namespace NvidiaTelemetryReducer.Ui
         public List<ChangeRow> Rows { get; } = [];
         public bool CanSelect { get; }
 
+        // Only the plugins can be stopped in more than one way.
+        public IReadOnlyList<string> Modes { get; init; } = [];
+        public bool HasModes => Modes.Count > 0;
+
+        public int Mode
+        {
+            get => _mode;
+            set
+            {
+                // -1 is the dropdown going away with its row, not a choice.
+                if (value >= 0 && Set(ref _mode, value)) ModeChanged?.Invoke(value);
+            }
+        }
+
         public event Action? Toggled;
+        public event Action<int>? ModeChanged;
 
         public bool IsOn
         {

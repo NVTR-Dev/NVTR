@@ -3,18 +3,16 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using System.Windows.Interop;
-using System.Windows.Media;
 using Microsoft.Win32;
+using NvidiaTelemetryReducer.Views;
 
 namespace NvidiaTelemetryReducer
 {
-    internal sealed class UserGuideWindow : Window
+    internal sealed class UserGuideWindow : ThemedWindow
     {
         private static readonly string GuideTitle = $"NVTR EXOSTENZA EDITION™ ({AppInfo.AppVersion}) — USER GUIDE & FEATURES OVERVIEW";
 
@@ -163,172 +161,68 @@ and avoid editing .INF files unless you plan to re-sign NV_DISP.CAT.
             "7. ATTRIBUTION & DISCLAIMER"
         };
 
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
         public UserGuideWindow()
         {
-            Title = $"User Guide — {AppInfo.AppName} {AppInfo.AppVersion}";
-            Width = 780;
-            Height = 640;
-            MinWidth = 560;
-            MinHeight = 420;
+            Title = "User guide";
+            SetSize(820, 660, 560, 420);
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            Background = (Brush)FindResource("BgBase");
-            Foreground = (Brush)FindResource("TextPrimary");
-            FontFamily = (FontFamily)FindResource("UiFont");
 
-            var root = new Grid();
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-            var header = new Border
-            {
-                Background = (Brush)FindResource("BgHeader"),
-                BorderBrush = (Brush)FindResource("BorderSubtle"),
-                BorderThickness = new Thickness(0, 0, 0, 1),
-                Padding = new Thickness(20, 14, 20, 14)
-            };
-            var headerStack = new StackPanel();
-            headerStack.Children.Add(new TextBlock
-            {
-                Text = "IN-APP USER GUIDE",
-                FontSize = 10,
-                FontWeight = FontWeights.Bold,
-                Foreground = (Brush)FindResource("NvGreen")
-            });
-            headerStack.Children.Add(new TextBlock
-            {
-                Text = $"{AppInfo.AppName} {AppInfo.AppVersion}",
-                FontSize = 17,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = (Brush)FindResource("TextPrimary"),
-                Margin = new Thickness(0, 2, 0, 0)
-            });
-            header.Child = headerStack;
-            Grid.SetRow(header, 0);
-            root.Children.Add(header);
-
-            var guideBorder = new Border
-            {
-                Background = new SolidColorBrush(Color.FromRgb(0x0A, 0x0A, 0x0A)),
-                BorderBrush = (Brush)FindResource("BorderSubtle"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(2),
-                Margin = new Thickness(18, 14, 18, 12)
-            };
-            var guideBox = new RichTextBox
+            var guide = TextArea(new RichTextBox
             {
                 Document = BuildGuideDocument(UserGuideText),
                 IsReadOnly = true,
                 IsUndoEnabled = false,
-                IsDocumentEnabled = false,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                Background = new SolidColorBrush(Color.FromRgb(0x0A, 0x0A, 0x0A)),
-                Foreground = (Brush)FindResource("TextPrimary"),
-                CaretBrush = (Brush)FindResource("TextPrimary"),
-                BorderThickness = new Thickness(0),
-                FontFamily = (FontFamily)FindResource("MonoFont"),
-                FontSize = 12,
-                Padding = new Thickness(0)
-            };
-            guideBorder.Child = guideBox;
-            Grid.SetRow(guideBorder, 1);
-            root.Children.Add(guideBorder);
+                FontSize = 13
+            }, "User guide");
+            guide.SetResourceReference(FontFamilyProperty, "Ui.Mono");
 
-            var footer = new DockPanel
-            {
-                Margin = new Thickness(18, 0, 18, 16)
-            };
-            var rightButtons = new StackPanel { Orientation = Orientation.Horizontal };
-            DockPanel.SetDock(rightButtons, Dock.Right);
-
-            var copyBtn = new Button
-            {
-                Content = "Copy Guide",
-                Style = (Style)FindResource("NvSecondaryButton"),
-                Margin = new Thickness(0, 0, 8, 0)
-            };
-            copyBtn.Click += (_, _) =>
-            {
-                try
-                {
-                    Clipboard.SetText(UserGuideText);
-                    MessageBox.Show(this, "User guide copied to clipboard.", "Copied",
-                        MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(this, $"Could not copy to clipboard: {ex.Message}", "Clipboard Error",
-                        MessageBoxButton.OK, MessageBoxImage.Warning);
-                }
-            };
-
-            var saveBtn = new Button
-            {
-                Content = "Save .txt Copy...",
-                Style = (Style)FindResource("NvSecondaryButton"),
-                Margin = new Thickness(0, 0, 8, 0)
-            };
-            saveBtn.Click += (_, _) =>
-            {
-                var dlg = new SaveFileDialog
-                {
-                    Title = "Save User Guide",
-                    Filter = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*",
-                    FileName = $"NVTR_USER_GUIDE_{AppInfo.AppVersion}.txt"
-                };
-                if (dlg.ShowDialog(this) == true)
-                {
-                    try
-                    {
-                        File.WriteAllText(dlg.FileName, UserGuideText, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(this, $"Failed to save file: {ex.Message}", "Save Error",
-                            MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                }
-            };
-
-            var closeBtn = new Button
-            {
-                Content = "Close",
-                Style = (Style)FindResource("NvPrimaryButton"),
-                IsCancel = true
-            };
-            closeBtn.Click += (_, _) => Close();
-
-            rightButtons.Children.Add(copyBtn);
-            rightButtons.Children.Add(saveBtn);
-            rightButtons.Children.Add(closeBtn);
-            footer.Children.Add(rightButtons);
-
-            footer.Children.Add(new TextBlock
-            {
-                Text = "Offline copy, always matches this version.",
-                FontSize = 11,
-                Foreground = (Brush)FindResource("TextSecondary"),
-                VerticalAlignment = VerticalAlignment.Center
-            });
-
-            Grid.SetRow(footer, 2);
-            root.Children.Add(footer);
-            Content = root;
+            var close = MakeButton("Close", Close, main: true);
+            close.IsCancel = true;
+            Content = Page(guide, Text("Offline copy, always matches this version.", "Ui.Small"),
+                MakeButton("Copy", Copy), MakeButton("Save a copy...", Save), close);
         }
 
-        private FlowDocument BuildGuideDocument(string text)
+        private void Copy()
+        {
+            try
+            {
+                Clipboard.SetText(UserGuideText);
+                MessageBox.Show(this, "User guide copied to clipboard.", "Copied",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, $"Could not copy to clipboard: {ex.Message}", "Clipboard Error",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private void Save()
+        {
+            var dlg = new SaveFileDialog
+            {
+                Title = "Save User Guide",
+                Filter = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*",
+                FileName = $"NVTR_USER_GUIDE_{AppInfo.AppVersion}.txt"
+            };
+            if (dlg.ShowDialog(this) != true) return;
+            try
+            {
+                File.WriteAllText(dlg.FileName, UserGuideText, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, $"Failed to save file: {ex.Message}", "Save Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private static FlowDocument BuildGuideDocument(string text)
         {
             var doc = new FlowDocument
             {
-                PagePadding = new Thickness(14),
-                TextAlignment = TextAlignment.Left,
-                FontFamily = (FontFamily)FindResource("MonoFont"),
-                FontSize = 12,
-                Foreground = (Brush)FindResource("TextPrimary")
+                PagePadding = new Thickness(0),
+                TextAlignment = TextAlignment.Left
             };
 
             var paragraph = new Paragraph
@@ -357,21 +251,6 @@ and avoid editing .INF files unless you plan to re-sign NV_DISP.CAT.
 
             doc.Blocks.Add(paragraph);
             return doc;
-        }
-
-        protected override void OnSourceInitialized(EventArgs e)
-        {
-            base.OnSourceInitialized(e);
-            try
-            {
-                IntPtr hwnd = new WindowInteropHelper(this).Handle;
-                int dark = 1;
-                // Title bar colors are cosmetic: an older Windows just ignores them, so the result is dropped.
-                _ = DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
-                int captionColor = 0x00141414;
-                _ = DwmSetWindowAttribute(hwnd, 35, ref captionColor, sizeof(int));
-            }
-            catch { }
         }
     }
 }

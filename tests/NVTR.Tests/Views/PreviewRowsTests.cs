@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using Microsoft.Win32;
 using NvidiaTelemetryReducer;
-using NvidiaTelemetryReducer.Ui;
+using NvidiaTelemetryReducer.Views;
 
-namespace NVTR.Tests.Ui;
+namespace NVTR.Tests.Views;
 
 public class PreviewRowsTests
 {
@@ -73,7 +73,7 @@ public class PreviewRowsTests
         var group = Build([Plugin("", "_NvGSTPlugin", PreviewState.WillChange),
             File("6", PreviewState.WillChange, @"C:\x\_NvGSTPlugin.dll", new PreviewValue("_NvGSTPlugin.dll", null))],
             mode: PluginCleanupMode.Both).Single(g => g.Id == "6");
-        Assert.Equal("Deletes their files, with a backup", group.Description);
+        Assert.Equal("Stops them loading and deletes the files, with a backup", group.Description);
         Assert.Equal(("Deleted", 2), (group.Rows.Single().After, group.Rows.Single().Values));
     }
 
