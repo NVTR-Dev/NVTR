@@ -24,6 +24,20 @@ namespace NvidiaTelemetryReducer.Views
             ("5", "AI server", "Deletes two files, with a backup")
         ];
 
+        // The longer explanation, for the tooltip.
+        private static readonly Dictionary<string, string> Help = new()
+        {
+            ["1"] = "Sets \"LogLevel\": 1-6 to 0 in the NVIDIA App and driver .conf files.",
+            ["2"] = "Sets \"logLevel\": 1-6 to 0 in .json files, and adds \"logLevel\": 0 next to \"logSizeLimit\" where it's missing.",
+            ["3"] = "Sets \"LogLevel\" value=\"1-6\" to 0 in the installer .nvi files. Keeps the file encoding.",
+            ["4"] = @"Sets -l 1-6 to -l 0 in Display.NvContainer\arguments.txt.",
+            ["5"] = "Deletes McpServerPlugin.dll and NvAppMcpServer.exe, the NVIDIA App AI server. Backed up first.",
+            ["6"] = "Stops NVIDIA's _NvGSTPlugin, _NvTopps and _DisplayDriverRAS telemetry plugins. Other NVIDIA plugins aren't touched.",
+            ["7"] = "LogLevel 0 in the driver .INF, adds the missing LogLevel lines and sets -r -l # -p to 0. You'll need to re-sign NV_DISP.CAT.",
+            ["9"] = @"LogLevel 0 for NvcDispCorePlugin and Watchdog, and -l 0 in the Watchdog\Session parameters. No .INF edits needed.",
+            ["10"] = "Replaces prod.otel.kaizen.nvidia.com with 0.0.0.0 in NvTelemetry.json and NVIDIA App's config.json. Leaves ops-gx.nvidia.com alone."
+        };
+
         // Same order as PluginCleanupMode.
         private static readonly string[] PluginModes = ["Don't load them", "Delete their files", "Do both"];
 
@@ -43,6 +57,7 @@ namespace NvidiaTelemetryReducer.Views
                 {
                     Id = id,
                     Title = title,
+                    Help = Help[id],
                     Description = id != "6" ? description : pluginMode switch
                     {
                         PluginCleanupMode.DeleteDllsOnly => "Deletes their files, with a backup",
@@ -127,7 +142,8 @@ namespace NvidiaTelemetryReducer.Views
                         : State(all[0].State),
                     HasOwnCheck = isNvTopps,
                     IsOn = !isNvTopps || stopNvTopps,
-                    Note = isNvTopps ? "Automatic Tuning won't load" : null
+                    Note = isNvTopps ? "Automatic Tuning won't load" : null,
+                    NoteHelp = "On by default, like m_w_h's guide. NVIDIA App's Automatic Tuning then never finishes loading, and the Performance tab takes about 10 seconds to show its numbers. If you use Automatic Tuning, undo all changes, turn this off and apply again."
                 });
             }
             // The one with its own checkbox last, away from the two without.

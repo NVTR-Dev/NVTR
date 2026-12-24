@@ -3,6 +3,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -36,7 +37,6 @@ internal sealed class Drawn
         Settle();
     }
 
-    // WPF needs its own kind of thread, and xUnit's aren't.
     public static void Run(ShellModel model, Action<Drawn> check, bool light = false, double width = 1080, double height = 740, double scale = 1) =>
         Run(() => new ShellView(model), check, light, width, height, scale);
 
@@ -56,15 +56,24 @@ internal sealed class Drawn
 
     private static void Run(Func<FrameworkElement> make, Action<Drawn> check, bool light, double width, double height, double scale, Func<Size>? size = null)
     {
+        OnStaThread(() =>
+        {
+            var view = make();
+            var area = size?.Invoke() ?? new Size(width, height);
+            check(new Drawn(view, light, area.Width, area.Height, scale));
+        });
+    }
+
+    // WPF needs its own kind of thread, and xUnit's aren't.
+    public static void OnStaThread(Action run)
+    {
         Exception? failure = null;
         var thread = new Thread(() =>
         {
             try
             {
                 _ = System.IO.Packaging.PackUriHelper.UriSchemePack;
-                var view = make();
-                var area = size?.Invoke() ?? new Size(width, height);
-                check(new Drawn(view, light, area.Width, area.Height, scale));
+                run();
             }
             catch (Exception ex)
             {
@@ -94,6 +103,18 @@ internal sealed class Drawn
 
     public double Width => _root.Width;
     public double Height => _root.Height;
+
+    // Gives it a real window, never shown, so the keyboard focus works.
+    public HwndSource Attach() => new(new HwndSourceParameters("NVTR tests", (int)_root.Width, (int)_root.Height)
+    {
+        WindowStyle = unchecked((int)0x80000000)
+    }) { RootVisual = _root };
+
+    public void UseHighContrast()
+    {
+        _root.Resources.MergedDictionaries[0] = Theme.HighContrast();
+        Settle();
+    }
 
     public object Resource(string key) => _root.FindResource(key);
 

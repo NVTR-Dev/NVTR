@@ -3,6 +3,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace NvidiaTelemetryReducer.Views
 {
@@ -20,10 +21,30 @@ namespace NvidiaTelemetryReducer.Views
             TasksTab.Checked += (_, _) => _model.Page = ShellPage.Tasks;
             InstallerTab.Checked += (_, _) => _model.Page = ShellPage.Installer;
 
+            PreviewKeyDown += OnPreviewKeyDown;
+
             PropertyChangedEventManager.AddHandler(model, (_, _) => ShowPage(), "");
             PropertyChangedEventManager.AddHandler(model.Tasks, (_, _) => ShowPage(), "");
             PropertyChangedEventManager.AddHandler(model.Installer, (_, _) => ShowPage(), "");
             ShowPage();
+        }
+
+        // Ctrl+Tab from anywhere, and the arrows when a tab has the focus.
+        private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            bool ctrlTab = e.Key == Key.Tab && Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+            bool onTabs = Keyboard.FocusedElement is RadioButton;
+            int step = ctrlTab ? (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1)
+                : onTabs && e.Key == Key.Right ? 1
+                : onTabs && e.Key == Key.Left ? -1
+                : 0;
+            if (step == 0) return;
+
+            RadioButton[] tabs = [BasicTab, TasksTab, InstallerTab];
+            var next = tabs[((int)_model.Page + step + tabs.Length) % tabs.Length];
+            next.IsChecked = true;
+            next.Focus();
+            e.Handled = true;
         }
 
         private void ShowPage()

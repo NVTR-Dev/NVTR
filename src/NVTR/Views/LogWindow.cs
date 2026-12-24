@@ -3,6 +3,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 
 namespace NvidiaTelemetryReducer.Views
 {
@@ -36,6 +37,10 @@ namespace NvidiaTelemetryReducer.Views
                     _note.Text = "Cleared here, nvtr.log keeps everything.";
                 }),
                 MakeButton("Copy", Copy));
+            KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Escape) Close();
+            };
             foreach (var entry in soFar) Write(entry);
             _box.ScrollToEnd();
         }

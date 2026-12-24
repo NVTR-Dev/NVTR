@@ -22,6 +22,7 @@ namespace NvidiaTelemetryReducer.Views
         public string Id { get; init; } = "";
         public string Title { get; init; } = "";
         public string Description { get; init; } = "";
+        public string? Help { get; init; }
         public List<ChangeRow> Rows { get; } = [];
         public bool CanSelect { get; }
 
@@ -88,6 +89,7 @@ namespace NvidiaTelemetryReducer.Views
         public string After { get; init; } = "";
         public string? Details { get; init; }
         public string? Note { get; init; }
+        public string? NoteHelp { get; init; }
         public bool HasOwnCheck { get; init; }
         public int Values { get; init; } = 1;
         public bool CanSelect { get; } = true;

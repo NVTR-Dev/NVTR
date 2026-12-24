@@ -52,6 +52,9 @@
                     <DataTrigger Binding="{Binding Status}" Value="Failed">
                         <Setter Property="Foreground" Value="{DynamicResource Ui.Bad}" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding Status}" Value="Can't read">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Warn}" />
+                    </DataTrigger>
                     <DataTrigger Binding="{Binding Status}" Value="Not found">
                         <Setter Property="Foreground" Value="{DynamicResource Ui.Warn}" />
                     </DataTrigger>
@@ -69,8 +72,8 @@
                         <CheckBox Style="{StaticResource Ui.Check}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
                                   IsChecked="{Binding IsOn}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding Title}" />
                         <StackPanel Orientation="Horizontal" Margin="52,6,12,0">
-                            <TextBlock Style="{StaticResource Ui.Strong}" Text="{Binding Title}" />
-                            <TextBlock Style="{StaticResource Ui.SoftText}" Text="{Binding Description}" Margin="10,0,0,0" />
+                            <TextBlock Style="{StaticResource Ui.Strong}" Text="{Binding Title}" ToolTip="{Binding Help}" />
+                            <TextBlock Style="{StaticResource Ui.SoftText}" Text="{Binding Description}" Margin="10,0,0,0" ToolTip="{Binding Help}" />
                             <ComboBox Style="{StaticResource Ui.Combo}" Width="152" Margin="16,-2,0,0" VerticalAlignment="Top"
                                       ItemsSource="{Binding Modes}" SelectedIndex="{Binding Mode}" IsEnabled="{Binding CanEdit}"
                                       Visibility="{Binding HasModes, Converter={StaticResource Show}}"
@@ -103,7 +106,7 @@
                         <DockPanel Grid.Column="1" LastChildFill="False">
                             <TextBlock Style="{StaticResource Cell}" Margin="12,3,0,0" Text="{Binding Name}" ToolTip="{Binding FullPath}" />
                             <TextBlock Style="{StaticResource Ui.TextBlock}" FontSize="12.5" Margin="10,3,0,0" VerticalAlignment="Top"
-                                       Foreground="{DynamicResource Ui.Warn}" Text="{Binding Note}"
+                                       Foreground="{DynamicResource Ui.Warn}" Text="{Binding Note}" ToolTip="{Binding NoteHelp}"
                                        Visibility="{Binding ShowNote, Converter={StaticResource Show}}" />
                         </DockPanel>
                         <Border Grid.Column="2" Style="{StaticResource Divider}">
@@ -172,7 +175,7 @@
                                             <ColumnDefinition Width="{DynamicResource StatusWidth}" />
                                         </Grid.ColumnDefinitions>
                                         <CheckBox Style="{StaticResource Ui.Check}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                  IsChecked="{Binding AllOn}" ToolTip="Turn every task on or off" AutomationProperties.Name="All tasks" />
+                                                  IsChecked="{Binding AllOn}" IsEnabled="{Binding CanEdit}" ToolTip="Turn every task on or off" AutomationProperties.Name="All tasks" />
                                         <TextBlock Grid.Column="1" Style="{StaticResource HeaderText}" Text="File or registry key" />
                                         <Border Grid.Column="2" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Frame}">
                                             <TextBlock Style="{StaticResource HeaderText}" Text="{Binding FirstHeader}" />

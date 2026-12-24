@@ -129,6 +129,15 @@ public class WindowLayoutTests
         Assert.True(Contrast(Of("Ui.OnGreen"), Of("Ui.Green")) >= 4.5);
     }, light);
 
+    [Fact]
+    public void Every_theme_has_every_color() => Drawn.OnStaThread(() =>
+    {
+        static IEnumerable<string> Keys(ResourceDictionary colors) => colors.Keys.Cast<string>().Order();
+        var dark = Keys(Theme.Load("Dark"));
+        Assert.Equal(dark, Keys(Theme.Load("Light")));
+        Assert.Equal(dark, Keys(Theme.HighContrast()));
+    });
+
     private static double Contrast(Color a, Color b)
     {
         static double Part(byte c)

@@ -10,6 +10,7 @@ namespace NvidiaTelemetryReducer.Views
         private bool _afterRun;
         private bool _checking;
         private bool _settingAll;
+        private bool _canEdit = true;
 
         public event Action? Changed;
 
@@ -22,6 +23,7 @@ namespace NvidiaTelemetryReducer.Views
                 _groups = value;
                 foreach (var g in _groups) g.Toggled += OnToggled;
                 Lines = _groups.SelectMany(g => g.Rows.Prepend<object>(g)).ToList();
+                foreach (var g in _groups) g.CanEdit = _canEdit;
                 foreach (var row in Rows) row.AfterRun = _afterRun;
                 _selected = null;
                 Raise();
@@ -89,9 +91,11 @@ namespace NvidiaTelemetryReducer.Views
 
         public bool CanEdit
         {
+            get => _canEdit;
             set
             {
                 foreach (var g in _groups) g.CanEdit = value;
+                Set(ref _canEdit, value);
             }
         }
 

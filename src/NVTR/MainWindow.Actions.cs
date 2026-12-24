@@ -392,6 +392,8 @@ namespace NvidiaTelemetryReducer
             }
             else
             {
+                _restartNeeded = true;
+                _model.Services = "Restart needed";
                 _model.Status = "Not finished until NVIDIA's services restart: Tools > Restart NVIDIA services";
             }
         }
@@ -531,6 +533,7 @@ namespace NvidiaTelemetryReducer
             try
             {
                 await Task.Run(() => NvidiaServiceControl.RestartNvidiaServices(AppendLog));
+                _restartNeeded = false;
             }
             finally
             {

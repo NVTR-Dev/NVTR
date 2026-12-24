@@ -44,21 +44,21 @@
                         </Border>
                     </Grid>
                 </Border>
-                <DockPanel Margin="0,16,0,0">
-                    <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="Browse..." Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
-                    <TextBox x:Name="FolderBox" Tag="No folder picked" Style="{DynamicResource Ui.TextBox}" AutomationProperties.Name="Installer folder" />
+                <DockPanel Margin="0,16,0,0" KeyboardNavigation.TabNavigation="Local">
+                    <Button x:Name="BrowseButton" TabIndex="1" DockPanel.Dock="Right" Content="Browse..." Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
+                    <TextBox x:Name="FolderBox" TabIndex="0" Tag="No folder picked" Style="{DynamicResource Ui.TextBox}" AutomationProperties.Name="Installer folder" />
                 </DockPanel>
             </StackPanel>
         </ScrollViewer>
 
         <DockPanel x:Name="ListPage">
             <Border DockPanel.Dock="Top" Padding="12,10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Frame}">
-                <DockPanel>
-                    <CheckBox x:Name="AlsoInstalledBox" DockPanel.Dock="Right" Content="Also change the installed driver and app" Padding="8,0,0,0" Margin="20,0,4,0"
+                <DockPanel KeyboardNavigation.TabNavigation="Local">
+                    <CheckBox x:Name="AlsoInstalledBox" TabIndex="3" DockPanel.Dock="Right" Content="Also change the installed driver and app" Padding="8,0,0,0" Margin="20,0,4,0"
                               VerticalAlignment="Center" Style="{DynamicResource Ui.Check}" IsChecked="{Binding AlsoInstalled}" IsEnabled="{Binding CanEdit}" />
-                    <Button x:Name="ClearFolderButton" DockPanel.Dock="Right" Content="Clear" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
-                    <Button x:Name="ChangeFolderButton" DockPanel.Dock="Right" Content="Change..." Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
-                    <TextBox x:Name="PickedFolderBox" IsReadOnly="True" Style="{DynamicResource Ui.TextBox}" Text="{Binding InstallerFolder, Mode=OneWay}" AutomationProperties.Name="Installer folder" />
+                    <Button x:Name="ClearFolderButton" TabIndex="2" DockPanel.Dock="Right" Content="Clear" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
+                    <Button x:Name="ChangeFolderButton" TabIndex="1" DockPanel.Dock="Right" Content="Change..." Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
+                    <TextBox x:Name="PickedFolderBox" TabIndex="0" IsReadOnly="True" Style="{DynamicResource Ui.TextBox}" Text="{Binding InstallerFolder, Mode=OneWay}" AutomationProperties.Name="Installer folder" />
                 </DockPanel>
             </Border>
             <views:TaskListView x:Name="ChangesList" DataContext="{Binding Installer}" />

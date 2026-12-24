@@ -19,14 +19,15 @@
             <RowDefinition Height="34" />
         </Grid.RowDefinitions>
 
-        <Border x:Name="MenuBar" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Line}">
+        <!-- TabIndex because the tabs come after the panel in here, but not on screen -->
+        <Border x:Name="MenuBar" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Line}">
             <Menu x:Name="MainMenu" Background="Transparent" Padding="0" Margin="6,0" Height="30" VerticalAlignment="Top">
                 <Menu.Template>
                     <ControlTemplate TargetType="Menu">
                         <ItemsPresenter />
                     </ControlTemplate>
                 </Menu.Template>
-                <MenuItem Header="File" Style="{DynamicResource Ui.MenuTop}">
+                <MenuItem Header="_File" Style="{DynamicResource Ui.MenuTop}">
                     <MenuItem x:Name="BackupsItem" Header="Open backups" />
                     <MenuItem x:Name="LogItem" Header="Activity log" />
                     <MenuItem x:Name="FoldersItem" Header="Folders" />
@@ -34,7 +35,7 @@
                     <Separator Style="{DynamicResource Ui.MenuLine}" />
                     <MenuItem x:Name="ExitItem" Header="Exit" />
                 </MenuItem>
-                <MenuItem Header="Tools" Style="{DynamicResource Ui.MenuTop}">
+                <MenuItem Header="_Tools" Style="{DynamicResource Ui.MenuTop}">
                     <MenuItem x:Name="CheckItem" Header="Check again" IsEnabled="{Binding CanEdit}" />
                     <MenuItem x:Name="ServicesItem" Header="Restart NVIDIA services" IsEnabled="{Binding CanEdit}" />
                     <MenuItem x:Name="RestorePointItem" Header="Create a restore point" IsEnabled="{Binding CanEdit}" />
@@ -42,7 +43,7 @@
                     <Separator Style="{DynamicResource Ui.MenuLine}" />
                     <MenuItem x:Name="DefaultsItem" Header="Reset to defaults" IsEnabled="{Binding CanEdit}" />
                 </MenuItem>
-                <MenuItem Header="Help" Style="{DynamicResource Ui.MenuTop}">
+                <MenuItem Header="_Help" Style="{DynamicResource Ui.MenuTop}">
                     <MenuItem x:Name="GuideItem" Header="User guide" />
                     <MenuItem x:Name="SourceItem" Header="m_w_h's guide" />
                     <MenuItem x:Name="IssueItem" Header="Report an issue" />
@@ -54,7 +55,7 @@
             </Menu>
         </Border>
 
-        <Border x:Name="Panel" Grid.Row="2" Margin="16,0" BorderThickness="1" CornerRadius="0,4,4,4"
+        <Border x:Name="Panel" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2" Grid.Row="2" Margin="16,0" BorderThickness="1" CornerRadius="0,4,4,4"
                 BorderBrush="{DynamicResource Ui.Frame}" Background="{DynamicResource Ui.List}">
             <Grid>
                 <views:BasicView x:Name="BasicPage" />
@@ -64,7 +65,7 @@
         </Border>
 
         <!-- After the panel, so the selected tab paints over its border -->
-        <Grid Grid.Row="1" Margin="16,0">
+        <Grid Grid.Row="1" Margin="16,0" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
             <StackPanel x:Name="Tabs" Orientation="Horizontal" VerticalAlignment="Bottom">
                 <RadioButton x:Name="BasicTab" Content="Basic Mode" Style="{DynamicResource Ui.Tab}" />
                 <RadioButton x:Name="TasksTab" Content="Tasks" Style="{DynamicResource Ui.Tab}" />
@@ -74,7 +75,7 @@
                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,22,0,0" />
         </Grid>
 
-        <StackPanel Grid.Row="3" Margin="16,12">
+        <StackPanel Grid.Row="3" Margin="16,12" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3">
             <Border x:Name="PathBox" Height="30" Margin="0,0,0,12" Padding="12,4" BorderThickness="1" CornerRadius="4"
                     BorderBrush="{DynamicResource Ui.Line}" Background="{DynamicResource Ui.List}"
                     Visibility="{Binding ShowPath, Converter={StaticResource Show}}">
@@ -87,17 +88,17 @@
                     </TextBox.Template>
                 </TextBox>
             </Border>
-            <DockPanel Height="34" LastChildFill="False">
-                <CheckBox x:Name="RestorePointBox" Content="Make a restore point first" Style="{DynamicResource Ui.Check}" Padding="8,0,0,0"
+            <DockPanel Height="34" LastChildFill="False" KeyboardNavigation.TabNavigation="Local">
+                <CheckBox x:Name="RestorePointBox" TabIndex="0" Content="Make a restore point first" Style="{DynamicResource Ui.Check}" Padding="8,0,0,0"
                           IsChecked="{Binding RestorePointFirst}" IsEnabled="{Binding CanEdit}" VerticalAlignment="Center" />
-                <Button x:Name="PrimaryButton" DockPanel.Dock="Right" Content="{Binding PrimaryText}" Command="{Binding Primary}"
+                <Button x:Name="PrimaryButton" TabIndex="2" DockPanel.Dock="Right" Content="{Binding PrimaryText}" Command="{Binding Primary}"
                         Style="{DynamicResource Ui.MainButton}" />
-                <Button x:Name="UndoButton" DockPanel.Dock="Right" Content="Undo All Changes" Command="{Binding Undo}"
+                <Button x:Name="UndoButton" TabIndex="1" DockPanel.Dock="Right" Content="Undo All Changes" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}"
                         Style="{DynamicResource Ui.PlainButton}" Margin="0,0,8,0" />
             </DockPanel>
         </StackPanel>
 
-        <Border Grid.Row="4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Frame}" Padding="8,0,16,0">
+        <Border Grid.Row="4" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Frame}" Padding="8,0,16,0">
             <DockPanel>
                 <Button x:Name="CoffeeButton" Height="24" VerticalAlignment="Center" Foreground="{DynamicResource Ui.Soft}"
                         FocusVisualStyle="{DynamicResource Ui.FocusInside}"

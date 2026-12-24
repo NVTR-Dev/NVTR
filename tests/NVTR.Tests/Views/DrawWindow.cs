@@ -24,6 +24,11 @@ public class DrawWindow
 
         var model = SampleData.Model(page, applied);
         model.Tasks.Selected = model.Tasks.Rows.First(r => r.HasOwnCheck);
+        Drawn.Run(model, d =>
+        {
+            d.UseHighContrast();
+            d.Save(Path.Combine(folder, $"{pageName}-{applied}-contrast.png".ToLowerInvariant()));
+        });
         foreach (bool light in new[] { false, true })
         foreach (bool small in new[] { false, true })
         foreach (double scale in new[] { 1, 1.25, 1.5, 1.75, 2 })

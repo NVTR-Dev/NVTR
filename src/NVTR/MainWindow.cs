@@ -25,6 +25,7 @@ namespace NvidiaTelemetryReducer
         private bool _restorePointCreated;
         private bool _following = true;
         private bool _launched;
+        private bool _restartNeeded;
         private readonly bool _checkOldHistory;
         private readonly string? _lastVersion;
         private string? _lastDriver;
@@ -326,7 +327,7 @@ namespace NvidiaTelemetryReducer
         {
             _model.GraphicsCard = found.Card ?? ShellModel.NotFound;
             _model.Driver = found.Driver ?? ShellModel.NotFound;
-            _model.Services = found.Services;
+            _model.Services = _restartNeeded ? "Restart needed" : found.Services;
 
             _following = false;
             try

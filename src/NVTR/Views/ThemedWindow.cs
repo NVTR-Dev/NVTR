@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media.Imaging;
 
 namespace NvidiaTelemetryReducer.Views
 {
@@ -16,6 +17,7 @@ namespace NvidiaTelemetryReducer.Views
             SetResourceReference(BackgroundProperty, "Ui.Chrome");
             SetResourceReference(ForegroundProperty, "Ui.Text");
             SetResourceReference(FontFamilyProperty, "Ui.Font");
+            Icon = BitmapFrame.Create(new Uri("pack://application:,,,/NvidiaTelemetryReducer;component/Assets/nvtr.ico"));
             UseLayoutRounding = true;
             SnapsToDevicePixels = true;
             Theme.Changed += PaintTitleBar;
