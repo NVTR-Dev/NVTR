@@ -77,7 +77,7 @@ internal static class SampleData
             new ChangeRow
             {
                 Name = "_NvTopps", Before = "Loads", After = "Doesn't load", FullPath = Service + "_NvTopps",
-                HasOwnCheck = true, Note = "Automatic Tuning won't load"
+                HasOwnCheck = true, Note = "Automatic Tuning might not work"
             }),
         Group("9", "Registry", "Log levels the driver sets when it installs",
             Row("NvcDispCorePlugin", "LogLevel = 3", "LogLevel = 0", Service + @"Parameters\LocalSystem\NvcDispCorePlugin"),

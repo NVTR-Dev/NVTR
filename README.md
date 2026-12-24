@@ -12,8 +12,9 @@ You need 64-bit Windows and the .NET 10 Desktop Runtime (x64). Get NVTR from the
 
 1. Close NVIDIA App and NVIDIA Control Panel.
 2. Run NVTR as administrator.
-3. If you use Automatic Tuning in NVIDIA App, check "I use Automatic Tuning in
-   NVIDIA App". [Here's why](#_nvtopps-and-automatic-tuning).
+3. If you use Automatic Tuning in NVIDIA App, decide if you want to keep it: check
+   "I use Automatic Tuning in NVIDIA App".
+   [Both sides are here](#_nvtopps-and-automatic-tuning).
 4. Click "Enable Basic Settings".
 
 This runs the 7 tasks that are on by default. NVTR makes a restore point first,
@@ -73,11 +74,15 @@ Some details:
 
 ### _NvTopps and Automatic Tuning
 
-With `_NvTopps` stopped, Automatic Tuning in NVIDIA App never finishes loading,
-and the Performance tab takes about 10 seconds to show its numbers. This is based
-on Brian's tests with an RTX 3070 and driver 621.47.
+It's up to you:
 
-If you use Automatic Tuning:
+- **Stopped (the default):** less telemetry, but Automatic Tuning in NVIDIA App
+  might not work. In Brian's tests with an RTX 3070 and driver 621.47 it never
+  finished loading, and the Performance tab took about 10 seconds to show its
+  numbers.
+- **Left on:** both work as usual, but so does that plugin's telemetry.
+
+To keep Automatic Tuning:
 
 1. Undo all changes, if you already ran NVTR.
 2. On Basic Mode, check "I use Automatic Tuning in NVIDIA App". It's the same as

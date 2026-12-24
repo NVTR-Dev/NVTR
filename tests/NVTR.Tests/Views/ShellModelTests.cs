@@ -48,6 +48,20 @@ public class ShellModelTests
     }
 
     [Fact]
+    public void Automatic_Tuning_shows_both_sides()
+    {
+        var before = SampleData.Model();
+        Assert.True(before.CanChangeTuning);
+        Assert.StartsWith("Unchecked, ", before.TuningOffText);
+        Assert.StartsWith("Checked, ", before.TuningOnText);
+        // Already applied: it can't be picked anymore, so it says what there is and how to change it.
+        var after = SampleData.Model(applied: true);
+        Assert.False(after.CanChangeTuning);
+        Assert.StartsWith("_NvTopps is off.", after.TuningOffText);
+        Assert.Equal("To change this, undo all changes first.", after.TuningOnText);
+    }
+
+    [Fact]
     public void Nothing_can_be_pressed_while_it_works()
     {
         var model = SampleData.Model(applied: true);

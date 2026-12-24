@@ -26,8 +26,8 @@ namespace NvidiaTelemetryReducer
 1. QUICK START (BASIC MODE)
 
 - Close NVIDIA App and NVIDIA Control Panel.
-- If you use Automatic Tuning in NVIDIA App, check "I use Automatic Tuning in
-  NVIDIA App". Section 3, #6 says why.
+- If you use Automatic Tuning in NVIDIA App, decide if you want to keep it: check
+  "I use Automatic Tuning in NVIDIA App". Section 3, #6 has both sides.
 - Click "Enable Basic Settings".
    This runs the 7 tasks that are on by default. NVTR makes a restore point
    first (unless you uncheck it), backs up every file and registry value it
@@ -77,12 +77,13 @@ Component Removal, Plugins & Post-Install Registry (POST-ONLY, Admin)
 -  #6 Optional Driver Telemetry Plugins (Default: ON — DisableLoad mode)
      Targets _NvGSTPlugin, _NvTopps and _DisplayDriverRAS. Leaves
      _NvMsgBusBroadcast.dll and NvProfileUpdaterPlugin.dll intact.
-     With _NvTopps stopped, NVIDIA App's Automatic Tuning never finishes
-     loading and the Performance tab takes about 10 seconds to show its
-     numbers (based on Brian's tests with an RTX 3070 and driver 621.47).
-     If you use Automatic Tuning, undo all changes, check "I use Automatic
-     Tuning in NVIDIA App" on Basic Mode and apply again. It's the same as
-     unchecking _NvTopps in Tasks.
+     Stopping _NvTopps means less telemetry, but NVIDIA App's Automatic
+     Tuning might not work. In Brian's tests (RTX 3070, driver 621.47) it
+     never finished loading, and the Performance tab took about 10 seconds to
+     show its numbers. Leaving it on keeps both working, and that plugin's
+     telemetry too. If you'd rather keep Automatic Tuning, undo all changes,
+     check "I use Automatic Tuning in NVIDIA App" on Basic Mode and apply
+     again. It's the same as unchecking _NvTopps in Tasks.
      The dropdown next to it: Don't load them (default, keeps the DLLs),
      Delete their files, or Do both.
 -  #9 Post-Install Registry LogLevel (Default: ON)

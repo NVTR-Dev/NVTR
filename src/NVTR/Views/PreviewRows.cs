@@ -191,8 +191,8 @@ namespace NvidiaTelemetryReducer.Views
                         : State(all[0].State),
                     HasOwnCheck = isNvTopps,
                     IsOn = !isNvTopps || stopNvTopps,
-                    Note = isNvTopps ? "Automatic Tuning won't load" : null,
-                    NoteHelp = "On by default, like m_w_h's guide. NVIDIA App's Automatic Tuning then never finishes loading, and the Performance tab takes about 10 seconds to show its numbers. If you use Automatic Tuning, undo all changes, turn this off and apply again."
+                    Note = isNvTopps ? "Automatic Tuning might not work" : null,
+                    NoteHelp = "On by default, like m_w_h's guide. There's less telemetry, but NVIDIA App's Automatic Tuning might not work, and the Performance tab can take about 10 seconds to show its numbers. If you'd rather keep Automatic Tuning, undo all changes, turn this off and apply again."
                 });
             }
             // The one with its own checkbox last, away from the two without.

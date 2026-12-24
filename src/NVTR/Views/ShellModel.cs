@@ -154,12 +154,12 @@ namespace NvidiaTelemetryReducer.Views
         public bool BasicDone => !Tasks.Checking && AllSet([.. BasicRows()]);
 
         public string BasicTitle => BasicDone
-            ? "NVIDIA's logging and telemetry are turned down"
-            : "Turn down NVIDIA's logging and telemetry";
+            ? "NVIDIA's logging and telemetry are reduced"
+            : "Reduce NVIDIA's logging and telemetry";
 
-        public string BasicText => BasicDone && UndoCount > 0
-            ? "Run NVTR again after updating the driver or NVIDIA App. You can undo everything from here."
-            : "Uses the recommended settings. It doesn't delete anything, and you can undo it.";
+        public string BasicText => BasicDone
+            ? "Run NVTR again after updating the driver or NVIDIA App, because updates bring it back."
+            : "One click does all of this. Nothing gets deleted, and you can undo it any time.";
 
         public string LoggingResult => ResultText(LoggingTasks);
         public string PluginsResult => ResultText("6");
@@ -194,9 +194,16 @@ namespace NvidiaTelemetryReducer.Views
         public string UndoHelp => $"Puts back the {Count(UndoCount, "change")} NVTR recorded, newest first. " +
             "Anything that changed since NVTR wrote it (new driver, manual edit) is skipped, not overwritten.";
 
-        public string TuningText => NvTopps is { State: RowState.Changed or RowState.AlreadySet }
+        private bool TuningIsDone => NvTopps is { State: RowState.Changed or RowState.AlreadySet };
+
+        // What you get and what you lose either way. Which one is worth it is up to whoever uses the PC.
+        public string TuningOffText => TuningIsDone
+            ? "_NvTopps is off. There's less telemetry, but Automatic Tuning might not work."
+            : "Unchecked, there's less telemetry, but Automatic Tuning might not work.";
+
+        public string TuningOnText => TuningIsDone
             ? "To change this, undo all changes first."
-            : "NVTR leaves _NvTopps on, because Automatic Tuning doesn't load without it.";
+            : "Checked, it keeps working, but the _NvTopps telemetry plugin stays on.";
 
         public static string Count(int n, string what) =>
             $"{n.ToString(CultureInfo.CurrentCulture)} {what}{(n == 1 ? "" : "s")}";

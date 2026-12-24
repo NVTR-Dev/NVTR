@@ -5,7 +5,7 @@
 ### Added
 
 - Tasks now shows every file and registry key NVTR would change, with its value now and after. After a run, each one says how it went.
-- "I use Automatic Tuning in NVIDIA App" on Basic Mode. Check it and NVTR leaves `_NvTopps` running.
+- "I use Automatic Tuning in NVIDIA App" on Basic Mode. It tells you what you get and what you lose either way.
 - Light, Dark and Onyx themes, in Tools > Theme. Onyx is pure black, for OLED screens. NVTR follows Windows until you pick one.
 - Text size, in Tools > Text size: 110%, 125% or 150%. Everything grows with it.
 

@@ -121,8 +121,8 @@
                                     <ColumnDefinition Width="112" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Style="{StaticResource SummaryCell}">
-                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="Less logging" />
-                                    <TextBlock Style="{DynamicResource Ui.SoftText}" Text="The driver and NVIDIA App write much less to their logs" />
+                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="Write fewer logs" />
+                                    <TextBlock Style="{DynamicResource Ui.SoftText}" Text="The driver and NVIDIA App write a lot less to your disk" />
                                 </StackPanel>
                                 <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Frame}"
                                         Background="{DynamicResource Ui.Band}" CornerRadius="0,3,0,0">
@@ -137,8 +137,8 @@
                                     <ColumnDefinition Width="112" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Style="{StaticResource SummaryCell}">
-                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="Telemetry plugins stay off" />
-                                    <TextBlock Style="{DynamicResource Ui.SoftText}" Text="They don't load, and their files stay where they are" />
+                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="Stop the telemetry plugins" />
+                                    <TextBlock Style="{DynamicResource Ui.SoftText}" Text="The driver parts that collect data stop loading. Their files stay." />
                                 </StackPanel>
                                 <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Frame}"
                                         Background="{DynamicResource Ui.Band}" CornerRadius="0,0,0,0">
@@ -153,8 +153,8 @@
                                     <ColumnDefinition Width="112" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Style="{StaticResource SummaryCell}">
-                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="Reports go nowhere" />
-                                    <TextBlock Style="{DynamicResource Ui.SoftText}" Text="NVIDIA App sends them to 0.0.0.0" />
+                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="Block NVIDIA App's reports" />
+                                    <TextBlock Style="{DynamicResource Ui.SoftText}" Text="They go to an address that doesn't exist (0.0.0.0), not to NVIDIA" />
                                 </StackPanel>
                                 <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Frame}"
                                         Background="{DynamicResource Ui.Band}" CornerRadius="0,0,3,0">
@@ -166,14 +166,16 @@
                 </Border>
 
                 <Border x:Name="OptionsBox" BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource Ui.Frame}" Style="{StaticResource Options}">
-                    <Grid Style="{StaticResource OptionsInside}">
+                    <Grid Style="{StaticResource OptionsInside}" UseLayoutRounding="False">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <CheckBox x:Name="TuningBox" Content="I use Automatic Tuning in NVIDIA App" Style="{DynamicResource Ui.Check}" Padding="10,0,0,0"
+                        <CheckBox x:Name="TuningBox" UseLayoutRounding="True" Content="I use Automatic Tuning in NVIDIA App" Style="{DynamicResource Ui.Check}" Padding="10,0,0,0"
                                   HorizontalAlignment="Left" IsChecked="{Binding UsesAutomaticTuning}" IsEnabled="{Binding CanChangeTuning}" />
-                        <TextBlock Grid.Row="1" Style="{DynamicResource Ui.SoftText}" FontSize="13" Text="{Binding TuningText}" Margin="26,2,0,0" />
+                        <TextBlock Grid.Row="1" Style="{DynamicResource Ui.SoftText}" FontSize="13" Text="{Binding TuningOffText}" Margin="26,2,0,0" />
+                        <TextBlock Grid.Row="2" Style="{DynamicResource Ui.SoftText}" FontSize="13" Text="{Binding TuningOnText}" Margin="26,0,0,0" />
                     </Grid>
                 </Border>
 

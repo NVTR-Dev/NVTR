@@ -30,12 +30,12 @@ public class WindowLayoutTests
     {
         Same(16, 85, 1048, 563, d.Box("Panel"));
         Same(49, 192, 730, 208, d.Box("SummaryBox"));
-        Same(49, 416, 730, 72, d.Box("OptionsBox"));
+        Same(49, 416, 730, 92, d.Box("OptionsBox"));
         Same(843, 112, 188, 188, d.Box("LogoBox"));
         Same(876, 660, 188, 34, d.Box("PrimaryButton"));
         Same(723.4, 660, 144.6, 34, d.Box("UndoButton"));
-        At(d, "Turn down NVIDIA's logging and telemetry", 49, 138);
-        At(d, "Uses the recommended settings. It doesn't delete anything, and you can undo it.", 49, 165);
+        At(d, "Reduce NVIDIA's logging and telemetry", 49, 138);
+        At(d, "One click does all of this. Nothing gets deleted, and you can undo it any time.", 49, 165);
         At(d, "Graphics card", 843, 333);
         At(d, "GeForce RTX 3070", 843, 353);
         At(d, "Never", 843, 500);
