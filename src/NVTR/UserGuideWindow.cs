@@ -7,6 +7,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Navigation;
 using Microsoft.Win32;
 using NvidiaTelemetryReducer.Views;
 
@@ -48,6 +49,7 @@ namespace NvidiaTelemetryReducer
   install it. Extract it with 7-Zip, pick the folder, click "Apply" and run
   setup.exe from that folder.
 - "Also change the installed driver and app" does both at once.
+- Tools > Theme and Tools > Text size change how NVTR looks.
 - Keyboard: Ctrl+Tab changes tabs, the arrows move through the list and Space
   checks or unchecks.
 
@@ -140,7 +142,15 @@ sharing publicly, and save the generated .txt report. Submit it on:
 
 ---------------------------
 
-7. ATTRIBUTION & DISCLAIMER
+7. SUPPORT NVTR
+
+Like our work? You can buy us a coffee through GitHub Sponsors:
+https://github.com/sponsors/Exostenza
+NVTR is free and always will be. Donations are split between Exostenza and Brian.
+
+---------------------------
+
+8. ATTRIBUTION & DISCLAIMER
 
 Developed by Exostenza and Brian (indep-arg) | Technical information: m_w_h
 Original source: https://www.reddit.com/r/nvidia/comments/1ya4riv/game_ready_studio_driver_62147_faqdiscussion/19u49wxxko6w2/
@@ -162,7 +172,8 @@ and avoid editing .INF files unless you plan to re-sign NV_DISP.CAT.
             "4. SERVICE HANDLING & TRUSTEDINSTALLER",
             "5. SAVED SETTINGS, BACKUPS & LOGS",
             "6. REPORTING AN ISSUE",
-            "7. ATTRIBUTION & DISCLAIMER"
+            "7. SUPPORT NVTR",
+            "8. ATTRIBUTION & DISCLAIMER"
         };
 
         public UserGuideWindow()
@@ -176,9 +187,12 @@ and avoid editing .INF files unless you plan to re-sign NV_DISP.CAT.
                 Document = BuildGuideDocument(UserGuideText),
                 IsReadOnly = true,
                 IsUndoEnabled = false,
+                // Or the links would need Ctrl to work
+                IsDocumentEnabled = true,
                 FontSize = 13
             }, "User guide");
             guide.SetResourceReference(FontFamilyProperty, "Ui.Mono");
+            guide.AddHandler(Hyperlink.RequestNavigateEvent, new RequestNavigateEventHandler((_, e) => Open(e.Uri.AbsoluteUri)));
 
             var close = MakeButton("Close", Close, main: true);
             close.IsCancel = true;
@@ -246,6 +260,14 @@ and avoid editing .INF files unless you plan to re-sign NV_DISP.CAT.
                 if (BoldLines.Contains(line))
                 {
                     paragraph.Inlines.Add(new Bold(new Run(line)));
+                }
+                else if (line.IndexOf("https://", StringComparison.Ordinal) is >= 0 and var at)
+                {
+                    // In this text a link always ends the line.
+                    if (at > 0) paragraph.Inlines.Add(new Run(line[..at]));
+                    var link = new Hyperlink(new Run(line[at..])) { NavigateUri = new Uri(line[at..]) };
+                    link.SetResourceReference(TextElement.ForegroundProperty, "Ui.Text");
+                    paragraph.Inlines.Add(link);
                 }
                 else if (line.Length > 0)
                 {

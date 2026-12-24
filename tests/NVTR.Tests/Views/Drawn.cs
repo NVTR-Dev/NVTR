@@ -15,19 +15,19 @@ namespace NVTR.Tests.Views;
 internal sealed class Drawn
 {
     private readonly Border _root;
-    private readonly double _scale;
+    private readonly double _scale, _rounding;
 
-    private Drawn(FrameworkElement view, bool light, double width, double height, double scale)
+    private Drawn(FrameworkElement view, string theme, double width, double height, double scale, double text)
     {
-        _scale = scale;
+        (_scale, _rounding) = (scale, scale * text);
         _root = new Border { Child = view, Width = width, Height = height };
         _root.SetResourceReference(Border.BackgroundProperty, "Ui.Chrome");
         _root.SetResourceReference(TextElement.ForegroundProperty, "Ui.Text");
         _root.SetResourceReference(TextElement.FontFamilyProperty, "Ui.Font");
         _root.UseLayoutRounding = true;
-        // Without this WPF rounds to the pixels of whatever screen the tests run on.
-        VisualTreeHelper.SetRootDpi(_root, new DpiScale(scale, scale));
-        foreach (string file in new[] { light ? "Light" : "Dark", "Styles" })
+        // The same two things the real window does for the text size
+        if (text != 1) view.LayoutTransform = new ScaleTransform(text, text);
+        foreach (string file in new[] { theme, "Styles" })
         {
             _root.Resources.MergedDictionaries.Add(new ResourceDictionary
             {
@@ -37,11 +37,11 @@ internal sealed class Drawn
         Settle();
     }
 
-    public static void Run(ShellModel model, Action<Drawn> check, bool light = false, double width = 1080, double height = 740, double scale = 1) =>
-        Run(() => new ShellView(model), check, light, width, height, scale);
+    public static void Run(ShellModel model, Action<Drawn> check, string theme = "Dark", double width = 1080, double height = 740, double scale = 1, double text = 1) =>
+        Run(() => new ShellView(model), check, theme, width, height, scale, text: text);
 
     // The window never gets shown, only what's inside.
-    public static void RunWindow(Func<System.Windows.Window> make, Action<Drawn> check, bool light = false, double scale = 1)
+    public static void RunWindow(Func<System.Windows.Window> make, Action<Drawn> check, string theme = "Dark", double scale = 1)
     {
         double width = 0, height = 0;
         Run(() =>
@@ -51,16 +51,16 @@ internal sealed class Drawn
             var content = (FrameworkElement)window.Content;
             window.Content = null;
             return content;
-        }, check, light, 0, 0, scale, () => new Size(width, height));
+        }, check, theme, 0, 0, scale, () => new Size(width, height));
     }
 
-    private static void Run(Func<FrameworkElement> make, Action<Drawn> check, bool light, double width, double height, double scale, Func<Size>? size = null)
+    private static void Run(Func<FrameworkElement> make, Action<Drawn> check, string theme, double width, double height, double scale, Func<Size>? size = null, double text = 1)
     {
         OnStaThread(() =>
         {
             var view = make();
             var area = size?.Invoke() ?? new Size(width, height);
-            check(new Drawn(view, light, area.Width, area.Height, scale));
+            check(new Drawn(view, theme, area.Width, area.Height, scale, text));
         });
     }
 
@@ -92,15 +92,20 @@ internal sealed class Drawn
 
     public void Settle()
     {
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 3; i++)
         {
             _root.Measure(new Size(_root.Width, _root.Height));
             _root.Arrange(new Rect(0, 0, _root.Width, _root.Height));
             _root.UpdateLayout();
+            // Without this WPF rounds to the pixels of whatever screen the tests run on. The app gets it from its manifest,
+            // but here it has to be repeated for whatever the last pass added.
+            VisualTreeHelper.SetRootDpi(_root, new DpiScale(_rounding, _rounding));
+            Theme.StartOver(_root);
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Loaded);
         }
     }
 
+    public Visual Root => _root;
     public double Width => _root.Width;
     public double Height => _root.Height;
 

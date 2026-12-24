@@ -21,7 +21,7 @@
                                         Background="{DynamicResource Ui.Band}" CornerRadius="3,0,0,0">
                                     <TextBlock Style="{DynamicResource Ui.Strong}" Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Extract the NVIDIA driver or NVIDIA App installer with 7-Zip." Margin="60,12,16,0" />
+                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Extract the NVIDIA driver or NVIDIA App installer with 7-Zip." Margin="60,0,16,0" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
                         <Border Grid.Row="1" Height="45" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Frame}">
@@ -30,7 +30,7 @@
                                         Background="{DynamicResource Ui.Band}" CornerRadius="0,0,0,0">
                                     <TextBlock Style="{DynamicResource Ui.Strong}" Text="2" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Pick that folder. NVTR lists what it would change, like in Tasks." Margin="60,12,16,0" />
+                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Pick that folder. NVTR lists what it would change, like in Tasks." Margin="60,0,16,0" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
                         <Border Grid.Row="2" Height="44" BorderThickness="0,0,0,0" BorderBrush="{DynamicResource Ui.Frame}">
@@ -39,7 +39,7 @@
                                         Background="{DynamicResource Ui.Band}" CornerRadius="0,0,0,3">
                                     <TextBlock Style="{DynamicResource Ui.Strong}" Text="3" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Apply the changes, then run setup.exe from the same folder." Margin="60,12,16,0" />
+                                <TextBlock Style="{DynamicResource Ui.TextBlock}" Text="Apply the changes, then run setup.exe from the same folder." Margin="60,0,16,0" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
                     </Grid>
@@ -52,10 +52,10 @@
         </ScrollViewer>
 
         <DockPanel x:Name="ListPage">
-            <Border DockPanel.Dock="Top" Padding="12,10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Frame}">
+            <Border DockPanel.Dock="Top" Height="55" Padding="12,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Frame}">
                 <DockPanel KeyboardNavigation.TabNavigation="Local">
                     <CheckBox x:Name="AlsoInstalledBox" TabIndex="3" DockPanel.Dock="Right" Content="Also change the installed driver and app" Padding="8,0,0,0" Margin="20,0,4,0"
-                              VerticalAlignment="Center" Style="{DynamicResource Ui.Check}" IsChecked="{Binding AlsoInstalled}" IsEnabled="{Binding CanEdit}" />
+                              Style="{DynamicResource Ui.Check}" IsChecked="{Binding AlsoInstalled}" IsEnabled="{Binding CanEdit}" />
                     <Button x:Name="ClearFolderButton" TabIndex="2" DockPanel.Dock="Right" Content="Clear" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
                     <Button x:Name="ChangeFolderButton" TabIndex="1" DockPanel.Dock="Right" Content="Change..." Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
                     <TextBox x:Name="PickedFolderBox" TabIndex="0" IsReadOnly="True" Style="{DynamicResource Ui.TextBox}" Text="{Binding InstallerFolder, Mode=OneWay}" AutomationProperties.Name="Installer folder" />

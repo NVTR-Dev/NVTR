@@ -16,12 +16,12 @@
 
             <Style x:Key="HeaderText" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
                 <Setter Property="FontSize" Value="12" />
-                <Setter Property="Margin" Value="12,5,12,0" />
-                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Margin" Value="12,0,12,1.4" />
+                <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
             <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource Ui.Code}">
-                <Setter Property="Margin" Value="12,3,12,0" />
-                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Margin" Value="12,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding Dimmed}" Value="True">
@@ -43,8 +43,8 @@
             </Style>
             <Style x:Key="StatusCell" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
                 <Setter Property="FontSize" Value="13" />
-                <Setter Property="Margin" Value="12,3,8,0" />
-                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="Margin" Value="12,0,8,0.8" />
+                <Setter Property="VerticalAlignment" Value="Center" />
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding Status}" Value="Changed">
                         <Setter Property="Foreground" Value="{DynamicResource Ui.New}" />
@@ -66,22 +66,33 @@
                 <Border x:Name="Band" Height="33" BorderThickness="0,1,0,1" BorderBrush="{DynamicResource Ui.Rule}" Background="{DynamicResource Ui.Band}">
                     <Grid>
                         <Border x:Name="TopLine" Height="1" Margin="0,-1,0,0" VerticalAlignment="Top" Background="{DynamicResource Ui.Frame}" />
-                        <CheckBox Style="{StaticResource Ui.Check}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
+                        <CheckBox Style="{StaticResource Ui.TaskCheck}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
                                   IsChecked="{Binding IsOn}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding Title}" />
-                        <StackPanel Orientation="Horizontal" Margin="52,6,12,0">
-                            <TextBlock Style="{StaticResource Ui.Strong}" Text="{Binding Title}" ToolTip="{Binding Help}" />
-                            <TextBlock Style="{StaticResource Ui.SoftText}" Text="{Binding Description}" Margin="10,0,0,0" ToolTip="{Binding Help}" />
-                            <ComboBox Style="{StaticResource Ui.Combo}" Width="152" Margin="16,-2,0,0" VerticalAlignment="Top"
-                                      ItemsSource="{Binding Modes}" SelectedIndex="{Binding Mode}" IsEnabled="{Binding CanEdit}"
-                                      Visibility="{Binding HasModes, Converter={StaticResource Show}}"
-                                      AutomationProperties.Name="How to stop the plugins" />
-                        </StackPanel>
-                        <Grid Visibility="{Binding IsEmpty, Converter={StaticResource Show}}">
+                        <!-- The same columns as the rows, all of them, or they round to different pixels -->
+                        <Grid>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="{DynamicResource BeforeWidth}" />
+                                <ColumnDefinition Width="{DynamicResource AfterWidth}" />
                                 <ColumnDefinition Width="{DynamicResource StatusWidth}" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="1" Style="{StaticResource Ui.SoftText}" FontSize="13" Margin="13,6,0,0" Text="Nothing found" />
+                            <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center" UseLayoutRounding="False">
+                                <TextBlock Style="{StaticResource Ui.Strong}" Text="{Binding Title}" ToolTip="{Binding Help}" />
+                                <TextBlock Style="{StaticResource Ui.SoftText}" Text="{Binding Description}" Margin="10,0,0,0" ToolTip="{Binding Help}" />
+                            </StackPanel>
+                            <!-- It decides what After says, so it goes in that column, with its text right above the ones below.
+                                 The dividers are see-through here, but they take the same room as in the rows. -->
+                            <Border Grid.Column="3" Style="{StaticResource Divider}" BorderBrush="Transparent">
+                                <ComboBox Style="{StaticResource Ui.Combo}" Width="160" HorizontalAlignment="Left"
+                                          ItemsSource="{Binding Modes}" SelectedIndex="{Binding Mode}" IsEnabled="{Binding CanEdit}"
+                                          Visibility="{Binding HasModes, Converter={StaticResource Show}}"
+                                          AutomationProperties.Name="How to stop the plugins" />
+                            </Border>
+                            <Border Grid.Column="4" Style="{StaticResource Divider}" BorderBrush="Transparent">
+                                <TextBlock Style="{StaticResource Ui.SoftText}" FontSize="13" Margin="12,0,0,0" VerticalAlignment="Center" Text="Nothing found"
+                                           Visibility="{Binding IsEmpty, Converter={StaticResource Show}}" />
+                            </Border>
                         </Grid>
                     </Grid>
                 </Border>
@@ -104,15 +115,15 @@
                             <ColumnDefinition Width="{DynamicResource AfterWidth}" />
                             <ColumnDefinition Width="{DynamicResource StatusWidth}" />
                         </Grid.ColumnDefinitions>
-                        <CheckBox Style="{StaticResource Ui.Check}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        <CheckBox Style="{StaticResource Ui.TaskCheck}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
                                   IsChecked="{Binding IsOn}" IsEnabled="{Binding Group.CanEdit}" AutomationProperties.Name="{Binding Name}"
                                   Visibility="{Binding HasOwnCheck, Converter={StaticResource Show}}" />
                         <DockPanel Grid.Column="1" LastChildFill="False">
-                            <TextBlock Style="{StaticResource Cell}" Margin="12,3,0,0" Text="{Binding Name}" ToolTip="{Binding FullPath}" />
-                            <TextBlock Style="{StaticResource Ui.SoftText}" FontSize="12.5" Margin="10,3,8,0" VerticalAlignment="Top" TextTrimming="CharacterEllipsis"
+                            <TextBlock Style="{StaticResource Cell}" Margin="12,0,0,0" Text="{Binding Name}" ToolTip="{Binding FullPath}" />
+                            <TextBlock Style="{StaticResource Ui.SoftText}" FontSize="12.5" Margin="10,0,8,0.8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                        Text="{Binding Folder}" ToolTip="{Binding FullPath}"
                                        Visibility="{Binding ShowFolder, Converter={StaticResource Show}}" />
-                            <TextBlock Style="{StaticResource Ui.TextBlock}" FontSize="12.5" Margin="10,3,0,0" VerticalAlignment="Top"
+                            <TextBlock Style="{StaticResource Ui.TextBlock}" FontSize="12.5" Margin="10,0,0,0.8" VerticalAlignment="Center"
                                        Foreground="{DynamicResource Ui.Warn}" Text="{Binding Note}" ToolTip="{Binding NoteHelp}"
                                        Visibility="{Binding ShowNote, Converter={StaticResource Show}}" />
                         </DockPanel>
@@ -181,7 +192,7 @@
                                             <ColumnDefinition Width="{DynamicResource AfterWidth}" />
                                             <ColumnDefinition Width="{DynamicResource StatusWidth}" />
                                         </Grid.ColumnDefinitions>
-                                        <CheckBox Style="{StaticResource Ui.Check}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        <CheckBox Style="{StaticResource Ui.TaskCheck}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
                                                   IsChecked="{Binding AllOn}" IsEnabled="{Binding CanEdit}" ToolTip="Turn every task on or off" AutomationProperties.Name="All tasks" />
                                         <TextBlock Grid.Column="1" Style="{StaticResource HeaderText}" Text="File or registry key" />
                                         <Border Grid.Column="2" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Frame}">

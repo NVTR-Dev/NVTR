@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Win32;
 using NvidiaTelemetryReducer.Views;
 
@@ -30,6 +31,10 @@ namespace NvidiaTelemetryReducer
         private readonly string? _lastVersion;
         private string? _lastDriver;
         private int _lastCheck;
+        private ThemeChoice _theme;
+        private int _textSize;
+
+        private static readonly Size Least = new(976, 679);
 
         // Set by App when the startup diagnostics found changes.json damaged and parked it.
         internal string? StartupLedgerSetAside { get; set; }
@@ -37,11 +42,15 @@ namespace NvidiaTelemetryReducer
         public MainWindow(string? initialPreInstallPath)
         {
             Title = $"{AppInfo.AppName} {AppInfo.AppVersion}";
-            // 1080x740 inside, plus what Windows adds around.
-            SetSize(1096, 779, 976, 679);
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
             var saved = SettingsStore.LoadSettings(out bool existedOnDisk, out string? loadWarning);
+            (_theme, _textSize) = (Theme.ParseChoice(saved.Theme), saved.TextSize);
+            // It may have been picked on a bigger screen.
+            Theme.Pick(_theme, BiggestThatFits(Least, _textSize, SystemParameters.WorkArea.Size));
+            // 1080x740 inside, plus what Windows adds around.
+            SetSize(1096, 779, Least.Width, Least.Height);
+
             _lastVersion = existedOnDisk ? saved.LastAppVersion : null;
             // Settings that couldn't be read don't say which version it was, and saving now would replace them.
             _checkOldHistory = string.IsNullOrWhiteSpace(loadWarning) && CleanStart.ShouldCheck(_lastVersion, AppInfo.AppVersion);
@@ -153,7 +162,55 @@ namespace NvidiaTelemetryReducer
             _view.GitHubItem.Click += (_, _) => Open(AppInfo.GitHubUrl);
             _view.ThreadItem.Click += (_, _) => Open(AppInfo.Guru3DUrl);
             _view.AboutItem.Click += (_, _) => new AboutWindow { Owner = this }.ShowDialog();
+            _view.CoffeeItem.Click += (_, _) => Open(AppInfo.SupportUrl);
             _view.CoffeeButton.Click += (_, _) => Open(AppInfo.SupportUrl);
+            ConnectLook();
+        }
+
+        private void ConnectLook()
+        {
+            Choices(_view.ThemeItem, [("Same as Windows", ThemeChoice.Windows), ("Light", ThemeChoice.Light), ("Dark", ThemeChoice.Dark), ("Onyx", ThemeChoice.Onyx)],
+                () => _theme, choice => _theme = choice, _ => true);
+            Choices(_view.TextSizeItem, Theme.TextSizes.Select(s => ($"{s}%", s)),
+                () => BiggestThatFits(Least, _textSize, Screen().Size), size => _textSize = size,
+                size => size == 100 || Fits(Least, size, Screen().Size));
+        }
+
+        private void Choices<T>(MenuItem menu, IEnumerable<(string Text, T Value)> choices, Func<T> current, Action<T> pick, Func<T, bool> canPick)
+        {
+            var items = choices.Select(c => (Item: new MenuItem { Header = c.Text, IsCheckable = true }, c.Value)).ToList();
+            bool marking = false;
+            void Mark()
+            {
+                marking = true;
+                foreach (var (item, value) in items)
+                {
+                    item.IsChecked = Equals(value, current());
+                    item.IsEnabled = canPick(value);
+                }
+                marking = false;
+            }
+            foreach (var (item, value) in items)
+            {
+                menu.Items.Add(item);
+                // Not Click: a screen reader ticks the item without clicking it.
+                item.Checked += (_, _) =>
+                {
+                    if (marking) return;
+                    pick(value);
+                    Mark();
+                    SaveSettings();
+                    // Once the menu is closed: the window may move, and the menu wouldn't.
+                    Dispatcher.BeginInvoke(() => Theme.Pick(_theme, BiggestThatFits(Least, _textSize, Screen().Size)));
+                };
+                // One of them is always on.
+                item.Unchecked += (_, _) =>
+                {
+                    if (!marking) Mark();
+                };
+            }
+            Mark();
+            menu.SubmenuOpened += (_, _) => Mark();
         }
 
         // There's one set of tasks behind the lists, so a checkbox in one of them moves the same one in the others.
@@ -226,6 +283,8 @@ namespace NvidiaTelemetryReducer
                 PluginMode = _pluginMode,
                 KeepNvTopps = !_stopNvTopps,
                 LastDriver = _lastDriver,
+                Theme = _theme.ToString(),
+                TextSize = _textSize,
                 TaskEnabledStates = _engine.SnapshotTaskStates()
             };
             if (!SettingsStore.SaveSettings(settings, out string? error) && !string.IsNullOrWhiteSpace(error))

@@ -41,6 +41,9 @@
                     <MenuItem x:Name="RestorePointItem" Header="Create a restore point" IsEnabled="{Binding CanEdit}" />
                     <MenuItem x:Name="ProtectionItem" Header="System Protection..." />
                     <Separator Style="{DynamicResource Ui.MenuLine}" />
+                    <MenuItem x:Name="ThemeItem" Header="Theme" ItemContainerStyle="{DynamicResource Ui.MenuItem}" />
+                    <MenuItem x:Name="TextSizeItem" Header="Text size" ItemContainerStyle="{DynamicResource Ui.MenuItem}" />
+                    <Separator Style="{DynamicResource Ui.MenuLine}" />
                     <MenuItem x:Name="DefaultsItem" Header="Reset to defaults" IsEnabled="{Binding CanEdit}" />
                 </MenuItem>
                 <MenuItem Header="_Help" Style="{DynamicResource Ui.MenuTop}">
@@ -50,6 +53,7 @@
                     <MenuItem x:Name="GitHubItem" Header="GitHub" />
                     <MenuItem x:Name="ThreadItem" Header="Guru3D thread" />
                     <Separator Style="{DynamicResource Ui.MenuLine}" />
+                    <MenuItem x:Name="CoffeeItem" Header="Buy us a coffee" />
                     <MenuItem x:Name="AboutItem" Header="About NVTR" />
                 </MenuItem>
             </Menu>
@@ -76,21 +80,21 @@
         </Grid>
 
         <StackPanel Grid.Row="3" Margin="16,12" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3">
-            <Border x:Name="PathBox" Height="30" Margin="0,0,0,12" Padding="12,4" BorderThickness="1" CornerRadius="4"
+            <Border x:Name="PathBox" Height="30" Margin="0,0,0,12" Padding="12,0" BorderThickness="1" CornerRadius="4"
                     BorderBrush="{DynamicResource Ui.Line}" Background="{DynamicResource Ui.List}"
                     Visibility="{Binding ShowPath, Converter={StaticResource Show}}">
                 <TextBox x:Name="PathText" IsReadOnly="True" FontSize="13" BorderThickness="0" Padding="0" Background="Transparent"
                          Foreground="{DynamicResource Ui.Soft}" AutomationProperties.Name="Full path of the selected row">
                     <TextBox.Template>
                         <ControlTemplate TargetType="TextBox">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="-2,0" VerticalAlignment="Center" />
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="-2,0,-2,1.7" VerticalAlignment="Center" UseLayoutRounding="False" />
                         </ControlTemplate>
                     </TextBox.Template>
                 </TextBox>
             </Border>
             <DockPanel Height="34" LastChildFill="False" KeyboardNavigation.TabNavigation="Local">
                 <CheckBox x:Name="RestorePointBox" TabIndex="0" Content="Make a restore point first" Style="{DynamicResource Ui.Check}" Padding="8,0,0,0"
-                          IsChecked="{Binding RestorePointFirst}" IsEnabled="{Binding CanEdit}" VerticalAlignment="Center" />
+                          IsChecked="{Binding RestorePointFirst}" IsEnabled="{Binding CanEdit}" />
                 <Button x:Name="PrimaryButton" TabIndex="2" DockPanel.Dock="Right" Content="{Binding PrimaryText}" Command="{Binding Primary}"
                         Style="{DynamicResource Ui.MainButton}" />
                 <Button x:Name="UndoButton" TabIndex="1" DockPanel.Dock="Right" Content="Undo All Changes" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}"
@@ -100,32 +104,8 @@
 
         <Border Grid.Row="4" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Frame}" Padding="8,0,16,0">
             <DockPanel>
-                <Button x:Name="CoffeeButton" Height="24" VerticalAlignment="Center" Foreground="{DynamicResource Ui.Soft}"
-                        FocusVisualStyle="{DynamicResource Ui.FocusInside}"
-                        ToolTip="NVTR is free. This opens the Support section on GitHub.">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="Root" CornerRadius="4" Padding="8,2" Background="Transparent">
-                                <StackPanel Orientation="Horizontal">
-                                    <Canvas Width="16" Height="16" Margin="0,2">
-                                        <Path Data="M2.6,6.6 H11.4 V10.8 A2.6,2.6 0 0 1 8.8,13.4 H5.2 A2.6,2.6 0 0 1 2.6,10.8 Z"
-                                              Fill="#A8693A" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2" SnapsToDevicePixels="False" />
-                                        <Path Data="M11.4,7.6 H12.4 A1.7,1.7 0 0 1 12.4,11 H11.4 M5.4,4.6 C4.6,3.7 6.2,3.2 5.4,2.2 M8.6,4.6 C7.8,3.7 9.4,3.2 8.6,2.2"
-                                              Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2" SnapsToDevicePixels="False" />
-                                    </Canvas>
-                                    <TextBlock Style="{DynamicResource Ui.Small}" Foreground="{TemplateBinding Foreground}" Text="Buy us a coffee" Margin="6,0,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Button}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
-                <TextBlock x:Name="StatusLabel" Style="{DynamicResource Ui.Small}" Text="{Binding Status}" Margin="16,0,0,0"
+                <Button x:Name="CoffeeButton" Style="{DynamicResource Ui.Coffee}" />
+                <TextBlock x:Name="StatusLabel" Style="{DynamicResource Ui.Small}" Text="{Binding Status}" Margin="16,0,0,1.05"
                            TextAlignment="Right" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                            AutomationProperties.LiveSetting="Polite" />
             </DockPanel>

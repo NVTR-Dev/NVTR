@@ -1,6 +1,7 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Windows;
+using System.Windows.Controls;
 using NvidiaTelemetryReducer;
 using NvidiaTelemetryReducer.Views;
 
@@ -45,7 +46,7 @@ public sealed class MainWindowTests : IDisposable
         Save(new AppSettings
         {
             Scope = TargetScope.Both, PreInstallPath = _installer, PluginMode = PluginCleanupMode.Both,
-            KeepNvTopps = false, LastDriver = "32.0.16.2147", TaskEnabledStates = states
+            KeepNvTopps = false, LastDriver = "32.0.16.2147", Theme = "Onyx", TextSize = 125, TaskEnabledStates = states
         });
 
         Open(null, model =>
@@ -58,7 +59,35 @@ public sealed class MainWindowTests : IDisposable
         var now = Saved();
         Assert.Equal((TargetScope.Both, _installer, PluginCleanupMode.Both, true, "32.0.16.2147"),
             (now.Scope, now.PreInstallPath, now.PluginMode, now.KeepNvTopps, now.LastDriver));
+        Assert.Equal(("Onyx", 125), (now.Theme, now.TextSize));
         Assert.Equal((false, true, true), (now.TaskEnabledStates["1"], now.TaskEnabledStates["2"], now.TaskEnabledStates["7"]));
+    }
+
+    [Fact]
+    public void The_theme_and_the_text_size_are_remembered()
+    {
+        Drawn.OnStaThread(() =>
+        {
+            var view = (ShellView)new MainWindow(null).Content;
+            static MenuItem Item(MenuItem menu, string text) => menu.Items.Cast<MenuItem>().Single(i => (string)i.Header == text);
+            static string Ticked(MenuItem menu) => string.Join(", ", menu.Items.Cast<MenuItem>().Where(i => i.IsChecked).Select(i => i.Header));
+            Assert.Equal(("Same as Windows", "100%"), (Ticked(view.ThemeItem), Ticked(view.TextSizeItem)));
+            Item(view.ThemeItem, "Onyx").IsChecked = true;
+            Assert.Equal("Onyx", Ticked(view.ThemeItem));
+            // Clicking the one that's already on doesn't leave them all off.
+            Item(view.ThemeItem, "Onyx").IsChecked = false;
+            Assert.Equal("Onyx", Ticked(view.ThemeItem));
+        });
+        Assert.Equal(("Onyx", 100), (Saved().Theme, Saved().TextSize));
+        Drawn.OnStaThread(() => Assert.True(((MenuItem)((ShellView)new MainWindow(null).Content).ThemeItem.Items[3]).IsChecked));
+    }
+
+    [Fact]
+    public void A_theme_from_a_newer_version_does_not_lose_the_settings()
+    {
+        Save(new AppSettings { Theme = "Sepia", TextSize = 9999, KeepNvTopps = true });
+        Drawn.OnStaThread(() => ((ShellModel)((FrameworkElement)new MainWindow(null).Content).DataContext).Page = ShellPage.Tasks);
+        Assert.Equal(("Windows", true), (Saved().Theme, Saved().KeepNvTopps));
     }
 
     [Fact]

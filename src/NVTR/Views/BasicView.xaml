@@ -26,6 +26,7 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="SummaryCell" TargetType="StackPanel">
+            <Setter Property="UseLayoutRounding" Value="False" />
             <Setter Property="Margin" Value="16,14" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">

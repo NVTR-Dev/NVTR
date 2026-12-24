@@ -29,13 +29,13 @@ public class DrawWindow
             d.UseHighContrast();
             d.Save(Path.Combine(folder, $"{pageName}-{applied}-contrast.png".ToLowerInvariant()));
         });
-        foreach (bool light in new[] { false, true })
+        foreach (string theme in new[] { "Dark", "Light", "Onyx" })
         foreach (bool small in new[] { false, true })
         foreach (double scale in new[] { 1, 1.25, 1.5, 1.75, 2 })
         {
-            string name = string.Join('-', page, applied ? "after" : "before", light ? "light" : "dark",
+            string name = string.Join('-', page, applied ? "after" : "before", theme.ToLowerInvariant(),
                 small ? "small" : "normal", (scale * 100).ToString(CultureInfo.InvariantCulture)).ToLowerInvariant();
-            Drawn.Run(model, d => d.Save(Path.Combine(folder, name + ".png")), light, small ? 960 : 1080, small ? 640 : 740, scale);
+            Drawn.Run(model, d => d.Save(Path.Combine(folder, name + ".png")), theme, small ? 960 : 1080, small ? 640 : 740, scale);
         }
     }
 
@@ -45,11 +45,11 @@ public class DrawWindow
         if (Environment.GetEnvironmentVariable("NVTR_DRAW") is not { Length: > 0 } folder) return;
         Directory.CreateDirectory(folder);
         foreach (var (name, make) in SampleData.Windows())
-        foreach (bool light in new[] { false, true })
+        foreach (string theme in new[] { "Dark", "Light", "Onyx" })
         foreach (double scale in new[] { 1, 1.5 })
         {
             Drawn.RunWindow(make, d => d.Save(Path.Combine(folder,
-                FormattableString.Invariant($"window-{name}-{(light ? "light" : "dark")}-{scale * 100}.png"))), light, scale);
+                FormattableString.Invariant($"window-{name}-{theme.ToLowerInvariant()}-{scale * 100}.png"))), theme, scale);
         }
     }
 }

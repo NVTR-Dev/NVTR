@@ -1,17 +1,28 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace NvidiaTelemetryReducer.Views
 {
-    // What every NVTR window has in common: colors, font and title bar.
+    // What every NVTR window has in common: colors, font, text size and title bar.
     internal abstract class ThemedWindow : Window
     {
+        // What Windows adds around the content
+        private const double FrameWidth = 16, FrameHeight = 39;
+
+        private double _scale = Theme.TextScale;
+        private Size _least;
+        // The size it would have if the screen was big enough, and the one it got
+        private Size _wanted, _given;
+
         protected ThemedWindow()
         {
             SetResourceReference(BackgroundProperty, "Ui.Chrome");
@@ -20,32 +31,113 @@ namespace NvidiaTelemetryReducer.Views
             Icon = BitmapFrame.Create(new Uri("pack://application:,,,/NvidiaTelemetryReducer;component/Assets/nvtr.ico"));
             UseLayoutRounding = true;
             SnapsToDevicePixels = true;
-            Theme.Changed += PaintTitleBar;
+            Theme.Changed += OnThemeChanged;
         }
 
-        private void PaintTitleBar() => Theme.PaintTitleBar(this);
+        private void OnThemeChanged()
+        {
+            Theme.PaintTitleBar(this);
+            Rescale();
+        }
+
+        protected override void OnContentChanged(object oldContent, object newContent)
+        {
+            base.OnContentChanged(oldContent, newContent);
+            (newContent as FrameworkElement)?.SetResourceReference(LayoutTransformProperty, "Ui.TextScale");
+        }
 
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
-            PaintTitleBar();
+            Theme.PaintTitleBar(this);
+            Theme.RoundToPixels(this);
+        }
+
+        // Moved to a monitor with another scale. WPF is still in the middle of it here, so ours goes after.
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+            if (_scale != 1) Dispatcher.BeginInvoke(() => Theme.RoundToPixels(this), DispatcherPriority.Loaded);
         }
 
         protected override void OnClosed(EventArgs e)
         {
-            Theme.Changed -= PaintTitleBar;
+            Theme.Changed -= OnThemeChanged;
             base.OnClosed(e);
         }
 
         // On a small or very scaled screen the usual size may not fit.
         protected void SetSize(double width, double height, double minWidth, double minHeight)
         {
-            var screen = SystemParameters.WorkArea;
-            Width = Math.Min(width, screen.Width);
-            Height = Math.Min(height, screen.Height);
-            MinWidth = Math.Min(minWidth, screen.Width);
-            MinHeight = Math.Min(minHeight, screen.Height);
+            _least = new Size(minWidth, minHeight);
+            _wanted = Scaled(new Size(width, height), _scale);
+            Fit(SystemParameters.WorkArea);
         }
+
+        private void Fit(Rect screen)
+        {
+            var least = Scaled(_least, _scale);
+            // The minimum goes to 0 first, or it wouldn't let the window get smaller.
+            MinWidth = MinHeight = 0;
+            _given = new Size(Math.Min(_wanted.Width, screen.Width), Math.Min(_wanted.Height, screen.Height));
+            (Width, Height) = (_given.Width, _given.Height);
+            MinWidth = Math.Min(least.Width, screen.Width);
+            MinHeight = Math.Min(least.Height, screen.Height);
+        }
+
+        // Only the content grows, the frame is Windows' own.
+        internal static Size Scaled(Size window, double by) =>
+            new((window.Width - FrameWidth) * by + FrameWidth, (window.Height - FrameHeight) * by + FrameHeight);
+
+        internal static bool Fits(Size least, int textSize, Size screen) =>
+            Scaled(least, textSize / 100.0) is var size && size.Width <= screen.Width && size.Height <= screen.Height;
+
+        // The biggest one up to the one asked for. 100 always counts as fitting.
+        internal static int BiggestThatFits(Size least, int textSize, Size screen) =>
+            Theme.TextSizes.LastOrDefault(s => s <= textSize && Fits(least, s, screen), 100);
+
+        // For when the text size changes with the window open.
+        private void Rescale()
+        {
+            double before = _scale;
+            _scale = Theme.TextScale;
+            if (before == _scale || new WindowInteropHelper(this).Handle == IntPtr.Zero) return;
+            Theme.RoundToPixels(this);
+
+            var now = new Size(ActualWidth, ActualHeight);
+            // A window that had to be cut to fit the screen goes back to its real size, unless someone resized it since.
+            bool same = Math.Abs(now.Width - _given.Width) < 1 && Math.Abs(now.Height - _given.Height) < 1;
+            _wanted = Scaled(Scaled(same ? _wanted : now, 1 / before), _scale);
+            var screen = Screen();
+            var middle = new Point(Left + now.Width / 2, Top + now.Height / 2);
+            Fit(screen);
+            if (WindowState != WindowState.Normal) return;
+            Left = Math.Clamp(Math.Round(middle.X - _given.Width / 2), screen.Left, screen.Right - _given.Width);
+            Top = Math.Clamp(Math.Round(middle.Y - _given.Height / 2), screen.Top, screen.Bottom - _given.Height);
+        }
+
+        // The part of the screen without the taskbar, on whichever screen the window is.
+        protected Rect Screen()
+        {
+            var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (PresentationSource.FromVisual(this) is not { CompositionTarget.TransformFromDevice: var toUnits } ||
+                !GetMonitorInfo(MonitorFromWindow(hwnd, 2), ref info)) return SystemParameters.WorkArea;
+            return new Rect(toUnits.Transform(new Point(info.Left, info.Top)), toUnits.Transform(new Point(info.Right, info.Bottom)));
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MonitorInfo
+        {
+            public int Size, FullLeft, FullTop, FullRight, FullBottom, Left, Top, Right, Bottom, Flags;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
+
+        [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
 
         protected static TextBlock Text(string text, string style = "Ui.Paragraph", double top = 0)
         {
@@ -59,6 +151,15 @@ namespace NvidiaTelemetryReducer.Views
             var block = Text(text, top: top);
             block.SetResourceReference(TextBlock.ForegroundProperty, "Ui.Soft");
             return block;
+        }
+
+        // Without the margin the cup would be 8 to the right of everything else.
+        protected Button CoffeeButton()
+        {
+            var button = new Button { Margin = new Thickness(-8, 0, 0, 0) };
+            button.SetResourceReference(StyleProperty, "Ui.Coffee");
+            button.Click += (_, _) => Open(AppInfo.SupportUrl);
+            return button;
         }
 
         protected static Button MakeButton(string text, Action click, bool main = false)
@@ -100,7 +201,7 @@ namespace NvidiaTelemetryReducer.Views
             bar.Children.Add(right);
             if (note is FrameworkElement text)
             {
-                text.VerticalAlignment = VerticalAlignment.Center;
+                if (text is TextBlock) (text.VerticalAlignment, text.Margin) = (VerticalAlignment.Center, new Thickness(0, 0, 0, 1.05));
                 bar.Children.Add(text);
             }
             else

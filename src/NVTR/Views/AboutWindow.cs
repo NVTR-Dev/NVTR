@@ -70,7 +70,7 @@ namespace NvidiaTelemetryReducer.Views
 
             var close = MakeButton("Close", Close, main: true);
             close.IsCancel = true;
-            Content = Page(body, null,
+            Content = Page(body, CoffeeButton(),
                 MakeButton("GitHub", () => Open(AppInfo.GitHubUrl)),
                 MakeButton("Guru3D thread", () => Open(AppInfo.Guru3DUrl)),
                 close);

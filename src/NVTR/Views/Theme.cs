@@ -2,33 +2,99 @@
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Microsoft.Win32;
 
 namespace NvidiaTelemetryReducer.Views
 {
-    // Follows the light or dark setting in Windows, also when it changes with NVTR open.
+    // These names go in settings.json, so they can't change.
+    internal enum ThemeChoice { Windows, Light, Dark, Onyx }
+
+    // The colors and the text size of every window. Unless someone picks a theme, it follows the light or dark setting
+    // in Windows, also when it changes with NVTR open.
     internal static class Theme
     {
+        internal static readonly int[] TextSizes = [100, 110, 125, 150];
+
+        private static ResourceDictionary? _resources;
+        private static ThemeChoice _choice;
+
         public static event Action? Changed;
 
         public static bool IsLight { get; private set; }
 
+        // 1 is the normal size
+        public static double TextScale { get; private set; } = 1;
+
         public static void Start(Application app)
         {
-            Use(app.Resources);
-            SystemEvents.UserPreferenceChanged += (_, _) => app.Dispatcher.BeginInvoke(() =>
-            {
-                Use(app.Resources);
-                Changed?.Invoke();
-            });
+            _resources = app.Resources;
+            Use(_resources);
+            SystemEvents.UserPreferenceChanged += (_, _) => app.Dispatcher.BeginInvoke(Refresh);
+            EventManager.RegisterClassHandler(typeof(ToolTip), ToolTip.OpenedEvent, new RoutedEventHandler((tip, _) => RoundToPixels((Visual)tip)));
         }
+
+        public static void Pick(ThemeChoice choice, int textSize)
+        {
+            // No app, no colors to change: that's the tests
+            if (_resources == null) return;
+            (_choice, TextScale) = (choice, textSize / 100.0);
+            var scale = new ScaleTransform(TextScale, TextScale);
+            scale.Freeze();
+            _resources["Ui.TextScale"] = scale;
+            Refresh();
+        }
+
+        private static void Refresh()
+        {
+            Use(_resources!);
+            Changed?.Invoke();
+        }
+
+        // WPF rounds everything to whole pixels, but it only counts the scale set in Windows. With the text size on top,
+        // the lines would end up between two pixels and look blurry, so this gives it both.
+        internal static void RoundToPixels(Visual inside)
+        {
+            if (PresentationSource.FromVisual(inside) is not { CompositionTarget.TransformToDevice: var screen, RootVisual: { } root }) return;
+            var both = new DpiScale(screen.M11 * TextScale, screen.M22 * TextScale);
+            if (VisualTreeHelper.GetDpi(root).Equals(both)) return;
+            VisualTreeHelper.SetRootDpi(root, both);
+            StartOver(root);
+        }
+
+        // Whatever keeps its size would also keep the old rounding.
+        internal static void StartOver(DependencyObject from)
+        {
+            if (from is Border border)
+            {
+                // It also keeps the pen it drew its line with, thickness included, until the color changes.
+                border.SetCurrentValue(Border.BorderBrushProperty, null);
+                border.InvalidateProperty(Border.BorderBrushProperty);
+            }
+            if (from is UIElement element)
+            {
+                element.InvalidateMeasure();
+                element.InvalidateVisual();
+            }
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(from); i++) StartOver(VisualTreeHelper.GetChild(from, i));
+        }
+
+        internal static ThemeChoice ParseChoice(string? saved) =>
+            Enum.TryParse(saved, out ThemeChoice choice) && Enum.IsDefined(choice) ? choice : ThemeChoice.Windows;
+
+        internal static string FileFor(ThemeChoice choice, bool windowsUsesLight) => choice switch
+        {
+            ThemeChoice.Windows => windowsUsesLight ? "Light" : "Dark",
+            _ => choice.ToString()
+        };
 
         private static void Use(ResourceDictionary resources)
         {
-            IsLight = SystemParameters.HighContrast ? Luma(SystemColors.WindowColor) > 127 : WindowsUsesLight();
-            var colors = SystemParameters.HighContrast ? HighContrast() : Load(IsLight ? "Light" : "Dark");
+            string file = FileFor(_choice, WindowsUsesLight());
+            IsLight = SystemParameters.HighContrast ? Luma(SystemColors.WindowColor) > 127 : file == "Light";
+            var colors = SystemParameters.HighContrast ? HighContrast() : Load(file);
             if (resources.MergedDictionaries.Count == 0)
             {
                 resources.MergedDictionaries.Add(colors);

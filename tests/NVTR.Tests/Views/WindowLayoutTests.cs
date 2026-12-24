@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 using NvidiaTelemetryReducer;
@@ -147,19 +148,178 @@ public class WindowLayoutTests
     });
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Text_has_enough_contrast(bool light) => Drawn.Run(SampleData.Model(ShellPage.Tasks), d =>
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    [InlineData("Onyx")]
+    public void Text_has_enough_contrast(string theme) => Drawn.Run(SampleData.Model(ShellPage.Tasks), d =>
     {
         Color Of(string key) => ((SolidColorBrush)d.Resource(key)).Color;
         foreach (string back in new[] { "Ui.Chrome", "Ui.List", "Ui.Band", "Ui.Selected" })
-        foreach (string text in new[] { "Ui.Text", "Ui.Soft", "Ui.New", "Ui.Warn" })
+        foreach (string text in new[] { "Ui.Text", "Ui.Soft", "Ui.New", "Ui.Warn", "Ui.Bad" })
         {
             double ratio = Contrast(Of(text), Of(back));
             Assert.True(ratio >= 4.5, $"{text} on {back} is {ratio:0.00}");
         }
         Assert.True(Contrast(Of("Ui.OnGreen"), Of("Ui.Green")) >= 4.5);
-    }, light);
+        // What tells a checkbox that's off from the background
+        foreach (string back in new[] { "Ui.Chrome", "Ui.List", "Ui.Band" }) Assert.True(Contrast(Of("Ui.Soft"), Of(back)) >= 3);
+    }, theme);
+
+    [Fact]
+    public void Onyx_is_really_black() => Drawn.Run(SampleData.Model(), d =>
+    {
+        foreach (string key in new[] { "Ui.Chrome", "Ui.List" }) Assert.Equal(Colors.Black, ((SolidColorBrush)d.Resource(key)).Color);
+    }, "Onyx");
+
+    // The dropdown decides what After says, so it goes above those values and in line with them.
+    [Theory]
+    [InlineData(960)]
+    [InlineData(1080)]
+    [InlineData(1500)]
+    public void The_dropdown_lines_up_with_its_column(double width) => Drawn.Run(SampleData.Model(ShellPage.Tasks), d =>
+    {
+        var picked = d.LineOf("Don't load them");
+        Assert.Equal(d.LineOf("Doesn't load").Left, picked.Left, 0.1);
+        Assert.Equal(d.LineOf("After").Left, picked.Left, 0.1);
+        Assert.Equal(d.LineOf("Telemetry plugins").Baseline, picked.Baseline, 0.1);
+        var combo = d.All<ComboBox>().Single(b => b.ActualWidth > 0);
+        var frame = d.Box((FrameworkElement)combo.Template.FindName("Frame", combo));
+        var band = d.Box((FrameworkElement)VisualTreeHelper.GetParent(combo));
+        Assert.Equal((152, 25), (frame.Width, frame.Height));
+        Assert.Equal(frame.Top - band.Top, band.Bottom - frame.Bottom, 0.1);
+        Assert.True(frame.Right < d.LineOf("Status").Left - 12);
+    }, width: width);
+
+    [Fact]
+    public void Off_has_an_x_only_in_the_list()
+    {
+        var model = SampleData.Model(ShellPage.Tasks);
+        model.RestorePointFirst = false;
+        Drawn.Run(model, d =>
+        {
+            string Look(CheckBox box)
+            {
+                bool Shown(string part) => ((UIElement)box.Template.FindName(part, box)).Visibility == Visibility.Visible;
+                var fill = ((SolidColorBrush)((Border)box.Template.FindName("Box", box)).Background).Color;
+                return (fill == ((SolidColorBrush)d.Resource("Ui.Green")).Color ? "green" : "empty") +
+                    (Shown("Mark") ? " check" : "") + (Shown("Some") ? " dash" : "") + (Shown("Cross") ? " x" : "");
+            }
+            CheckBox In(string name) => d.All<CheckBox>().First(b => System.Windows.Automation.AutomationProperties.GetName(b) == name);
+            Assert.Equal("green check", Look(In("CONF files")));
+            Assert.Equal("empty x", Look(In("AI server")));
+            Assert.Equal("green dash", Look(In("All tasks")));
+            Assert.Equal("empty", Look((CheckBox)d.Named("RestorePointBox")));
+        });
+    }
+
+    // 125% in NVTR has to come out as sharp as 125% in Windows. Something right between two pixels can go either way, so
+    // it may be one pixel off, but a blurry line would have a color that isn't around there in the other picture.
+    // The round corners always have a few of those, a line has a lot more.
+    [Theory]
+    [InlineData("Basic", 1.1)]
+    [InlineData("Tasks", 1.1)]
+    [InlineData("Tasks", 1.25)]
+    [InlineData("Installer", 1.25)]
+    [InlineData("Tasks", 1.5)]
+    public void Bigger_text_is_as_sharp_as_scaling_in_Windows(string page, double size)
+    {
+        int across = 0, down = 0;
+        byte[] Bytes(Drawn d)
+        {
+            var picture = d.Pixels();
+            (across, down) = (picture.PixelWidth, picture.PixelHeight);
+            var bytes = new byte[across * down * 4];
+            picture.CopyPixels(bytes, across * 4, 0);
+            return bytes;
+        }
+        byte[] windows = [], ours = [];
+        var model = SampleData.Model(Enum.Parse<ShellPage>(page));
+        Drawn.Run(model, d => windows = Bytes(d), scale: size);
+        Drawn.Run(model, d => ours = Bytes(d), width: 1080 * size, height: 740 * size, text: size);
+        Assert.Equal(windows.Length, ours.Length);
+
+        bool Same(int x, int y, int x2, int y2)
+        {
+            int a = (y * across + x) * 4, b = (y2 * across + x2) * 4;
+            return Enumerable.Range(0, 3).All(i => Math.Abs(ours[a + i] - windows[b + i]) <= 8);
+        }
+        int blurry = 0;
+        for (int y = 1; y < down - 1; y++)
+        for (int x = 1; x < across - 1; x++)
+        {
+            if (Same(x, y, x, y)) continue;
+            bool near = false;
+            for (int dy = -1; dy <= 1 && !near; dy++)
+            for (int dx = -1; dx <= 1 && !near; dx++) near = Same(x, y, x + dx, y + dy);
+            if (!near) blurry++;
+        }
+        Assert.True(blurry < 200, $"{blurry} pixels are different");
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.1)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    public void Columns_line_up_at_every_size(double text)
+    {
+        foreach (double scale in new[] { 1, 1.25, 1.5, 1.75, 2 })
+        foreach (double width in new[] { 960, 1080, 1333 })
+        {
+            Drawn.Run(SampleData.Model(ShellPage.Tasks), d =>
+            {
+                foreach (var (header, values) in new[]
+                {
+                    ("Now", new[] { "\"LogLevel\": 4", "Loads" }), ("After", ["Doesn't load", "Don't load them", "-l 0"]), ("Status", ["Will change"])
+                })
+                foreach (string value in values)
+                {
+                    double off = Math.Abs(d.LineOf(value).Left - d.LineOf(header).Left) * scale;
+                    Assert.True(off < 0.1, $"'{value}' is {off:0.00} pixels off '{header}' at {width} wide, {scale:0%} in Windows");
+                }
+                Assert.Equal(d.LineOf("Telemetry plugins").Baseline, d.LineOf("Don't load them").Baseline, 0.1);
+
+                var combo = d.All<ComboBox>().Single(b => b.ActualWidth > 0);
+                for (DependencyObject e = (DependencyObject)combo.Template.FindName("Frame", combo); e is not TaskListView; e = VisualTreeHelper.GetParent(e))
+                {
+                    if (e is not FrameworkElement part || part is ScrollContentPresenter) continue;
+                    Assert.True(LayoutInformation.GetLayoutClip(part) == null, $"{part.GetType().Name} ({part.RenderSize}) cuts the dropdown off to {LayoutInformation.GetLayoutClip(part)?.Bounds} at {width} wide, {scale:0%} in Windows");
+                }
+
+                var boxes = d.All<CheckBox>().Where(b => b.ActualWidth > 0 && b.IsEnabled && b.Content == null).Select(b => Math.Round(d.Box(b).Left * scale, 1)).Distinct();
+                Assert.Single(boxes);
+            }, width: width * text, height: 740 * text, scale: scale, text: text);
+        }
+    }
+
+    [Fact]
+    public void Only_text_sizes_that_fit_the_screen_can_be_picked()
+    {
+        var least = new Size(976, 679);
+        int Biggest(int asked, double width, double height) => ThemedWindow.BiggestThatFits(least, asked, new Size(width, height));
+        Assert.Equal((150, 125, 100), (Biggest(150, 1920, 1040), Biggest(125, 1920, 1040), Biggest(100, 1920, 1040)));
+        Assert.Equal((110, 110), (Biggest(150, 1536, 816), Biggest(125, 1536, 816)));
+        Assert.Equal((100, 100), (Biggest(150, 1280, 680), Biggest(150, 800, 500)));
+        // Something odd in settings.json
+        Assert.Equal((100, 100, 110, 150), (Biggest(0, 1920, 1040), Biggest(-5, 1920, 1040), Biggest(115, 1920, 1040), Biggest(9999, 1920, 1040)));
+    }
+
+    [Fact]
+    public void The_theme_follows_Windows_until_someone_picks_one()
+    {
+        Assert.Equal(("Light", "Dark"), (Theme.FileFor(ThemeChoice.Windows, true), Theme.FileFor(ThemeChoice.Windows, false)));
+        Assert.Equal(("Light", "Dark", "Onyx"), (Theme.FileFor(ThemeChoice.Light, false), Theme.FileFor(ThemeChoice.Dark, true), Theme.FileFor(ThemeChoice.Onyx, true)));
+        Assert.Equal(ThemeChoice.Onyx, Theme.ParseChoice("Onyx"));
+        foreach (string? odd in new[] { null, "", "Sepia", "9" }) Assert.Equal(ThemeChoice.Windows, Theme.ParseChoice(odd));
+    }
+
+    [Fact]
+    public void Every_address_in_the_guide_is_a_link() => Drawn.RunWindow(() => new UserGuideWindow(), d =>
+    {
+        var links = ((Paragraph)d.All<RichTextBox>().Single().Document.Blocks.FirstBlock).Inlines.OfType<Hyperlink>().ToList();
+        Assert.Equal(UserGuideWindow.UserGuideText.Split("https://").Length - 1, links.Count);
+        Assert.Contains(links, l => l.NavigateUri.AbsoluteUri == "https://github.com/sponsors/Exostenza");
+    });
 
     [Fact]
     public void Every_theme_has_every_color() => Drawn.OnStaThread(() =>
@@ -167,6 +327,7 @@ public class WindowLayoutTests
         static IEnumerable<string> Keys(ResourceDictionary colors) => colors.Keys.Cast<string>().Order();
         var dark = Keys(Theme.Load("Dark"));
         Assert.Equal(dark, Keys(Theme.Load("Light")));
+        Assert.Equal(dark, Keys(Theme.Load("Onyx")));
         Assert.Equal(dark, Keys(Theme.HighContrast()));
     });
 

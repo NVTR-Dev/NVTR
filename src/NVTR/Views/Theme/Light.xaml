@@ -16,5 +16,5 @@
     <SolidColorBrush x:Key="Ui.OnGreen" Color="#10160A" />
     <SolidColorBrush x:Key="Ui.New" Color="#3B6500" />
     <SolidColorBrush x:Key="Ui.Warn" Color="#7D5000" />
-    <SolidColorBrush x:Key="Ui.Bad" Color="#B3261E" />
+    <SolidColorBrush x:Key="Ui.Bad" Color="#AC241D" />
 </ResourceDictionary>

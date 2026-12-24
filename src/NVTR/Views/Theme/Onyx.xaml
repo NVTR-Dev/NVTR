@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- For OLED screens: the background is pure black, so those pixels are off -->
+    <SolidColorBrush x:Key="Ui.Chrome" Color="#000000" />
+    <SolidColorBrush x:Key="Ui.List" Color="#000000" />
+    <SolidColorBrush x:Key="Ui.Line" Color="#2A2D31" />
+    <SolidColorBrush x:Key="Ui.Frame" Color="#42464C" />
+    <SolidColorBrush x:Key="Ui.Rule" Color="#1B1D20" />
+    <SolidColorBrush x:Key="Ui.Band" Color="#131518" />
+    <SolidColorBrush x:Key="Ui.Text" Color="#F2F3F4" />
+    <SolidColorBrush x:Key="Ui.Soft" Color="#B3B7BD" />
+    <SolidColorBrush x:Key="Ui.Hover" Color="#15171A" />
+    <SolidColorBrush x:Key="Ui.Selected" Color="#2A2F36" />
+    <SolidColorBrush x:Key="Ui.Button" Color="#17191C" />
+    <SolidColorBrush x:Key="Ui.ButtonLine" Color="#474B52" />
+    <SolidColorBrush x:Key="Ui.Green" Color="#76B900" />
+    <SolidColorBrush x:Key="Ui.OnGreen" Color="#10160A" />
+    <SolidColorBrush x:Key="Ui.New" Color="#95DB16" />
+    <SolidColorBrush x:Key="Ui.Warn" Color="#E9AB2B" />
+    <SolidColorBrush x:Key="Ui.Bad" Color="#FF8C80" />
+</ResourceDictionary>
