@@ -1,0 +1,79 @@
+// NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
+// SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
+using NvidiaTelemetryReducer;
+using NvidiaTelemetryReducer.Ui;
+
+namespace NVTR.Tests.Ui;
+
+// Made-up PC for drawing the window. Paths and values look like the real ones, nothing is read from anywhere.
+internal static class SampleData
+{
+    private const string App = @"C:\Program Files\NVIDIA Corporation\NVIDIA App\";
+    private const string Service = @"HKLM\SYSTEM\CurrentControlSet\Services\NVDisplay.ContainerLocalSystem\";
+    private const string Endpoint = "prod.otel.kaizen.nvidia.com";
+
+    public static ShellModel Model(ShellPage page = ShellPage.Basic, bool applied = false)
+    {
+        var model = new ShellModel
+        {
+            GraphicsCard = "GeForce RTX 3070",
+            Driver = "621.47",
+            Services = "Running",
+            Page = page
+        };
+        model.Tasks.Groups = Groups();
+        if (applied) Apply(model);
+        return model;
+    }
+
+    public static void Apply(ShellModel model)
+    {
+        foreach (var row in model.Tasks.Rows.Where(r => r.WillChange).ToList()) row.State = RowState.Changed;
+        model.Tasks.AfterRun = true;
+        model.UndoCount = 11;
+        model.LastRun = "Just now";
+        model.Status = "11 changed, 1 already set, 0 failed";
+    }
+
+    public static List<TaskGroup> Groups() =>
+    [
+        Group("1", "CONF files", "NVIDIA App's message bus log",
+            Row("messagebus.conf", "\"LogLevel\": 4", "\"LogLevel\": 0", App + "messagebus.conf")),
+        Group("2", "JSON files", "Log levels in NVIDIA App",
+            Row("product-config.json", "\"level\": \"debug\"", "\"level\": \"error\"", App + "product-config.json"),
+            Row("NvTelemetry.json", "Not set", "\"logLevel\": 0", App + "NvTelemetry.json")),
+        Group("3", "NVI installer files", "Log level of NVIDIA App's own installer",
+            Row("ShadowPlay.nvi", "value=\"3\"", "value=\"0\"", App + "ShadowPlay.nvi")),
+        Group("4", "Driver service", "Log level of the driver's main service",
+            Row("arguments.txt", "-l 3", "-l 0", @"C:\Windows\System32\DriverStore\FileRepository\nv_dispi.inf_amd64\Display.NvContainer\arguments.txt")),
+        Group("6", "Telemetry plugins", "Stops them loading, the files stay",
+            Row("_NvGSTPlugin", "Loads", "Doesn't load", Service + "_NvGSTPlugin"),
+            Row("_DisplayDriverRAS", "Loads", "Doesn't load", Service + "_DisplayDriverRAS"),
+            new ChangeRow
+            {
+                Name = "_NvTopps", Before = "Loads", After = "Doesn't load", FullPath = Service + "_NvTopps",
+                HasOwnCheck = true, Note = "Automatic Tuning won't load"
+            }),
+        Group("9", "Registry", "Log levels the driver sets when it installs",
+            Row("NvcDispCorePlugin", "LogLevel = 3", "LogLevel = 0", Service + @"Parameters\LocalSystem\NvcDispCorePlugin"),
+            Row(@"Watchdog\Session", "-r -l 0 -p", "-r -l 0 -p", Service + @"Parameters\LocalSystem\Watchdog\Session", RowState.AlreadySet)),
+        Group("10", "Telemetry address", "Where NVIDIA App sends its reports",
+            Row("NvTelemetry.json", Endpoint, "0.0.0.0", App + "NvTelemetry.json"),
+            Row("config.json", Endpoint, "0.0.0.0", App + @"www\assets\config\config.json")),
+        Off(Group("5", "AI server", "Deletes two files, with a backup",
+            Row("McpServerPlugin.dll", "Installed", "Deleted", App + @"Plugins\aiuser\McpServerPlugin.dll"),
+            Row("NvAppMcpServer.exe", "Installed", "Deleted", App + @"McpServer\NvAppMcpServer.exe")))
+    ];
+
+    private static TaskGroup Group(string id, string title, string description, params ChangeRow[] rows) =>
+        new TaskGroup { Id = id, Title = title, Description = description }.Add(rows);
+
+    private static TaskGroup Off(TaskGroup group)
+    {
+        group.IsOn = false;
+        return group;
+    }
+
+    private static ChangeRow Row(string name, string before, string after, string path, RowState state = RowState.WillChange) =>
+        new() { Name = name, Before = before, After = after, FullPath = path, State = state };
+}

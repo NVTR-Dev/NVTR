@@ -1,0 +1,193 @@
+<UserControl x:Class="NvidiaTelemetryReducer.Ui.TaskListView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:NvidiaTelemetryReducer.Ui">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show" />
+
+            <GridLength x:Key="BeforeWidth">250</GridLength>
+            <GridLength x:Key="AfterWidth">214</GridLength>
+            <GridLength x:Key="StatusWidth">112</GridLength>
+
+            <Style x:Key="HeaderText" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Margin" Value="12,5,12,0" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
+            <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource Ui.Code}">
+                <Setter Property="Margin" Value="12,3,12,0" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Dimmed}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+                        <Setter Property="Opacity" Value="0.75" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="BeforeCell" TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+                <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+            </Style>
+            <Style x:Key="AfterCell" TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+                <Setter Property="Foreground" Value="{DynamicResource Ui.New}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Dimmed}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="StatusCell" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Margin" Value="12,3,8,0" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Status}" Value="Changed">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.New}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Status}" Value="Failed">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Bad}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Status}" Value="Not found">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Warn}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="Divider" TargetType="Border">
+                <Setter Property="BorderThickness" Value="1,0,0,0" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.Rule}" />
+            </Style>
+
+            <DataTemplate DataType="{x:Type ui:TaskGroup}">
+                <Border x:Name="Band" Height="33" BorderThickness="0,1,0,1" BorderBrush="{DynamicResource Ui.Rule}" Background="{DynamicResource Ui.Band}">
+                    <Grid>
+                        <Border x:Name="TopLine" Height="1" Margin="0,-1,0,0" VerticalAlignment="Top" Background="{DynamicResource Ui.Frame}" />
+                        <CheckBox Style="{StaticResource Ui.Check}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
+                                  IsChecked="{Binding IsOn}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding Title}" />
+                        <StackPanel Orientation="Horizontal" Margin="52,6,12,0">
+                            <TextBlock Style="{StaticResource Ui.Strong}" Text="{Binding Title}" />
+                            <TextBlock Style="{StaticResource Ui.SoftText}" Text="{Binding Description}" Margin="10,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                        <Setter TargetName="Band" Property="Height" Value="32" />
+                        <Setter TargetName="Band" Property="BorderThickness" Value="0,0,0,1" />
+                        <Setter TargetName="TopLine" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type ui:ChangeRow}">
+                <Border Height="27" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Rule}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="{DynamicResource BeforeWidth}" />
+                            <ColumnDefinition Width="{DynamicResource AfterWidth}" />
+                            <ColumnDefinition Width="{DynamicResource StatusWidth}" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox Style="{StaticResource Ui.Check}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  IsChecked="{Binding IsOn}" IsEnabled="{Binding Group.CanEdit}" AutomationProperties.Name="{Binding Name}"
+                                  Visibility="{Binding HasOwnCheck, Converter={StaticResource Show}}" />
+                        <DockPanel Grid.Column="1" LastChildFill="False">
+                            <TextBlock Style="{StaticResource Cell}" Margin="12,3,0,0" Text="{Binding Name}" ToolTip="{Binding FullPath}" />
+                            <TextBlock Style="{StaticResource Ui.TextBlock}" FontSize="12.5" Margin="10,3,0,0" VerticalAlignment="Top"
+                                       Foreground="{DynamicResource Ui.Warn}" Text="{Binding Note}"
+                                       Visibility="{Binding ShowNote, Converter={StaticResource Show}}" />
+                        </DockPanel>
+                        <Border Grid.Column="2" Style="{StaticResource Divider}">
+                            <TextBlock Style="{StaticResource BeforeCell}" Text="{Binding Before}" ToolTip="{Binding Details}" />
+                        </Border>
+                        <Border Grid.Column="3" Style="{StaticResource Divider}">
+                            <TextBlock Style="{StaticResource AfterCell}" Text="{Binding SecondValue}" ToolTip="{Binding Details}" />
+                        </Border>
+                        <Border Grid.Column="4" Style="{StaticResource Divider}">
+                            <TextBlock Style="{StaticResource StatusCell}" Text="{Binding Status}" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+
+            <!-- Bands can't take the focus, so they can't be selected either: only their checkbox does anything -->
+            <Style x:Key="Line" TargetType="ListBoxItem">
+                <Setter Property="Focusable" Value="{Binding CanSelect}" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.FocusInside}" />
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Grid x:Name="Root" Background="Transparent">
+                                <ContentPresenter />
+                                <Rectangle x:Name="Edge" Width="3" HorizontalAlignment="Left" Fill="{DynamicResource Ui.Text}" Visibility="Collapsed" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Hover}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Selected}" />
+                                    <Setter TargetName="Edge" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <ListBox x:Name="List" ItemsSource="{Binding Lines}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource Line}"
+             Focusable="False" KeyboardNavigation.TabNavigation="Continue" VirtualizingPanel.IsVirtualizing="False"
+             ScrollViewer.CanContentScroll="False" AutomationProperties.Name="Changes">
+        <ListBox.Template>
+            <ControlTemplate TargetType="ListBox">
+                <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Template>
+                        <ControlTemplate TargetType="ScrollViewer">
+                            <DockPanel>
+                                <ScrollBar x:Name="PART_VerticalScrollBar" DockPanel.Dock="Right" Style="{StaticResource Ui.ScrollBar}"
+                                           Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                           Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                                <!-- Inside the scroller on purpose: it loses the same width to the scrollbar as the rows do -->
+                                <Border x:Name="Header" DockPanel.Dock="Top" Height="31" BorderThickness="0,0,0,1"
+                                        BorderBrush="{DynamicResource Ui.Frame}" Background="{DynamicResource Ui.Chrome}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="{DynamicResource BeforeWidth}" />
+                                            <ColumnDefinition Width="{DynamicResource AfterWidth}" />
+                                            <ColumnDefinition Width="{DynamicResource StatusWidth}" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Style="{StaticResource Ui.Check}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  IsChecked="{Binding AllOn}" ToolTip="Turn every task on or off" AutomationProperties.Name="All tasks" />
+                                        <TextBlock Grid.Column="1" Style="{StaticResource HeaderText}" Text="File or registry key" />
+                                        <Border Grid.Column="2" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Frame}">
+                                            <TextBlock Style="{StaticResource HeaderText}" Text="{Binding FirstHeader}" />
+                                        </Border>
+                                        <Border Grid.Column="3" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Frame}">
+                                            <TextBlock Style="{StaticResource HeaderText}" Text="{Binding SecondHeader}" />
+                                        </Border>
+                                        <Border Grid.Column="4" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Frame}">
+                                            <TextBlock Style="{StaticResource HeaderText}" Text="Status" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <ScrollContentPresenter CanContentScroll="False" />
+                            </DockPanel>
+                        </ControlTemplate>
+                    </ScrollViewer.Template>
+                    <ItemsPresenter />
+                </ScrollViewer>
+            </ControlTemplate>
+        </ListBox.Template>
+    </ListBox>
+</UserControl>

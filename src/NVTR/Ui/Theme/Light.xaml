@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Ui.Chrome" Color="#F0F1EE" />
+    <SolidColorBrush x:Key="Ui.List" Color="#FDFEFC" />
+    <SolidColorBrush x:Key="Ui.Line" Color="#D6D9D1" />
+    <SolidColorBrush x:Key="Ui.Frame" Color="#A9AEA1" />
+    <SolidColorBrush x:Key="Ui.Rule" Color="#E4E7DF" />
+    <SolidColorBrush x:Key="Ui.Band" Color="#E3E7DC" />
+    <SolidColorBrush x:Key="Ui.Text" Color="#1A1C18" />
+    <SolidColorBrush x:Key="Ui.Soft" Color="#585C54" />
+    <SolidColorBrush x:Key="Ui.Hover" Color="#F1F3EE" />
+    <SolidColorBrush x:Key="Ui.Selected" Color="#CFD6C5" />
+    <SolidColorBrush x:Key="Ui.Button" Color="#FDFDFC" />
+    <SolidColorBrush x:Key="Ui.ButtonLine" Color="#B9BDB3" />
+    <SolidColorBrush x:Key="Ui.Green" Color="#76B900" />
+    <SolidColorBrush x:Key="Ui.OnGreen" Color="#10160A" />
+    <SolidColorBrush x:Key="Ui.New" Color="#3B6500" />
+    <SolidColorBrush x:Key="Ui.Warn" Color="#7D5000" />
+    <SolidColorBrush x:Key="Ui.Bad" Color="#B3261E" />
+</ResourceDictionary>

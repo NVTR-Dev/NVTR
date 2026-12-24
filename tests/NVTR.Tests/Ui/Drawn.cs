@@ -1,0 +1,129 @@
+// NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
+// SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using NvidiaTelemetryReducer.Ui;
+
+namespace NVTR.Tests.Ui;
+
+// Lays the window's content out off screen, at any size and scale, so tests can measure it and save it as a PNG.
+internal sealed class Drawn
+{
+    private readonly Border _root;
+    private readonly double _scale;
+
+    private Drawn(FrameworkElement view, bool light, double width, double height, double scale)
+    {
+        _scale = scale;
+        _root = new Border { Child = view, Width = width, Height = height };
+        // Without this WPF rounds to the pixels of whatever screen the tests run on.
+        VisualTreeHelper.SetRootDpi(_root, new DpiScale(scale, scale));
+        foreach (string file in new[] { light ? "Light" : "Dark", "Styles" })
+        {
+            _root.Resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri($"pack://application:,,,/NvidiaTelemetryReducer;component/Ui/Theme/{file}.xaml")
+            });
+        }
+        Settle();
+    }
+
+    // WPF needs its own kind of thread, and xUnit's aren't.
+    public static void Run(ShellModel model, Action<Drawn> check, bool light = false, double width = 1080, double height = 740, double scale = 1)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                _ = System.IO.Packaging.PackUriHelper.UriSchemePack;
+                check(new Drawn(new ShellView(model), light, width, height, scale));
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+            finally
+            {
+                Dispatcher.CurrentDispatcher.InvokeShutdown();
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    public void Settle()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            _root.Measure(new Size(_root.Width, _root.Height));
+            _root.Arrange(new Rect(0, 0, _root.Width, _root.Height));
+            _root.UpdateLayout();
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Loaded);
+        }
+    }
+
+    public object Resource(string key) => _root.FindResource(key);
+
+    public IEnumerable<T> All<T>() where T : DependencyObject => Below(_root).OfType<T>();
+
+    public FrameworkElement Named(string name) =>
+        All<FrameworkElement>().First(e => e.Name == name && e.TemplatedParent == null);
+
+    public Rect Box(FrameworkElement e) => e.TransformToAncestor(_root).TransformBounds(new Rect(e.RenderSize));
+
+    public Rect Box(string name) => Box(Named(name));
+
+    public IEnumerable<Line> Lines() =>
+        from t in All<TextBlock>()
+        where t.Text.Length > 0 && IsShown(t) && t.ActualWidth > 0
+        let at = t.TranslatePoint(new Point(t.Padding.Left, t.Padding.Top), _root)
+        select new Line(t.Text, at.X, Math.Round((at.Y + t.BaselineOffset) * _scale) / _scale, t.ActualWidth, t);
+
+    public Line LineOf(string text) => Lines().First(l => l.Text == text);
+
+    private static bool IsShown(UIElement e)
+    {
+        for (DependencyObject? d = e; d != null; d = VisualTreeHelper.GetParent(d))
+        {
+            if (d is UIElement { Visibility: not Visibility.Visible }) return false;
+        }
+        return true;
+    }
+
+    private static IEnumerable<DependencyObject> Below(DependencyObject parent)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            yield return child;
+            foreach (var deeper in Below(child)) yield return deeper;
+        }
+    }
+
+    public BitmapSource Pixels()
+    {
+        var bitmap = new RenderTargetBitmap((int)Math.Round(_root.Width * _scale), (int)Math.Round(_root.Height * _scale),
+            96 * _scale, 96 * _scale, PixelFormats.Pbgra32);
+        bitmap.Render(_root);
+        return bitmap;
+    }
+
+    public void Save(string path)
+    {
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(Pixels()));
+        using var file = File.Create(path);
+        encoder.Save(file);
+        File.WriteAllLines(Path.ChangeExtension(path, ".txt"), Lines().Select(l =>
+            FormattableString.Invariant($"{l.Text}|{l.Left:0.0}|{l.Baseline:0.0}|{l.Width:0.0}|{l.Element.FontSize}")));
+    }
+
+    internal sealed record Line(string Text, double Left, double Baseline, double Width, TextBlock Element);
+}

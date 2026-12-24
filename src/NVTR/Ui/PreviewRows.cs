@@ -1,0 +1,196 @@
+// NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
+// SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
+using System.IO;
+using Microsoft.Win32;
+
+namespace NvidiaTelemetryReducer.Ui
+{
+    // Turns what the engine's preview found into the rows of the list.
+    internal static class PreviewRows
+    {
+        private const string NvTopps = "_NvTopps";
+
+        // In the order they show up. The ones that are off by default go last.
+        private static readonly (string Id, string Title, string Description)[] Bands =
+        [
+            ("1", "CONF files", "NVIDIA App's message bus log"),
+            ("2", "JSON files", "Log levels in NVIDIA App"),
+            ("3", "NVI installer files", "Log level of NVIDIA App's own installer"),
+            ("4", "Driver service", "Log level of the driver's main service"),
+            ("6", "Telemetry plugins", "Stops them loading, the files stay"),
+            ("9", "Registry", "Log levels the driver sets when it installs"),
+            ("10", "Telemetry address", "Where NVIDIA App sends its reports"),
+            ("7", "INF files", "NV_DISP.CAT needs signing again after this"),
+            ("5", "AI server", "Deletes two files, with a backup")
+        ];
+
+        // Everything, on or off: a task that's off still shows what it would do. So the preview has to be made with
+        // every task and with _NvTopps in it.
+        public static List<TaskGroup> Build(PreviewResult preview, IReadOnlyList<TaskItem> tasks, TargetScope scope,
+            PluginCleanupMode pluginMode, bool stopNvTopps)
+        {
+            var groups = new List<TaskGroup>();
+            foreach (var (id, title, description) in Bands)
+            {
+                var task = tasks.FirstOrDefault(t => t.Id == id);
+                if (task == null || !AppliesTo(task, scope)) continue;
+
+                var items = preview.Items.Where(i => i.TaskId == id).ToList();
+                var group = new TaskGroup
+                {
+                    Id = id,
+                    Title = title,
+                    Description = id == "6" && pluginMode != PluginCleanupMode.DisableLoadOnly
+                        ? "Deletes their files, with a backup"
+                        : description,
+                    IsOn = task.Enabled
+                };
+                group.Add(id == "6" ? PluginRows(items, stopNvTopps) : items.Select(Row).ToArray());
+                groups.Add(group);
+            }
+            return groups;
+        }
+
+        public static bool AppliesTo(TaskItem task, TargetScope scope) =>
+            !(task.IsPreInstallOnly && scope == TargetScope.AfterInstallOnly) &&
+            !(task.IsPostInstallOnly && scope == TargetScope.PreInstallOnly);
+
+        // Looks at the PC again after a run and says what happened to each row, instead of trusting that it all worked.
+        public static void ShowResult(IReadOnlyList<TaskGroup> shown, IReadOnlyList<TaskGroup> now)
+        {
+            var found = now.SelectMany(g => g.Rows.Select(r => (Key: Key(g, r), Row: r)))
+                .GroupBy(x => x.Key).ToDictionary(x => x.Key, x => x.First().Row);
+            foreach (var group in shown)
+            {
+                foreach (var row in group.Rows.Where(r => r is { Active: true, State: RowState.WillChange or RowState.CantRead or RowState.Failed }))
+                {
+                    // Gone from the list: it was a file to delete, and it isn't there anymore.
+                    row.State = !found.TryGetValue(Key(group, row), out var after) ? RowState.Changed
+                        : after.State == RowState.AlreadySet ? RowState.Changed
+                        : RowState.Failed;
+                }
+            }
+        }
+
+        private static (string, string) Key(TaskGroup group, ChangeRow row) => (group.Id, row.Key.ToUpperInvariant());
+
+        private static ChangeRow Row(PreviewItem item)
+        {
+            var values = Values(item);
+            return new ChangeRow
+            {
+                Key = $"{item.Path}|{item.ValueName}",
+                Name = Name(item),
+                FullPath = item.ValueName == null ? item.Path : $@"{item.Path}\{item.ValueName}",
+                Before = Short(values.Select(v => v.Before ?? "Not set"), item),
+                After = Short(values.Select(v => v.After ?? "Deleted"), item),
+                Details = Details(item, values),
+                State = State(item.State)
+            };
+        }
+
+        // One row per plugin, though it can be up to three registry values and a file.
+        private static ChangeRow[] PluginRows(List<PreviewItem> items, bool stopNvTopps)
+        {
+            var rows = new List<ChangeRow>();
+            foreach (var plugin in items.GroupBy(i => PluginName(i) ?? ""))
+            {
+                if (plugin.Key.Length == 0)
+                {
+                    rows.AddRange(plugin.Select(Row));
+                    continue;
+                }
+
+                var all = plugin.ToList();
+                bool deletes = all.Any(i => i.Target == PreviewTarget.File);
+                int pending = all.Count(i => i.State == PreviewState.WillChange);
+                bool isNvTopps = plugin.Key == NvTopps;
+                rows.Add(new ChangeRow
+                {
+                    Key = plugin.Key,
+                    Name = plugin.Key,
+                    FullPath = all[0].Path,
+                    Before = pending > 0 || !all.TrueForAll(i => i.State == PreviewState.AlreadySet) ? "Loads" : "Doesn't load",
+                    After = deletes ? "Deleted" : "Doesn't load",
+                    Details = string.Join("\n\n", all.Select(i => Details(i, Values(i)))),
+                    Values = Math.Max(pending, 1),
+                    State = all.Exists(i => i.State == PreviewState.CantRead) ? RowState.CantRead
+                        : pending > 0 ? RowState.WillChange
+                        : State(all[0].State),
+                    HasOwnCheck = isNvTopps,
+                    IsOn = !isNvTopps || stopNvTopps,
+                    Note = isNvTopps ? "Automatic Tuning won't load" : null
+                });
+            }
+            // The one with its own checkbox last, away from the two without.
+            return [.. rows.OrderBy(r => r.HasOwnCheck)];
+        }
+
+        private static string? PluginName(PreviewItem item)
+        {
+            string last = item.Target == PreviewTarget.File ? Path.GetFileNameWithoutExtension(item.Path) : LastOf(item.Path);
+            return PluginRegistry.PluginsToStop(stopNvTopps: true)
+                .FirstOrDefault(p => p.Equals(last, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static RowState State(PreviewState state) => state switch
+        {
+            PreviewState.WillChange => RowState.WillChange,
+            PreviewState.AlreadySet => RowState.AlreadySet,
+            PreviewState.CantRead => RowState.CantRead,
+            _ => RowState.Unexpected
+        };
+
+        private static string LastOf(string path) => path[(path.LastIndexOf('\\') + 1)..];
+
+        private static string Name(PreviewItem item)
+        {
+            if (item.Target == PreviewTarget.Task) return "The whole task";
+            string last = LastOf(item.Path);
+            // "Session" says nothing without the key it's in.
+            if (item.Target == PreviewTarget.Registry && last == "Session") return $@"Watchdog\{last}";
+            return item.OtherPaths.Count > 0 ? $"{last} and {item.OtherPaths.Count} more" : last;
+        }
+
+        private static List<PreviewValue> Values(PreviewItem item)
+        {
+            var values = item.Values.ToList();
+            if (item.Target != PreviewTarget.Registry || values.Count == 0) return values;
+
+            // The watchdog's one is a whole command line, and only its -l changes.
+            if (item.AfterKind != RegistryValueKind.DWord)
+            {
+                return item.State == PreviewState.WillChange && values[0] is { Before: { } before, After: { } after }
+                    ? TextChanges.Between(before, after)
+                    : values;
+            }
+            return values.ConvertAll(v => new PreviewValue(
+                v.Before == null ? null : $"{item.ValueName} = {v.Before}",
+                v.After == null ? null : $"{item.ValueName} = {v.After}"));
+        }
+
+        private static string Short(IEnumerable<string> values, PreviewItem item)
+        {
+            if (item.Values is [{ After: null }]) return values.First() == "Deleted" ? "Deleted" : "Installed";
+            var all = values.ToList();
+            return all.Count switch
+            {
+                0 => "",
+                1 => all[0],
+                _ => $"{all[0]} (+{all.Count - 1})"
+            };
+        }
+
+        private static string Details(PreviewItem item, List<PreviewValue> values)
+        {
+            var lines = new List<string> { item.Path };
+            lines.AddRange(item.OtherPaths);
+            if (item.Error != null) lines.Add(item.Error);
+            foreach (var v in values)
+            {
+                lines.Add(v.Before == v.After ? v.Before ?? "" : $"{v.Before ?? "Not set"}  to  {v.After ?? "Deleted"}");
+            }
+            return string.Join("\n", lines);
+        }
+    }
+}
