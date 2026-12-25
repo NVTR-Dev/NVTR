@@ -49,15 +49,12 @@
                     <ColumnDefinition Width="3*" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="34" />
-                    <RowDefinition Height="8" />
+                    <RowDefinition Height="24" />
+                    <RowDefinition Height="6" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Style="{StaticResource Ui.Heading}" Text="This PC" VerticalAlignment="Center" />
-                <DockPanel Grid.Column="2">
-                    <Button x:Name="CheckButton" DockPanel.Dock="Right" Content="Check again" IsEnabled="{Binding CanEdit}" Style="{StaticResource Ui.PlainButton}" />
-                    <TextBlock Style="{StaticResource Ui.Heading}" Text="NVIDIA Windows services" VerticalAlignment="Center" />
-                </DockPanel>
+                <TextBlock Grid.Column="2" Style="{StaticResource Ui.Heading}" Text="NVIDIA Windows services" VerticalAlignment="Center" />
                 <Border x:Name="PcBox" Grid.Row="2" Style="{StaticResource Ui.Box}">
                     <StackPanel Margin="16,6" VerticalAlignment="Center">
                         <DockPanel Height="30">

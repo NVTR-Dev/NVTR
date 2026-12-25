@@ -94,6 +94,17 @@ public class ShellModelTests
         Assert.Equal("Restore point made at 22:33", model.RestorePointText);
     }
 
+    [Theory]
+    [InlineData("GeForce RTX 3070", "621.47", "GeForce RTX 3070, driver 621.47")]
+    [InlineData("GeForce RTX 3070", ShellModel.NotFound, "GeForce RTX 3070, no driver found")]
+    [InlineData(ShellModel.NotFound, ShellModel.NotFound, "no driver found")]
+    [InlineData("", "", "")]
+    public void The_header_says_what_this_PC_has(string card, string driver, string expected)
+    {
+        var model = new ShellModel { GraphicsCard = card, Driver = driver };
+        Assert.Equal(expected, model.PcText);
+    }
+
     [Fact]
     public void Nothing_can_be_pressed_while_it_works()
     {

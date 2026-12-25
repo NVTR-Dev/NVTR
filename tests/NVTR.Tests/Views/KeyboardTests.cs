@@ -46,8 +46,8 @@ public class KeyboardTests
         "Create restore point > System Protection... > Installed driver and app > Enable all > Disable all > Defaults > #1 CONF files > #2 JSON files > #3 NVI files > " +
         "#4 Display.NvContainer arguments.txt > #5 NVIDIA App AI server (MCP) > #6 Driver telemetry plugins > Stop them loading, the DLLs stay > I use Automatic Tuning in NVIDIA App > " +
         "#9 Log levels in the registry > #10 Telemetry endpoint > Buy us a coffee > Tasks")]
-    [InlineData("Targets", "Targets & Services > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Restart services > " +
-        "Check again > Installed NVIDIA folders found > Extracted driver folders found > Settings > Log file > This session's backups > Buy us a coffee > Targets & Services")]
+    [InlineData("Targets", "Targets & Services > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Check again > Restart services > " +
+        "Installed NVIDIA folders found > Extracted driver folders found > Settings > Log file > This session's backups > Buy us a coffee > Targets & Services")]
     [InlineData("Log", "Activity Log > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Open log file > Clear > Copy > Activity Log > Buy us a coffee > Activity Log")]
     [InlineData("Settings", "Settings & About > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > " +
         "Reset to defaults > Same as Windows > 100% > Make a restore point first, every time changes are applied > reddit.com/r/nvidia > github.com/NVTR-Dev/NVTR > forums.guru3d.com > License > Buy us a coffee > Settings & About")]
@@ -63,6 +63,30 @@ public class KeyboardTests
             var stops = TabThrough();
             Assert.Equal(expected, string.Join(" > ", stops.Append(stops[0])));
         });
+    }
+
+    // Going back up with Shift+Tab, a button came into view with the box it's in cut off.
+    [Theory]
+    [InlineData("Basic", "RestorePointButton", "RestorePointBox", 1)]
+    [InlineData("Tasks", "RestorePointButton", "RestorePointBox", 1)]
+    [InlineData("Tasks", "InstalledRadio", "TargetBox", 1)]
+    [InlineData("Basic", "RestorePointButton", "RestorePointBox", 1.5)]
+    [InlineData("Tasks", "RestorePointButton", "RestorePointBox", 1.5)]
+    public void The_whole_box_comes_into_view(string page, string button, string box, double text)
+    {
+        Drawn.Run(SampleData.Model(Enum.Parse<ShellPage>(page)), d =>
+        {
+            using var source = d.Attach();
+            d.Settle();
+            var scroll = d.All<ScrollViewer>().First(s => s.IsVisible && s.IsAncestorOf(d.Named(box)));
+            scroll.ScrollToEnd();
+            d.Settle();
+            Assert.True(d.Box(box).Top < d.Box("Header").Bottom);
+            d.Named(button).Focus();
+            d.Settle();
+            Assert.InRange(d.Box(box).Top, d.Box("Header").Bottom + 11 * text, d.Box(scroll).Bottom);
+            Assert.True(d.Box(box).Bottom <= d.Box(scroll).Bottom);
+        }, width: SampleData.SmallWidth * text, height: SampleData.SmallHeight * text, text: text);
     }
 
     [Fact]
@@ -90,12 +114,57 @@ public class KeyboardTests
         {
             using var source = d.Attach();
             d.Settle();
-            d.Named("InstalledRadio").Focus();
-            foreach (string next in new[] { "Extracted installer", "Both" })
+            Go("Installed driver and app", "Extracted installer", "Both");
+            Go("Stop them loading, the DLLs stay", "Delete the DLLs", "Both");
+
+            void Go(params string[] choices)
             {
-                ((UIElement)Keyboard.FocusedElement!).MoveFocus(new TraversalRequest(FocusNavigationDirection.Right));
-                Assert.Equal(next, Name(Keyboard.FocusedElement));
+                d.All<RadioButton>().First(r => Name(r) == choices[0]).Focus();
+                foreach (string next in choices[1..].Append(choices[^1]))
+                {
+                    Press(source, Key.Right);
+                    Assert.Equal(next, Name(Keyboard.FocusedElement));
+                }
+                foreach (string next in choices.Reverse().Skip(1))
+                {
+                    Press(source, Key.Left);
+                    Assert.Equal(next, Name(Keyboard.FocusedElement));
+                }
             }
+        });
+        Drawn.Run(SampleData.Model(ShellPage.Settings), d =>
+        {
+            using var source = d.Attach();
+            d.Settle();
+            d.All<RadioButton>().First(r => Name(r) == "100%").Focus();
+            Press(source, Key.Right);
+            Assert.Equal("110%", Name(Keyboard.FocusedElement));
+        });
+    }
+
+    // The line around what has the focus was missing its bottom where the row is shorter than the line.
+    [Theory]
+    [InlineData("Basic")]
+    [InlineData("Tasks")]
+    [InlineData("Settings")]
+    public void The_line_around_the_focus_is_whole(string page)
+    {
+        Drawn.Run(SampleData.Model(Enum.Parse<ShellPage>(page)), d =>
+        {
+            using var source = d.Attach();
+            d.Settle();
+            int seen = 0;
+            foreach (var c in d.All<Control>().Where(c => c.Focusable && c.IsVisible && c.FocusVisualStyle != null).ToList())
+            {
+                var line = new Control { Style = c.FocusVisualStyle };
+                line.Measure(c.RenderSize);
+                line.Arrange(new Rect(c.RenderSize));
+                if (System.Windows.Media.VisualTreeHelper.GetChildrenCount(line) == 0) continue;
+                var drawn = (FrameworkElement)System.Windows.Media.VisualTreeHelper.GetChild(line, 0);
+                Assert.True(System.Windows.Controls.Primitives.LayoutInformation.GetLayoutClip(drawn) == null, $"{Name(c)}: {c.ActualHeight} high, the line is {drawn.ActualHeight}");
+                seen++;
+            }
+            Assert.True(seen > 10);
         });
     }
 

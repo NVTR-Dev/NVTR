@@ -75,7 +75,7 @@ Some details:
 It's up to you:
 
 - **Stopped (the default):** less telemetry, but Automatic Tuning in NVIDIA App
-  might not work. In Brian's tests with an RTX 3070 and driver 621.47 it never
+  might not work. In our tests with an RTX 3070 and driver 621.47 it never
   finished loading, and the Performance tab took about 10 seconds to show its
   numbers.
 - **Left on:** both work as usual, but so does that plugin's telemetry.

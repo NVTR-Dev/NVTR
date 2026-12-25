@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace NvidiaTelemetryReducer.Views
 {
@@ -44,6 +45,11 @@ namespace NvidiaTelemetryReducer.Views
         // Ctrl+Tab from anywhere, and the arrows when a page's name has the focus.
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (e.Key is Key.Left or Key.Right && Keyboard.FocusedElement is RadioButton choice && Array.IndexOf(_nav, choice) < 0)
+            {
+                e.Handled = FocusChoice(choice, e.Key == Key.Right ? 1 : -1);
+                return;
+            }
             bool ctrlTab = e.Key == Key.Tab && Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
             bool onNav = Array.IndexOf(_nav, Keyboard.FocusedElement) >= 0;
             int step = ctrlTab ? (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1)
@@ -58,6 +64,32 @@ namespace NvidiaTelemetryReducer.Views
             e.Handled = true;
         }
 
+        // The ScrollViewer around them keeps the arrows for itself, so they never got to the other choices.
+        // Space picks the one with the focus.
+        private static bool FocusChoice(RadioButton from, int step)
+        {
+            DependencyObject? group = from;
+            while (group != null && KeyboardNavigation.GetTabNavigation(group) != KeyboardNavigationMode.Once) group = VisualTreeHelper.GetParent(group);
+            if (group == null) return false;
+
+            var choices = Below(group).OfType<RadioButton>().ToList();
+            for (int i = choices.IndexOf(from) + step; i >= 0 && i < choices.Count; i += step)
+            {
+                if (choices[i].Focus()) break;
+            }
+            return true;
+        }
+
+        private static IEnumerable<DependencyObject> Below(DependencyObject parent)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                yield return child;
+                foreach (var deeper in Below(child)) yield return deeper;
+            }
+        }
+
         private void ShowPage()
         {
             for (int i = 0; i < _nav.Length; i++)
@@ -69,6 +101,9 @@ namespace NvidiaTelemetryReducer.Views
             ServicesButton.Visibility = Visible(_model.Page == ShellPage.Targets || (_model.Page is ShellPage.Basic or ShellPage.Tasks && !_model.RestartNeeded));
             // Basic Mode has its own two, next to what they do.
             UndoButton.Visibility = PrimaryButton.Visibility = Visible(_model.Page == ShellPage.Tasks);
+            CheckButton.Visibility = Visible(_model.Page == ShellPage.Targets);
+            ResetButton.Visibility = Visible(_model.Page == ShellPage.Settings);
+            PcLabel.Visibility = Visible(_model.Page == ShellPage.Basic);
             LogFileButton.Visibility = LogClearButton.Visibility = LogCopyButton.Visibility = Visible(_model.Page == ShellPage.Log);
         }
 

@@ -245,7 +245,7 @@
                     <Setter Property="Control.Template">
                         <Setter.Value>
                             <ControlTemplate>
-                                <Rectangle Height="28" Margin="-5,0" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                                <Rectangle Height="28" Margin="-5,-2" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
                             </ControlTemplate>
                         </Setter.Value>
                     </Setter>
@@ -362,7 +362,7 @@
                     <Setter Property="Control.Template">
                         <Setter.Value>
                             <ControlTemplate>
-                                <Rectangle Height="28" Margin="-5,0" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                                <Rectangle Height="28" Margin="-5,-2" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
                             </ControlTemplate>
                         </Setter.Value>
                     </Setter>

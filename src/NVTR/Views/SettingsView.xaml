@@ -18,12 +18,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Border x:Name="SettingsBox" Style="{StaticResource Ui.Box}">
-            <StackPanel Margin="16,10.25,16,9.75">
-                <DockPanel Height="34">
-                    <Button x:Name="ResetButton" DockPanel.Dock="Right" Content="Reset to defaults" Style="{StaticResource Ui.PlainButton}" IsEnabled="{Binding CanEdit}" Margin="12,0,0,0" />
-                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Ui.SoftText}" Text="Puts tasks and settings back. Doesn't undo changes already made." VerticalAlignment="Center" />
-                    <TextBlock Style="{StaticResource Ui.Heading}" Text="Settings" VerticalAlignment="Center" />
-                </DockPanel>
+            <StackPanel Margin="16,11.5,16,4.5">
+                <TextBlock Style="{StaticResource Ui.Heading}" Text="Settings" />
                 <DockPanel Height="34">
                     <TextBlock Style="{StaticResource Ui.SoftText}" Width="120" Text="Theme" VerticalAlignment="Center" />
                     <StackPanel x:Name="ThemeChoices" Orientation="Horizontal" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="Theme" />

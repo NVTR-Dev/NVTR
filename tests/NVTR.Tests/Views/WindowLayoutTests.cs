@@ -28,30 +28,30 @@ public class WindowLayoutTests
     [Fact]
     public void Basic_mode_matches_the_design() => Drawn.Run(SampleData.Model(), d =>
     {
-        Same(0, 0, 233, 693, d.Box("Sidebar"));
-        Same(233, 0, 907, 73, d.Box("Header"));
-        Same(257, 85, 859, 80, d.Box("RestorePointBox"));
-        Same(775, 108, 161, 34, d.Box("RestorePointButton"));
-        Same(257, 177, 859, 383, d.Box("DefaultsBox"));
-        Same(274, 515, 188, 34, d.Box("BasicButton"));
-        Same(257, 572, 859, 106, d.Box("FactsBox"));
-        At(d, "Safe defaults for your installed driver and app", 274, 204);
-        At(d, "Log levels in files", 346, 264);
+        Same(0, 0, 233, 677, d.Box("Sidebar"));
+        Same(233, 0, 907, 57, d.Box("Header"));
+        Same(257, 69, 859, 80, d.Box("RestorePointBox"));
+        Same(775, 92, 161, 34, d.Box("RestorePointButton"));
+        Same(257, 161, 859, 383, d.Box("DefaultsBox"));
+        Same(274, 499, 188, 34, d.Box("BasicButton"));
+        Same(257, 556, 859, 106, d.Box("FactsBox"));
+        At(d, "Safe defaults for your installed driver and app", 274, 188);
+        At(d, "Log levels in files", 346, 248);
     });
 
     [Fact]
     public void Tasks_match_the_design() => Drawn.Run(SampleData.Model(ShellPage.Tasks), d =>
     {
-        Same(0, 0, 233, 693, d.Box("Sidebar"));
-        Same(928, 19, 188, 34, d.Box("PrimaryButton"));
-        Same(257, 85, 859, 80, d.Box("RestorePointBox"));
-        Same(257, 177, 859, 50, d.Box("TargetBox"));
-        At(d, "Logging configuration", 257, 262);
-        At(d, "CONF files", 326, 305);
-        At(d, "messagebus.conf", 304, 386);
-        At(d, "\"LogLevel\": 4", 592, 386);
-        At(d, "\"LogLevel\": 0", 834, 386);
-        At(d, "Will change", 1024, 386);
+        Same(0, 0, 233, 677, d.Box("Sidebar"));
+        Same(928, 11, 188, 34, d.Box("PrimaryButton"));
+        Same(257, 69, 859, 80, d.Box("RestorePointBox"));
+        Same(257, 161, 859, 50, d.Box("TargetBox"));
+        At(d, "Logging configuration", 257, 246);
+        At(d, "CONF files", 326, 289);
+        At(d, "messagebus.conf", 304, 370);
+        At(d, "\"LogLevel\": 4", 592, 370);
+        At(d, "\"LogLevel\": 0", 834, 370);
+        At(d, "Will change", 1024, 370);
     });
 
     // One page at a time, and the sidebar says which one.
@@ -150,7 +150,7 @@ public class WindowLayoutTests
     [InlineData(640)]
     [InlineData(703)]
     [InlineData(704)]
-    [InlineData(728)]
+    [InlineData(712)]
     public void The_sidebar_fits(double height) => Drawn.Run(SampleData.Model(), d =>
     {
         Assert.True(d.Box("Foot").Top >= d.Box("Nav").Bottom + 8, $"{d.Box("Foot").Top} and {d.Box("Nav").Bottom}");

@@ -6,7 +6,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignWidth="1140" d:DesignHeight="728"
+             d:DesignWidth="1140" d:DesignHeight="712"
              FontFamily="{DynamicResource Ui.Font}"
              Background="{DynamicResource Ui.Chrome}"
              UseLayoutRounding="True"
@@ -86,22 +86,27 @@
             </DockPanel>
         </Border>
 
-        <Border x:Name="Header" DockPanel.Dock="Top" Height="73" Padding="24,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Line}"
+        <Border x:Name="Header" DockPanel.Dock="Top" Height="57" Padding="24,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Line}"
                 KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
             <DockPanel>
-                <StackPanel x:Name="PageButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel x:Name="PageButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button x:Name="CheckButton" Content="Check again" IsEnabled="{Binding CanEdit}" Style="{DynamicResource Ui.PlainButton}" Margin="0,0,8,0" d:Visibility="Collapsed" />
                     <Button x:Name="ServicesButton" Content="Restart services" Command="{Binding RestartServices}" Style="{DynamicResource Ui.PlainButton}" />
                     <Button x:Name="UndoButton" Content="{Binding UndoText}" d:Content="Undo All Changes (0)" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" d:Visibility="Collapsed" />
                     <Button x:Name="PrimaryButton" Content="{Binding PrimaryText}" d:Content="Apply 13 Changes" Command="{Binding Primary}" Style="{DynamicResource Ui.MainButton}" MinWidth="188" Margin="8,0,0,0" d:Visibility="Collapsed" />
                     <Button x:Name="LogFileButton" Content="Open log file" Style="{DynamicResource Ui.PlainButton}" d:Visibility="Collapsed" />
                     <Button x:Name="LogClearButton" Content="Clear" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" d:Visibility="Collapsed" />
                     <Button x:Name="LogCopyButton" Content="Copy" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" d:Visibility="Collapsed" />
+                    <Button x:Name="ResetButton" Content="Reset to defaults" IsEnabled="{Binding CanEdit}" ToolTip="Puts tasks and settings back. Doesn't undo changes already made." Style="{DynamicResource Ui.PlainButton}" d:Visibility="Collapsed" />
                 </StackPanel>
-                <!-- The margin is what the title has over its capitals -->
-                <StackPanel VerticalAlignment="Center" Margin="0,0,0,3.4" UseLayoutRounding="False">
-                    <TextBlock x:Name="TitleLabel" Style="{DynamicResource Ui.Title}" Text="{Binding PageTitle}" d:Text="Basic Mode" />
-                    <TextBlock x:Name="SubtitleLabel" Style="{DynamicResource Ui.Small}" Text="{Binding PageText}" d:Text="Safe defaults in one click" />
-                </StackPanel>
+                <!-- As tall as the buttons, so their text and this one land on the same pixel at any scale -->
+                <DockPanel Height="34" VerticalAlignment="Center">
+                    <TextBlock x:Name="PcLabel" DockPanel.Dock="Right" Style="{DynamicResource Ui.SoftText}" Text="{Binding PcText}" d:Text="GeForce RTX 3070, driver 621.47" ToolTip="{Binding PcText}"
+                               Margin="24,0,0,0" MaxWidth="320" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" UseLayoutRounding="False" />
+                    <TextBlock x:Name="TitleLabel" Style="{DynamicResource Ui.Title}" Text="{Binding PageTitle}" d:Text="Basic Mode" VerticalAlignment="Center" Margin="0,0,0,2" UseLayoutRounding="False" />
+                    <Border Width="1" Height="20" Margin="16,0" Background="{DynamicResource Ui.Line}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="SubtitleLabel" Style="{DynamicResource Ui.SoftText}" Text="{Binding PageText}" d:Text="Safe defaults in one click" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" UseLayoutRounding="False" />
+                </DockPanel>
             </DockPanel>
         </Border>
 

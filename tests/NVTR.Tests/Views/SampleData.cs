@@ -58,7 +58,7 @@ internal static class SampleData
     ];
 
     // Inside the window, at its usual size and at its smallest. Tall is for seeing a whole page without scrolling.
-    public const double Width = 1140, Height = 728, SmallWidth = 1060, SmallHeight = 640, Tall = 1900;
+    public const double Width = 1140, Height = 712, SmallWidth = 1060, SmallHeight = 640, Tall = 1900;
 
     // The real window fills these in.
     public static void FillSettings(SettingsView page)

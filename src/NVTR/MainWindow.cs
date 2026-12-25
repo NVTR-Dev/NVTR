@@ -53,8 +53,8 @@ namespace NvidiaTelemetryReducer
             (_theme, _textSize) = (Theme.ParseChoice(saved.Theme), saved.TextSize);
             // It may have been picked on a bigger screen.
             Theme.Pick(_theme, BiggestThatFits(Least, _textSize, SystemParameters.WorkArea.Size));
-            // 1140x728 inside, plus what Windows adds around.
-            SetSize(1156, 767, Least.Width, Least.Height);
+            // 1140x712 inside, plus what Windows adds around.
+            SetSize(1156, 751, Least.Width, Least.Height);
 
             _lastVersion = existedOnDisk ? saved.LastAppVersion : null;
             // Settings that couldn't be read don't say which version it was, and saving now would replace them.
@@ -166,8 +166,8 @@ namespace NvidiaTelemetryReducer
             _view.SourceButton.Click += (_, _) => Open(AppInfo.SourceCreditUrl);
             _view.CoffeeButton.Click += (_, _) => Open(AppInfo.SupportUrl);
             _view.SettingsPage.LinkPressed += Open;
-            _view.SettingsPage.ResetButton.Click += (_, _) => ResetEverything();
-            _view.TargetsPage.CheckButton.Click += async (_, _) =>
+            _view.ResetButton.Click += (_, _) => ResetEverything();
+            _view.CheckButton.Click += async (_, _) =>
             {
                 if (_isBusy) return;
                 await CheckAsync();

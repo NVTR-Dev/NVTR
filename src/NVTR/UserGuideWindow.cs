@@ -77,7 +77,7 @@ Only for what's installed
   loading. It can also delete their DLLs, or do both.
   _NvMsgBusBroadcast.dll and NvProfileUpdaterPlugin.dll aren't touched.
 - About _NvTopps: stopping it means less telemetry, but NVIDIA App's Automatic
-  Tuning might not work. In Brian's tests (RTX 3070, driver 621.47) it never
+  Tuning might not work. In our tests (RTX 3070, driver 621.47) it never
   finished loading, and the Performance tab took about 10 seconds to show its
   numbers. Leaving it on keeps both working, and that plugin's telemetry too.
 - To keep Automatic Tuning, undo all changes, check "I use Automatic Tuning in

@@ -119,14 +119,19 @@ namespace NvidiaTelemetryReducer.Views
         public string AppService { get => _appService; set => Set(ref _appService, value); }
         public string LastRun { get => _lastRun; set => Set(ref _lastRun, value); }
         public string RunText { get => _runText; set => Set(ref _runText, value); }
-        public string GraphicsCard { get => _graphicsCard; set => Set(ref _graphicsCard, value); }
-        public string Driver { get => _driver; set => Set(ref _driver, value); }
+        public string GraphicsCard { get => _graphicsCard; set => SetPc(ref _graphicsCard, value); }
+        public string Driver { get => _driver; set => SetPc(ref _driver, value); }
         public string InstalledFolders { get => _installedFolders; set => Set(ref _installedFolders, value); }
         public string ExtractedFolders { get => _extractedFolders; set => Set(ref _extractedFolders, value); }
         public string SettingsFile { get; init; } = "";
         public string LogFile { get; init; } = "";
         public string SessionBackup { get; init; } = "";
         public bool IsAdmin { get; init; } = true;
+
+        private void SetPc(ref string field, string value)
+        {
+            if (Set(ref field, value)) Raise(nameof(PcText));
+        }
 
         // When the last one was made in this session.
         public string RestorePointAt
@@ -198,10 +203,13 @@ namespace NvidiaTelemetryReducer.Views
         {
             ShellPage.Basic => "Safe defaults in one click",
             ShellPage.Tasks => List.Groups.Count > 0 ? $"{List.Groups.Count(g => g.IsOn)} of {List.Groups.Count} tasks on" : "Checking...",
-            ShellPage.Targets => "What NVTR found on this PC and where it keeps its own files",
-            ShellPage.Log => "Clear only empties this view, nvtr.log keeps everything",
-            _ => "Settings save on their own"
+            ShellPage.Targets => "What NVTR found on this PC",
+            ShellPage.Log => "Clear doesn't touch nvtr.log",
+            _ => "Settings save on their own. Reset doesn't undo changes."
         };
+
+        // Empty until it's been looked up.
+        public string PcText => string.Join(", ", new[] { GraphicsCard, Driver.Length == 0 ? "" : Driver == NotFound ? "no driver found" : $"driver {Driver}" }.Where(s => s.Length > 0 && s != NotFound));
 
         public string PrimaryText { get; private set; } = "";
 

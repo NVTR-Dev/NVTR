@@ -94,7 +94,7 @@ namespace NvidiaTelemetryReducer.Views
 
         public static string TuningHelp =>
             "With _NvTopps stopped, Automatic Tuning never finishes loading and the Performance tab takes about 10 seconds to show its numbers " +
-            "(Brian's tests, RTX 3070, driver 621.47). m_w_h's guide stops it, and so does NVTR unless you check this. " +
+            "(our tests, RTX 3070, driver 621.47). m_w_h's guide stops it, and so does NVTR unless you check this. " +
             "If you already applied it, undo all changes, check this and apply again.";
 
         // The same question as on Basic Mode: _NvTopps keeps loading for whoever uses Automatic Tuning.

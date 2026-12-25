@@ -104,7 +104,7 @@ public sealed class MainWindowTests : IDisposable
         var states = TaskCatalog.GetDefaultTaskEnabledMap();
         (states["1"], states["5"]) = (false, true);
         Save(new AppSettings { PluginMode = PluginCleanupMode.Both, KeepNvTopps = true, Theme = "Light", TextSize = 110, RestorePointFirst = false, TaskEnabledStates = states });
-        Drawn.OnStaThread(() => ((ShellView)new MainWindow(null).Content).SettingsPage.ResetButton
+        Drawn.OnStaThread(() => ((ShellView)new MainWindow(null).Content).ResetButton
             .RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)));
         var now = Saved();
         Assert.Equal((PluginCleanupMode.DisableLoadOnly, false, "Windows", 100, true), (now.PluginMode, now.KeepNvTopps, now.Theme, now.TextSize, now.RestorePointFirst));

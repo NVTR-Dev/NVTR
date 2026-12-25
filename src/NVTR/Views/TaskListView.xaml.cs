@@ -29,6 +29,14 @@ namespace NvidiaTelemetryReducer.Views
                 Resources["StatusWidth"] = new GridLength(IsNarrow ? 100 : 104);
             };
             AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnClick));
+            NoticeView.ShowAllOf(TargetBox);
+            // With what the task does under it
+            List.RequestBringIntoView += (_, e) =>
+            {
+                if (e.OriginalSource is not CheckBox { Tag: "Cross", Parent: Grid row }) return;
+                e.Handled = true;
+                row.BringIntoView(new Rect(0, -6, row.ActualWidth, 80));
+            };
             // A path can be pasted too.
             FolderBox.KeyDown += (_, e) =>
             {
