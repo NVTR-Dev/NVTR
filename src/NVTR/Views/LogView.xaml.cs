@@ -33,7 +33,11 @@ namespace NvidiaTelemetryReducer.Views
 
         private void OnLogChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            if (e.NewItems == null) _lines.Clear();
+            if (e.NewItems == null)
+            {
+                _lines.Clear();
+                _atEnd = true;
+            }
             else foreach (LogEntry entry in e.NewItems) Write(entry);
         }
 
@@ -41,7 +45,8 @@ namespace NvidiaTelemetryReducer.Views
         private void OnScrolled(object sender, ScrollChangedEventArgs e)
         {
             if (e.OriginalSource is not ScrollViewer scroll) return;
-            if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0) _atEnd = scroll.VerticalOffset >= scroll.ScrollableHeight - 24;
+            bool allFits = scroll.ScrollableHeight == 0;
+            if (allFits || (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0)) _atEnd = scroll.VerticalOffset >= scroll.ScrollableHeight - 24;
             else if (_atEnd) scroll.ScrollToEnd();
         }
 

@@ -54,6 +54,23 @@ public class InspectorTests
         Assert.True(found.Count == 0, string.Join("\n", found.Distinct()));
     }
 
+    [Theory]
+    [InlineData(1, 1.1)]
+    [InlineData(1, 1.25)]
+    [InlineData(1, 1.5)]
+    [InlineData(1.5, 1.1)]
+    [InlineData(1.5, 1.25)]
+    [InlineData(1.5, 1.5)]
+    public void Nothing_looks_off_with_bigger_text(double scale, double text)
+    {
+        var found = new List<string>();
+        void See(string place, Drawn d) => found.AddRange(Inspector.Look(d, scale).Select(f => $"{place}, {f}"));
+        foreach (var page in Enum.GetValues<ShellPage>())
+            Drawn.Run(SampleData.Model(page), d => See($"{page}", d), width: 1080 * text, height: 740 * text, scale: scale, text: text);
+        foreach (var (name, make) in SampleData.Windows()) Drawn.RunWindow(make, d => See(name, d), scale: scale, text: text);
+        Assert.True(found.Count == 0, string.Join("\n", found.Distinct()));
+    }
+
     // It has to notice each kind of mistake, or the test above says nothing.
     [Theory]
     [InlineData("middle", 0, 2, 0)]

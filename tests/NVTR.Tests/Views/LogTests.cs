@@ -38,6 +38,35 @@ public class LogTests
             Add(model, 50);
             d.Settle();
             Assert.Equal(500, box.VerticalOffset, 1.0);
+
+            // Another tab and back doesn't lose the place
+            model.Page = ShellPage.Tasks;
+            d.Settle();
+            Add(model, 50);
+            model.Page = ShellPage.Log;
+            d.Settle();
+            Assert.Equal(500, box.VerticalOffset, 1.0);
+        });
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void After_a_clear_it_follows_again_even_if_someone_was_reading_further_up(bool drawnInBetween)
+    {
+        var model = SampleData.Model(ShellPage.Log);
+        Drawn.Run(model, d =>
+        {
+            Add(model, 200);
+            d.Settle();
+            var box = d.All<RichTextBox>().Single();
+            box.ScrollToVerticalOffset(500);
+            d.Settle();
+            model.Log.Clear();
+            if (drawnInBetween) d.Settle();
+            Add(model, 200);
+            d.Settle();
+            Assert.True(box.VerticalOffset + box.ViewportHeight >= box.ExtentHeight - 24, $"At {box.VerticalOffset} of {box.ExtentHeight}");
         });
     }
 

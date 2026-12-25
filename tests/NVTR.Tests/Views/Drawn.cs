@@ -17,14 +17,17 @@ internal sealed class Drawn
     private readonly Border _root;
     private readonly double _scale, _rounding;
 
+    // What the text size makes of one unit
+    public double Text { get; }
+
     private Drawn(FrameworkElement view, string theme, double width, double height, double scale, double text)
     {
-        (_scale, _rounding) = (scale, scale * text);
+        (_scale, _rounding, Text) = (scale, scale * text, text);
         _root = new Border { Child = view, Width = width, Height = height };
         _root.SetResourceReference(Border.BackgroundProperty, "Ui.Chrome");
         _root.SetResourceReference(TextElement.ForegroundProperty, "Ui.Text");
         _root.SetResourceReference(TextElement.FontFamilyProperty, "Ui.Font");
-        _root.UseLayoutRounding = true;
+        _root.UseLayoutRounding = false;
         // The same two things the real window does for the text size
         if (text != 1) view.LayoutTransform = new ScaleTransform(text, text);
         foreach (string file in new[] { theme, "Styles" })
@@ -41,18 +44,18 @@ internal sealed class Drawn
         Run(() => new ShellView(model), check, theme, width, height, scale, text: text);
 
     // The window never gets shown, only what's inside.
-    public static void RunWindow(Func<System.Windows.Window> make, Action<Drawn> check, string theme = "Dark", double scale = 1)
+    public static void RunWindow(Func<System.Windows.Window> make, Action<Drawn> check, string theme = "Dark", double scale = 1, double text = 1)
     {
         double width = 0, height = 0;
         Run(() =>
         {
             var window = make();
             // The questions are as high as what they say
-            (width, height) = (window.Width - 16, double.IsNaN(window.Height) ? 170 : window.Height - 39);
+            (width, height) = ((window.Width - 16) * text, (double.IsNaN(window.Height) ? 170 : window.Height - 39) * text);
             var content = (FrameworkElement)window.Content;
             window.Content = null;
             return content;
-        }, check, theme, 0, 0, scale, () => new Size(width, height));
+        }, check, theme, 0, 0, scale, () => new Size(width, height), text);
     }
 
     private static void Run(Func<FrameworkElement> make, Action<Drawn> check, string theme, double width, double height, double scale, Func<Size>? size = null, double text = 1)
@@ -141,6 +144,8 @@ internal sealed class Drawn
             list.Children.Add(one);
         }
         frame.Child = list;
+        // In the app it gets this from the view it belongs to
+        frame.UseLayoutRounding = true;
         _root.Child = frame;
         Settle();
     }
@@ -163,7 +168,7 @@ internal sealed class Drawn
         from t in All<TextBlock>()
         where t.Text.Length > 0 && IsShown(t) && t.ActualWidth > 0
         let at = t.TranslatePoint(new Point(t.Padding.Left, t.Padding.Top), _root)
-        select new Line(t.Text, at.X, Math.Round((at.Y + t.BaselineOffset) * _scale) / _scale, t.ActualWidth, t);
+        select new Line(t.Text, at.X, Math.Round((at.Y + t.BaselineOffset * Text) * _scale) / _scale, t.ActualWidth, t);
 
     public Line LineOf(string text) => Lines().First(l => l.Text == text);
 

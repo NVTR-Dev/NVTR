@@ -26,7 +26,7 @@ namespace NvidiaTelemetryReducer.Views
         public static bool IsLight { get; private set; }
 
         // 1 is the normal size
-        public static double TextScale { get; private set; } = 1;
+        public static double TextScale { get; internal set; } = 1;
 
         public static void Start(Application app)
         {

@@ -30,7 +30,8 @@ namespace NvidiaTelemetryReducer.Views
             SetResourceReference(ForegroundProperty, "Ui.Text");
             SetResourceReference(FontFamilyProperty, "Ui.Font");
             Icon = BitmapFrame.Create(new Uri("pack://application:,,,/NvidiaTelemetryReducer;component/Assets/nvtr.ico"));
-            UseLayoutRounding = true;
+            // The content does its own rounding. Out here it would round to the pixels of the text size, which aren't real ones.
+            UseLayoutRounding = false;
             SnapsToDevicePixels = true;
             Theme.Changed += OnThemeChanged;
         }
@@ -93,9 +94,10 @@ namespace NvidiaTelemetryReducer.Views
             MinHeight = Math.Min(least.Height, screen.Height);
         }
 
-        // Only the content grows, the frame is Windows' own.
+        // Only the content grows, the frame is Windows' own. The questions only know their width and send 0 for the height,
+        // and a size below zero is an exception.
         internal static Size Scaled(Size window, double by) =>
-            new((window.Width - FrameWidth) * by + FrameWidth, (window.Height - FrameHeight) * by + FrameHeight);
+            new(Math.Max(0, (window.Width - FrameWidth) * by + FrameWidth), Math.Max(0, (window.Height - FrameHeight) * by + FrameHeight));
 
         internal static bool Fits(Size least, int textSize, Size screen) =>
             Scaled(least, textSize / 100.0) is var size && size.Width <= screen.Width && size.Height <= screen.Height;
@@ -207,7 +209,7 @@ namespace NvidiaTelemetryReducer.Views
         // The same 16 of margin and 12 between things as the main window.
         protected static Grid Page(UIElement body, UIElement? note, params Button[] buttons)
         {
-            var page = new Grid { Margin = new Thickness(16) };
+            var page = new Grid { Margin = new Thickness(16), UseLayoutRounding = true };
             page.RowDefinitions.Add(new RowDefinition());
             page.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             page.Children.Add(body);
@@ -228,7 +230,8 @@ namespace NvidiaTelemetryReducer.Views
             }
             Grid.SetRow(bar, 1);
             page.Children.Add(bar);
-            return page;
+            // The margin of whatever gets scaled doesn't grow, so it has to be one further in.
+            return new Grid { Children = { page }, UseLayoutRounding = false };
         }
 
         protected void Open(string target)

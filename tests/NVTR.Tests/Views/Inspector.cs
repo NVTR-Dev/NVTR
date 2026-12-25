@@ -23,7 +23,7 @@ internal static class Inspector
     internal static List<string> Look(Drawn d, double scale)
     {
         var parts = Parts(d, scale).ToList();
-        return [.. NotInTheMiddle(d, scale, parts), .. CrookedRows(parts), .. CrookedEnds(scale, parts), .. AlmostInLine(d, scale, parts), .. UnevenGaps(parts), .. OnTop(parts)];
+        return [.. NotInTheMiddle(d, scale, parts), .. CrookedRows(parts), .. CrookedEnds(scale * d.Text, parts), .. AlmostInLine(d, scale, parts), .. UnevenGaps(parts), .. OnTop(parts)];
     }
 
     internal static IEnumerable<Part> Parts(Drawn d, double scale)
@@ -51,20 +51,21 @@ internal static class Inspector
     private static IEnumerable<Part> AllParts(Drawn d, double scale)
     {
         var root = (UIElement)d.Root;
+        double big = scale * d.Text;
         foreach (var e in d.All<FrameworkElement>().Where(IsSeen))
         {
             if (e is TextBlock { Text.Length: > 0 } text && text.ActualWidth > 0)
             {
                 bool icon = text.FontFamily.Source.Contains("Icons", StringComparison.Ordinal);
                 var face = new Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch);
-                var letters = new FormattedText(text.Text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, text.FontSize, Brushes.Black, scale);
+                var letters = new FormattedText(text.Text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, text.FontSize, Brushes.Black, big);
                 var ink = letters.BuildGeometry(default).Bounds;
                 if (ink.IsEmpty) continue;
                 var at = text.TranslatePoint(new Point(text.Padding.Left, text.Padding.Top), root);
-                double baseline = Math.Round((at.Y + text.BaselineOffset) * scale), left = (at.X + ink.Left) * scale;
-                double right = Math.Min(at.X + ink.Right, at.X + text.ActualWidth) * scale;
-                if (icon) yield return new Part(Short(text.Text), text, new Rect(left, baseline + (ink.Top - letters.Baseline) * scale, right - left, ink.Height * scale), at.X * scale, false);
-                else yield return new Part(Short(text.Text), text, new Rect(left, baseline - Math.Round(face.CapsHeight * text.FontSize * scale), right - left, Math.Round(face.CapsHeight * text.FontSize * scale)), at.X * scale, true);
+                double baseline = Math.Round(at.Y * scale + text.BaselineOffset * big), left = at.X * scale + ink.Left * big;
+                double right = at.X * scale + Math.Min(ink.Right, text.ActualWidth) * big;
+                if (icon) yield return new Part(Short(text.Text), text, new Rect(left, baseline + (ink.Top - letters.Baseline) * big, right - left, ink.Height * big), at.X * scale, false);
+                else yield return new Part(Short(text.Text), text, new Rect(left, baseline - Math.Round(face.CapsHeight * text.FontSize * big), right - left, Math.Round(face.CapsHeight * text.FontSize * big)), at.X * scale, true);
             }
             else if (e is Shape { Visibility: Visibility.Visible } shape && e.ActualWidth > 0 && shape.TemplatedParent is not (ScrollBar or Thumb or RepeatButton or ProgressBar))
             {
@@ -79,20 +80,20 @@ internal static class Inspector
     // More than half a pixel off, or a third of a unit on the sharpest screens, but not so far that it's clearly not meant to be in the middle.
     private static IEnumerable<string> NotInTheMiddle(Drawn d, double scale, List<Part> parts)
     {
-        double least = Math.Max(1.1, 0.7 * scale);
+        double big = scale * d.Text, least = Math.Max(1.1, 0.7 * big);
         foreach (var part in parts)
         {
             if (BoxOf(d, part.Element) is not { } around) continue;
             var box = Scaled(d.Box(around), scale);
             var line = around is Border b ? b.BorderThickness : default;
-            double Pixels(double units) => Math.Round(units * scale, MidpointRounding.AwayFromZero);
+            double Pixels(double units) => Math.Round(units * big, MidpointRounding.AwayFromZero);
             box = new Rect(new Point(box.Left + Pixels(line.Left), box.Top + Pixels(line.Top)), new Point(box.Right - Pixels(line.Right), box.Bottom - Pixels(line.Bottom)));
             double left = part.Ink.Left - box.Left, right = box.Right - part.Ink.Right, above = part.Ink.Top - box.Top, below = box.Bottom - part.Ink.Bottom;
             // A small box with a color of its own and one thing in it: that one goes in the middle, however far it is
             bool own = around is Border { ActualWidth: < 160, Background: SolidColorBrush { Color.A: > 0 } } && parts.Count(o => box.Contains(o.Ink)) == 1;
             if (own && Math.Abs(left - right) > least) yield return FormattableString.Invariant($"middle: '{part.Name}' has {left:0.0} left and {right:0.0} right, alone in its box");
-            else if (part.Element is not TextBlock { TextWrapping: not TextWrapping.NoWrap } && Almost(left - right, least, 8 * scale) && left < 40 * scale) yield return FormattableString.Invariant($"middle: '{part.Name}' has {left:0.0} left and {right:0.0} right");
-            if (Almost(above - below, least, 8 * scale) && above < 40 * scale && Alone(part, parts, box)) yield return FormattableString.Invariant($"middle: '{part.Name}' has {above:0.0} above and {below:0.0} below");
+            else if (part.Element is not TextBlock { TextWrapping: not TextWrapping.NoWrap } && Almost(left - right, least, 8 * big) && left < 40 * big) yield return FormattableString.Invariant($"middle: '{part.Name}' has {left:0.0} left and {right:0.0} right");
+            if (Almost(above - below, least, 8 * big) && above < 40 * big && Alone(part, parts, box)) yield return FormattableString.Invariant($"middle: '{part.Name}' has {above:0.0} above and {below:0.0} below");
         }
     }
 
@@ -120,7 +121,7 @@ internal static class Inspector
             .OrderBy(s => s.Left).ToList();
         for (int i = 1; i < sides.Count; i++)
         {
-            if (Almost(sides[i].Left - sides[i - 1].Left, 0.6, 3.1 * scale)) yield return FormattableString.Invariant($"side: '{sides[i].Name}' starts {sides[i].Left - sides[i - 1].Left:0.0} right of '{sides[i - 1].Name}'");
+            if (Almost(sides[i].Left - sides[i - 1].Left, 0.6, 3.1 * scale * d.Text)) yield return FormattableString.Invariant($"side: '{sides[i].Name}' starts {sides[i].Left - sides[i - 1].Left:0.0} right of '{sides[i - 1].Name}'");
         }
     }
 
