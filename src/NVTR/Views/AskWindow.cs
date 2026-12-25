@@ -34,8 +34,8 @@ namespace NvidiaTelemetryReducer.Views
                 Text = image switch { MessageBoxImage.Error => "\uE783", MessageBoxImage.Warning => "\uE7BA", MessageBoxImage.Question => "\uE9CE", _ => "\uE946" },
                 FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
                 FontSize = 20,
-                // Level with the title
-                Margin = new Thickness(0, 0.55, 14, 0),
+                // Level with the title. The triangle is drawn a bit lower than the round ones.
+                Margin = new Thickness(0, image == MessageBoxImage.Warning ? 0.45 : 0.65, 14, 0),
                 UseLayoutRounding = false,
                 VerticalAlignment = VerticalAlignment.Top
             };
