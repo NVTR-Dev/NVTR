@@ -11,7 +11,7 @@
 
 ### Changed
 
-- New window, with Basic Mode, Tasks and Extracted installer as tabs. Everything else is in the menus at the top, including the Activity Log.
+- New window, with Basic Mode, Tasks, Extracted installer and Activity Log as tabs. Everything else is in the menus at the top.
 - The restore point is now a checkbox next to the buttons, on by default. NVTR used to ask every time.
 - Pre-Install Only and Both are now in Extracted installer.
 - NVTR's questions and notices follow its theme, and the user guide is easier to read.

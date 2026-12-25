@@ -1,5 +1,6 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
+using System.Collections.ObjectModel;
 using System.Globalization;
 
 namespace NvidiaTelemetryReducer.Views
@@ -8,7 +9,8 @@ namespace NvidiaTelemetryReducer.Views
     {
         Basic,
         Tasks,
-        Installer
+        Installer,
+        Log
     }
 
     // Everything the window shows. It knows nothing about files, services or the registry: MainWindow fills it in
@@ -50,6 +52,8 @@ namespace NvidiaTelemetryReducer.Views
 
         // What Basic Mode would do. Empty when Tasks already has the same rows, which is unless the plugins get deleted.
         public TaskListModel Recommended { get; } = new();
+
+        public ObservableCollection<LogEntry> Log { get; } = [];
 
         public Command Primary { get; }
         public Command Undo { get; }

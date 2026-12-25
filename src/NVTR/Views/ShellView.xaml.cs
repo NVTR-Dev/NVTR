@@ -20,6 +20,7 @@ namespace NvidiaTelemetryReducer.Views
             BasicTab.Checked += (_, _) => _model.Page = ShellPage.Basic;
             TasksTab.Checked += (_, _) => _model.Page = ShellPage.Tasks;
             InstallerTab.Checked += (_, _) => _model.Page = ShellPage.Installer;
+            LogTab.Checked += (_, _) => _model.Page = ShellPage.Log;
 
             PreviewKeyDown += OnPreviewKeyDown;
 
@@ -40,7 +41,7 @@ namespace NvidiaTelemetryReducer.Views
                 : 0;
             if (step == 0) return;
 
-            RadioButton[] tabs = [BasicTab, TasksTab, InstallerTab];
+            RadioButton[] tabs = [BasicTab, TasksTab, InstallerTab, LogTab];
             var next = tabs[((int)_model.Page + step + tabs.Length) % tabs.Length];
             next.IsChecked = true;
             next.Focus();
@@ -52,10 +53,16 @@ namespace NvidiaTelemetryReducer.Views
             BasicTab.IsChecked = _model.Page == ShellPage.Basic;
             TasksTab.IsChecked = _model.Page == ShellPage.Tasks;
             InstallerTab.IsChecked = _model.Page == ShellPage.Installer;
+            LogTab.IsChecked = _model.Page == ShellPage.Log;
 
             BasicPage.Visibility = Visible(_model.Page == ShellPage.Basic);
             TasksPage.Visibility = Visible(_model.Page == ShellPage.Tasks);
             InstallerPage.Visibility = Visible(_model.Page == ShellPage.Installer);
+            LogPage.Visibility = Visible(_model.Page == ShellPage.Log);
+
+            // The log has its own buttons in the same place.
+            ApplyBar.Visibility = _model.Page == ShellPage.Log ? Visibility.Hidden : Visibility.Visible;
+            LogBar.Visibility = Visible(_model.Page == ShellPage.Log);
 
             // Basic Mode has the card and the driver in its own panel.
             PcLabel.Visibility = Visible(_model.Page == ShellPage.Tasks);

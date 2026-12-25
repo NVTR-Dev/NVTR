@@ -188,7 +188,7 @@ namespace NvidiaTelemetryReducer.Views
 
         // Room above and below that scrolls with the text. As padding of the box it would cut the text off before the edge,
         // and as padding of the page the box doesn't look at it.
-        protected static Section Roomy(FlowDocument document)
+        internal static Section Roomy(FlowDocument document)
         {
             var inside = new Section { Padding = new Thickness(0, 12, 0, 14) };
             document.PagePadding = new Thickness(0);

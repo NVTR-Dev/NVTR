@@ -16,8 +16,6 @@ namespace NvidiaTelemetryReducer
         private readonly TelemetryEngine _engine = new();
         private readonly ShellModel _model = new();
         private readonly ShellView _view;
-        private readonly List<LogEntry> _log = [];
-        private LogWindow? _logWindow;
 
         private string _preInstallPath;
         private PluginCleanupMode _pluginMode;
@@ -136,7 +134,6 @@ namespace NvidiaTelemetryReducer
         {
             (_pageShown, _alsoInstalledShown) = (_model.Page, _model.AlsoInstalled);
             _view.BackupsItem.Click += (_, _) => OpenBackups();
-            _view.LogItem.Click += (_, _) => ShowLog();
             _view.FoldersItem.Click += (_, _) => ShowFolders();
             _view.ReportItem.Click += (_, _) => ReportIssue();
             _view.ExitItem.Click += (_, _) => Close();
@@ -164,6 +161,14 @@ namespace NvidiaTelemetryReducer
             _view.AboutItem.Click += (_, _) => new AboutWindow { Owner = this }.ShowDialog();
             _view.CoffeeItem.Click += (_, _) => Open(AppInfo.SupportUrl);
             _view.CoffeeButton.Click += (_, _) => Open(AppInfo.SupportUrl);
+            _view.LogReportButton.Click += (_, _) => ReportIssue();
+            _view.LogFileButton.Click += (_, _) => OpenLogFile();
+            _view.LogClearButton.Click += (_, _) =>
+            {
+                _model.Log.Clear();
+                _model.Status = "Cleared here, not in nvtr.log";
+            };
+            _view.LogCopyButton.Click += (_, _) => CopyLog();
             ConnectLook();
         }
 
@@ -478,22 +483,23 @@ namespace NvidiaTelemetryReducer
             {
                 // UI text: user's own clock format
                 var entry = new LogEntry(DateTime.Now.ToString("HH:mm:ss", CultureInfo.CurrentCulture), message, severity);
-                _log.Add(entry);
-                _logWindow?.Add(entry);
+                _model.Log.Add(entry);
                 if (_isBusy) _model.Status = message;
             });
         }
 
-        private void ShowLog()
+        private void CopyLog()
         {
-            if (_logWindow != null)
+            if (_model.Log.Count == 0) return;
+            try
             {
-                _logWindow.Activate();
-                return;
+                Clipboard.SetText(string.Join(Environment.NewLine, _model.Log));
+                _model.Status = "Activity Log copied";
             }
-            _logWindow = new LogWindow(_log, _log.Clear, OpenLogFile, ReportIssue) { Owner = this };
-            _logWindow.Closed += (_, _) => _logWindow = null;
-            _logWindow.Show();
+            catch (Exception ex)
+            {
+                _model.Status = $"Could not copy the Activity Log: {ex.Message}";
+            }
         }
 
         private void ShowFolders()
@@ -537,7 +543,7 @@ namespace NvidiaTelemetryReducer
                 CurrentScope,
                 _preInstallPath,
                 _pluginMode,
-                string.Join(Environment.NewLine, _log))
+                string.Join(Environment.NewLine, _model.Log))
             {
                 Owner = this
             };

@@ -15,6 +15,7 @@ public class DrawWindow
     [InlineData(nameof(ShellPage.Tasks), false)]
     [InlineData(nameof(ShellPage.Tasks), true)]
     [InlineData(nameof(ShellPage.Installer), false)]
+    [InlineData(nameof(ShellPage.Log), false)]
     public void Save(string pageName, bool applied)
     {
         string? folder = Environment.GetEnvironmentVariable("NVTR_DRAW");

@@ -64,7 +64,7 @@ public class WindowLayoutTests
         var model = SampleData.Model(ShellPage.Basic);
         Drawn.Run(model, d =>
         {
-            foreach (var (page, folder) in new[] { (ShellPage.Basic, ""), (ShellPage.Tasks, ""), (ShellPage.Installer, ""), (ShellPage.Installer, @"C:\NVIDIA") })
+            foreach (var (page, folder) in new[] { (ShellPage.Basic, ""), (ShellPage.Tasks, ""), (ShellPage.Installer, ""), (ShellPage.Installer, @"C:\NVIDIA"), (ShellPage.Log, "") })
             {
                 (model.Page, model.InstallerFolder) = (page, folder);
                 d.Settle();
@@ -97,7 +97,7 @@ public class WindowLayoutTests
             Dictionary<string, Rect> Places()
             {
                 d.Settle();
-                var places = new[] { "MenuBar", "BasicTab", "TasksTab", "InstallerTab", "Panel", "RestorePointBox", "UndoButton", "PrimaryButton", "CoffeeButton" }
+                var places = new[] { "MenuBar", "BasicTab", "TasksTab", "InstallerTab", "LogTab", "Panel", "RestorePointBox", "UndoButton", "PrimaryButton", "CoffeeButton" }
                     .ToDictionary(name => name, d.Box);
                 foreach (var tab in d.All<RadioButton>())
                 {
@@ -107,7 +107,7 @@ public class WindowLayoutTests
                 return places;
             }
             var basic = Places();
-            foreach (var (page, folder) in new[] { (ShellPage.Tasks, ""), (ShellPage.Installer, ""), (ShellPage.Installer, @"C:\NVIDIA") })
+            foreach (var (page, folder) in new[] { (ShellPage.Tasks, ""), (ShellPage.Installer, ""), (ShellPage.Installer, @"C:\NVIDIA"), (ShellPage.Log, "") })
             {
                 (model.Page, model.InstallerFolder) = (page, folder);
                 foreach (var (name, place) in Places()) Assert.True(place == basic[name], $"{name} goes from {basic[name]} to {place} in {page}");
@@ -213,8 +213,13 @@ public class WindowLayoutTests
     [InlineData("about")]
     [InlineData("guide")]
     [InlineData("folders")]
-    [InlineData("log")]
-    public void Every_window_starts_its_text_in_the_same_place(string name) => Drawn.RunWindow(SampleData.Windows().First(w => w.Name == name).Make, d =>
+    public void Every_window_starts_its_text_in_the_same_place(string name) =>
+        Drawn.RunWindow(SampleData.Windows().First(w => w.Name == name).Make, StartsWhereItShould);
+
+    [Fact]
+    public void So_does_the_log() => Drawn.Run(SampleData.Model(ShellPage.Log), StartsWhereItShould);
+
+    private static void StartsWhereItShould(Drawn d)
     {
         var box = d.All<ScrollViewer>().Where(v => v.ActualHeight > 100).Select(d.Box).First();
         Rect first = d.All<RichTextBox>().FirstOrDefault() is { } rich
@@ -223,13 +228,13 @@ public class WindowLayoutTests
                 .Concat(d.Lines().Select(l => d.Box(l.Element))).Where(r => r.Top > box.Top).MinBy(r => r.Top);
         Assert.Equal(16, first.Left - box.Left, 1.0);
         Assert.InRange(first.Top - box.Top, 11, 15);
-    });
+    }
 
     // Nobody should notice a change of window: same sizes for the letters and the short buttons.
     [Fact]
     public void Every_window_uses_the_same_sizes()
     {
-        string[] fromMenus = ["about", "guide", "report", "folders", "log"];
+        string[] fromMenus = ["about", "guide", "report", "folders"];
         var sizes = new System.Collections.Concurrent.ConcurrentBag<Size>();
         foreach (var (name, make) in SampleData.Windows())
         {

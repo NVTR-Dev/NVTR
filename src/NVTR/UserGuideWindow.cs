@@ -32,7 +32,7 @@ namespace NvidiaTelemetryReducer
   start again when it's done.
 - A driver or NVIDIA App update puts these files back, so run it again after
   updating either.
-- To go back, click "Undo All Changes". File > Activity log shows what it
+- To go back, click "Undo All Changes". The Activity Log tab shows what it
   restored.
 
 2. Tasks and Extracted installer

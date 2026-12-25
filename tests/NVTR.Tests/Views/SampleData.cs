@@ -22,6 +22,7 @@ internal static class SampleData
             Page = page
         };
         model.Tasks.Groups = Groups();
+        foreach (var entry in Log) model.Log.Add(entry);
         if (applied) Apply(model);
         return model;
     }
@@ -48,14 +49,17 @@ internal static class SampleData
         ], () => { }, () => { })),
         ("question", () => new AskWindow("Files or registry values changed.\n\nRestart the NVIDIA services now?", "Restart NVIDIA services",
             System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question)),
-        ("log", () => new LogWindow(
-        [
-            new("14:32:05", "Session started", LogSeverity.Header),
-            new("14:32:06", "[CONF] Updated: " + App + "messagebus.conf", LogSeverity.Success),
-            new("14:32:06", "Summary: 1 .CONF file(s) updated, 0 already set, 0 failed.", LogSeverity.Info),
-            new("14:32:07", "[WARN] _NvTopps is still stopped from an earlier run.", LogSeverity.Warning),
-            new("14:32:08", "[ERROR] Access denied.", LogSeverity.Error)
-        ], () => { }, () => { }, () => { }))
+        ("warning", () => new AskWindow("The restore point wasn't created.\n\nRun anyway without one?", "No restore point",
+            System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning))
+    ];
+
+    private static readonly LogEntry[] Log =
+    [
+        new("14:32:05", "Session started", LogSeverity.Header),
+        new("14:32:06", "[CONF] Updated: " + App + "messagebus.conf", LogSeverity.Success),
+        new("14:32:06", "Summary: 1 .CONF file(s) updated, 0 already set, 0 failed.", LogSeverity.Info),
+        new("14:32:07", "[WARN] _NvTopps is still stopped from an earlier run.", LogSeverity.Warning),
+        new("14:32:08", "[ERROR] Access denied.", LogSeverity.Error)
     ];
 
     public static List<TaskGroup> Groups() =>

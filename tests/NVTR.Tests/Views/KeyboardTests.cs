@@ -48,6 +48,7 @@ public class KeyboardTests
         "How to stop the plugins > _NvTopps > Registry > Telemetry endpoint > AI server (MCP) > Full path of the selected row > " +
         "Make a restore point first > Undo All Changes (3) > Apply 11 Changes > Buy us a coffee > _File")]
     [InlineData("Installer", "Extracted installer > Installer folder > Browse... > Undo All Changes (3) > Buy us a coffee > _File")]
+    [InlineData("Log", "Activity Log > Activity Log > Report an issue > Open file > Clear > Copy > Buy us a coffee > _File")]
     public void Tab_goes_the_way_it_reads(string page, string expected)
     {
         var model = SampleData.Model(Enum.Parse<ShellPage>(page));
@@ -115,7 +116,7 @@ public class KeyboardTests
             Assert.Equal((ShellPage.Tasks, "Tasks"), (model.Page, Name(Keyboard.FocusedElement)));
             Press(source, Key.Left);
             Press(source, Key.Left);
-            Assert.Equal(ShellPage.Installer, model.Page);
+            Assert.Equal(ShellPage.Log, model.Page);
         });
     }
 

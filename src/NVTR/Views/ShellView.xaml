@@ -27,7 +27,6 @@
                 </Menu.Template>
                 <MenuItem Header="_File" Style="{DynamicResource Ui.MenuTop}">
                     <MenuItem x:Name="BackupsItem" Header="Open backups" />
-                    <MenuItem x:Name="LogItem" Header="Activity log" />
                     <MenuItem x:Name="FoldersItem" Header="Folders" />
                     <MenuItem x:Name="ReportItem" Header="Save a report..." />
                     <Separator Style="{DynamicResource Ui.MenuLine}" />
@@ -70,14 +69,25 @@
                          Visibility="{Binding Busy, Converter={StaticResource Show}}" AutomationProperties.Name="Working" />
         </Grid>
 
-        <DockPanel DockPanel.Dock="Bottom" Height="34" Margin="16,12" LastChildFill="False" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3">
-            <CheckBox x:Name="RestorePointBox" TabIndex="0" Content="Make a restore point first" Style="{DynamicResource Ui.Check}" Padding="8,0,0,0"
-                      IsChecked="{Binding RestorePointFirst}" IsEnabled="{Binding CanEdit}" />
-            <Button x:Name="PrimaryButton" TabIndex="2" DockPanel.Dock="Right" Content="{Binding PrimaryText}" d:Content="Enable Basic Settings" Command="{Binding Primary}"
-                    Style="{DynamicResource Ui.MainButton}" MinWidth="188" />
-            <Button x:Name="UndoButton" TabIndex="1" DockPanel.Dock="Right" Content="{Binding UndoText}" d:Content="Undo All Changes" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}"
-                    Style="{DynamicResource Ui.PlainButton}" Margin="0,0,8,0" />
-        </DockPanel>
+        <Grid DockPanel.Dock="Bottom" Height="34" Margin="16,12" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3">
+            <DockPanel x:Name="ApplyBar" LastChildFill="False">
+                <CheckBox x:Name="RestorePointBox" TabIndex="0" Content="Make a restore point first" Style="{DynamicResource Ui.Check}" Padding="8,0,0,0"
+                          IsChecked="{Binding RestorePointFirst}" IsEnabled="{Binding CanEdit}" />
+                <Button x:Name="PrimaryButton" TabIndex="2" DockPanel.Dock="Right" Content="{Binding PrimaryText}" d:Content="Enable Basic Settings" Command="{Binding Primary}"
+                        Style="{DynamicResource Ui.MainButton}" MinWidth="188" />
+                <Button x:Name="UndoButton" TabIndex="1" DockPanel.Dock="Right" Content="{Binding UndoText}" d:Content="Undo All Changes" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}"
+                        Style="{DynamicResource Ui.PlainButton}" Margin="0,0,8,0" />
+            </DockPanel>
+            <DockPanel x:Name="LogBar" d:Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="LogReportButton" Content="Report an issue" Style="{DynamicResource Ui.PlainButton}" />
+                    <Button x:Name="LogFileButton" Content="Open file" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" />
+                    <Button x:Name="LogClearButton" Content="Clear" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" />
+                    <Button x:Name="LogCopyButton" Content="Copy" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" />
+                </StackPanel>
+                <TextBlock Style="{DynamicResource Ui.Small}" Text="nvtr.log keeps everything." Margin="0,0,0,1.05" VerticalAlignment="Center" />
+            </DockPanel>
+        </Grid>
 
         <Grid>
             <Grid.RowDefinitions>
@@ -94,6 +104,7 @@
                     <views:BasicView x:Name="BasicPage" />
                     <views:TaskListView x:Name="TasksPage" d:Visibility="Collapsed" DataContext="{Binding Tasks}" />
                     <views:InstallerView x:Name="InstallerPage" d:Visibility="Collapsed" />
+                    <views:LogView x:Name="LogPage" d:Visibility="Collapsed" />
                     <!-- In here so the frame stays put when the tab changes -->
                     <Border x:Name="PathBox" Grid.Row="1" Height="34" Padding="12,0" BorderThickness="0,1,0,0"
                             BorderBrush="{DynamicResource Ui.Frame}"
@@ -116,6 +127,7 @@
                     <RadioButton x:Name="BasicTab" Content="Basic Mode" d:IsChecked="True" Style="{DynamicResource Ui.Tab}" />
                     <RadioButton x:Name="TasksTab" Content="Tasks" Style="{DynamicResource Ui.Tab}" />
                     <RadioButton x:Name="InstallerTab" Content="Extracted installer" Style="{DynamicResource Ui.Tab}" />
+                    <RadioButton x:Name="LogTab" Content="Activity Log" Style="{DynamicResource Ui.Tab}" />
                 </StackPanel>
                 <!-- Built like a tab, so it stands on the same line as their text at any scale -->
                 <Grid Height="36" HorizontalAlignment="Right" VerticalAlignment="Bottom">

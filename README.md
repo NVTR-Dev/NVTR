@@ -24,7 +24,7 @@ when it's done.
 **After updating the driver or NVIDIA App**, run it again. Updates put NVIDIA's
 files back.
 
-**To go back**, click "Undo All Changes". File > Activity log shows what was
+**To go back**, click "Undo All Changes". The Activity Log tab shows what was
 restored.
 
 ## 2. Tasks and Extracted installer

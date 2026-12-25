@@ -90,9 +90,10 @@ public class ButtonTests
             int width = bitmap.PixelWidth;
             var pixels = new int[width * bitmap.PixelHeight];
             bitmap.CopyPixels(pixels, width * 4, 0);
-            foreach (string name in new[] { "PrimaryButton", "UndoButton" })
+            var buttons = d.All<Button>().Where(b => b.Content is string && Math.Abs(b.ActualHeight - 34) < 1 && Inspector.IsSeen(b)).ToList();
+            Assert.True(buttons.Count >= 2, $"Only {buttons.Count} buttons");
+            foreach (var button in buttons)
             {
-                var button = (Button)d.Named(name);
                 var box = d.Box(button);
                 int Pixel(double at) => (int)Math.Round(at * scale, MidpointRounding.AwayFromZero);
                 var (left, right, inside) = (Pixel(box.Left), Pixel(box.Right), (int)(5 * scale));
@@ -109,7 +110,7 @@ public class ButtonTests
         var model = SampleData.Model(ShellPage.Basic);
         Drawn.Run(model, d =>
         {
-            foreach (var (page, undo) in new[] { (ShellPage.Basic, 0), (ShellPage.Tasks, 3), (ShellPage.Installer, 11) })
+            foreach (var (page, undo) in new[] { (ShellPage.Basic, 0), (ShellPage.Tasks, 3), (ShellPage.Installer, 11), (ShellPage.Log, 0) })
             {
                 (model.Page, model.UndoCount) = (page, undo);
                 Check(d);

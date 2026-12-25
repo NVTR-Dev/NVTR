@@ -87,7 +87,7 @@ public class CenterTests
             measured += all.Count;
             off.AddRange(all.Where(o => o.Pixels > 1.01).Select(o => $"{where}: {o}"));
         }
-        foreach (var (page, folder) in new[] { (ShellPage.Basic, ""), (ShellPage.Tasks, ""), (ShellPage.Installer, ""), (ShellPage.Installer, @"C:\NVIDIA") })
+        foreach (var (page, folder) in new[] { (ShellPage.Basic, ""), (ShellPage.Tasks, ""), (ShellPage.Installer, ""), (ShellPage.Installer, @"C:\NVIDIA"), (ShellPage.Log, "") })
         {
             var model = SampleData.Model(page);
             model.InstallerFolder = folder;

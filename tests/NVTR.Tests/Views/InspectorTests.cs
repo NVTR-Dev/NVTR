@@ -35,12 +35,12 @@ public class InspectorTests
         foreach (var (page, applied, folder) in new[]
         {
             (ShellPage.Basic, false, ""), (ShellPage.Basic, true, ""), (ShellPage.Tasks, false, ""), (ShellPage.Tasks, true, ""),
-            (ShellPage.Installer, false, ""), (ShellPage.Installer, false, @"C:\NVIDIA")
+            (ShellPage.Installer, false, ""), (ShellPage.Installer, false, @"C:\NVIDIA"), (ShellPage.Log, false, "")
         })
         {
             var model = SampleData.Model(page, applied);
             model.InstallerFolder = folder;
-            Drawn.Run(model, d => See($"{page} {folder}", 15, d), scale: scale);
+            Drawn.Run(model, d => See($"{page} {folder}", page == ShellPage.Log ? 12 : 15, d), scale: scale);
         }
         foreach (var (name, make) in SampleData.Windows()) Drawn.RunWindow(make, d => See(name, 4, d), scale: scale);
         foreach (string menu in new[] { "File", "Tools", "Help", "Theme" })

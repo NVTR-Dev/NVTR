@@ -175,7 +175,7 @@ internal static class Inspector
 
     private static string Short(string text) => text.Length > 36 ? text[..36] : text;
 
-    private static bool IsSeen(UIElement e)
+    internal static bool IsSeen(UIElement e)
     {
         for (DependencyObject? p = e; p != null; p = VisualTreeHelper.GetParent(p))
         {
