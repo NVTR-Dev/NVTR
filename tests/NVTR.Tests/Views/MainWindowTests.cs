@@ -46,12 +46,12 @@ public sealed class MainWindowTests : IDisposable
         Save(new AppSettings
         {
             Scope = TargetScope.Both, PreInstallPath = _installer, PluginMode = PluginCleanupMode.Both,
-            KeepNvTopps = false, LastDriver = "32.0.16.2147", Theme = "Onyx", TextSize = 125, TaskEnabledStates = states
+            KeepNvTopps = false, RestorePointFirst = false, LastDriver = "32.0.16.2147", Theme = "Onyx", TextSize = 125, TaskEnabledStates = states
         });
 
         Open(null, model =>
         {
-            Assert.Equal((ShellPage.Installer, true, _installer), (model.Page, model.AlsoInstalled, model.InstallerFolder));
+            Assert.Equal((ShellPage.Tasks, Target.Both, _installer), (model.Page, model.Target, model.InstallerFolder));
             model.Tasks.Groups.Single(g => g.Id == "1").IsOn = false;
             model.UsesAutomaticTuning = true;
         });
@@ -59,7 +59,7 @@ public sealed class MainWindowTests : IDisposable
         var now = Saved();
         Assert.Equal((TargetScope.Both, _installer, PluginCleanupMode.Both, true, "32.0.16.2147"),
             (now.Scope, now.PreInstallPath, now.PluginMode, now.KeepNvTopps, now.LastDriver));
-        Assert.Equal(("Onyx", 125), (now.Theme, now.TextSize));
+        Assert.Equal(("Onyx", 125, false), (now.Theme, now.TextSize, now.RestorePointFirst));
         Assert.Equal((false, true, true), (now.TaskEnabledStates["1"], now.TaskEnabledStates["2"], now.TaskEnabledStates["7"]));
     }
 
@@ -68,25 +68,54 @@ public sealed class MainWindowTests : IDisposable
     {
         Drawn.OnStaThread(() =>
         {
-            var view = (ShellView)new MainWindow(null).Content;
-            static MenuItem Item(MenuItem menu, string text) => menu.Items.Cast<MenuItem>().Single(i => (string)i.Header == text);
-            static string Ticked(MenuItem menu) => string.Join(", ", menu.Items.Cast<MenuItem>().Where(i => i.IsChecked).Select(i => i.Header));
-            Assert.Equal(("Same as Windows", "100%"), (Ticked(view.ThemeItem), Ticked(view.TextSizeItem)));
-            Item(view.ThemeItem, "Onyx").IsChecked = true;
-            Assert.Equal("Onyx", Ticked(view.ThemeItem));
-            // Clicking the one that's already on doesn't leave them all off.
-            Item(view.ThemeItem, "Onyx").IsChecked = false;
-            Assert.Equal("Onyx", Ticked(view.ThemeItem));
+            var page = ((ShellView)new MainWindow(null).Content).SettingsPage;
+            Assert.Equal(("Same as Windows", "100%"), (Picked(page.ThemeChoices), Picked(page.TextSizeChoices)));
+            page.ThemeChoices.Children.Cast<RadioButton>().Single(b => (string)b.Content == "Onyx").IsChecked = true;
+            Assert.Equal("Onyx", Picked(page.ThemeChoices));
         });
         Assert.Equal(("Onyx", 100), (Saved().Theme, Saved().TextSize));
-        Drawn.OnStaThread(() => Assert.True(((MenuItem)((ShellView)new MainWindow(null).Content).ThemeItem.Items[3]).IsChecked));
+        Drawn.OnStaThread(() => Assert.Equal("Onyx", Picked(((ShellView)new MainWindow(null).Content).SettingsPage.ThemeChoices)));
+
+        static string Picked(Panel panel) => string.Join(", ", panel.Children.Cast<RadioButton>().Where(b => b.IsChecked == true).Select(b => b.Content));
+    }
+
+    [Fact]
+    public void Making_a_restore_point_first_is_remembered()
+    {
+        Save(new AppSettings());
+        Assert.True(Saved().RestorePointFirst);
+        Open(null, model => model.RestorePointFirst = false);
+        Open(null, model => Assert.False(model.RestorePointFirst));
+    }
+
+    // Files from before this setting existed don't have it.
+    [Fact]
+    public void Without_the_setting_there_is_a_restore_point()
+    {
+        Save(new AppSettings());
+        string path = SettingsStore.GetSettingsFilePath();
+        File.WriteAllLines(path, File.ReadAllLines(path).Where(l => !l.Contains("RestorePointFirst", StringComparison.Ordinal)));
+        Assert.True(Saved().RestorePointFirst);
+    }
+
+    [Fact]
+    public void Reset_to_defaults_puts_everything_back()
+    {
+        var states = TaskCatalog.GetDefaultTaskEnabledMap();
+        (states["1"], states["5"]) = (false, true);
+        Save(new AppSettings { PluginMode = PluginCleanupMode.Both, KeepNvTopps = true, Theme = "Light", TextSize = 110, RestorePointFirst = false, TaskEnabledStates = states });
+        Drawn.OnStaThread(() => ((ShellView)new MainWindow(null).Content).SettingsPage.ResetButton
+            .RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)));
+        var now = Saved();
+        Assert.Equal((PluginCleanupMode.DisableLoadOnly, false, "Windows", 100, true), (now.PluginMode, now.KeepNvTopps, now.Theme, now.TextSize, now.RestorePointFirst));
+        Assert.Equal(TaskCatalog.GetDefaultTaskEnabledMap(), now.TaskEnabledStates);
     }
 
     [Fact]
     public void A_theme_from_a_newer_version_does_not_lose_the_settings()
     {
         Save(new AppSettings { Theme = "Sepia", TextSize = 9999, KeepNvTopps = true });
-        Drawn.OnStaThread(() => ((ShellModel)((FrameworkElement)new MainWindow(null).Content).DataContext).Page = ShellPage.Tasks);
+        Drawn.OnStaThread(() => ((ShellModel)((FrameworkElement)new MainWindow(null).Content).DataContext).RestorePointFirst = false);
         Assert.Equal(("Windows", true), (Saved().Theme, Saved().KeepNvTopps));
     }
 
@@ -103,11 +132,11 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [Fact]
-    public void A_folder_as_argument_opens_the_installer_page_with_only_that_folder()
+    public void A_folder_as_argument_opens_Tasks_with_only_that_folder()
     {
         Save(new AppSettings { Scope = TargetScope.Both });
         Open(_installer, model =>
-            Assert.Equal((ShellPage.Installer, false, _installer), (model.Page, model.AlsoInstalled, model.InstallerFolder)));
+            Assert.Equal((ShellPage.Tasks, Target.Extracted, _installer), (model.Page, model.Target, model.InstallerFolder)));
     }
 
     [Fact]
@@ -118,7 +147,7 @@ public sealed class MainWindowTests : IDisposable
         Open(null, model =>
         {
             Assert.Equal((ShellPage.Basic, false), (model.Page, model.HasInstallerFolder));
-            model.Page = ShellPage.Tasks;
+            model.RestorePointFirst = false;
         });
         Assert.Equal(gone, Saved().PreInstallPath);
     }
@@ -131,8 +160,8 @@ public sealed class MainWindowTests : IDisposable
             model.Installer.Groups = SampleData.Groups();
             model.Installer.Groups.Single(g => g.Id == "2").IsOn = false;
             Assert.False(model.Tasks.Groups.Single(g => g.Id == "2").IsOn);
-            model.Tasks.AllOn = true;
-            Assert.True(model.Installer.AllOn);
+            model.Tasks.TurnAll(true);
+            Assert.True(model.Installer.Groups.All(g => g.IsOn));
         });
         Assert.True(Saved().TaskEnabledStates["5"]);
     }

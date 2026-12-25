@@ -44,7 +44,7 @@ namespace NvidiaTelemetryReducer
             OpenOverOwner();
 
             var body = new StackPanel { Margin = new Thickness(16, 12, 16, 14) };
-            body.Children.Add(SoftText("Makes a .txt with your NVTR version, Windows and .NET info, your settings, this session's log and the last 200 lines of nvtr.log. Attach it to an issue on GitHub or post it in the Guru3D thread. Both are in the Help menu."));
+            body.Children.Add(SoftText("Makes a .txt with your NVTR version, Windows and .NET info, your settings, this session's log and the last 200 lines of nvtr.log. Attach it to an issue on GitHub or post it in the Guru3D thread. Both are on the left of the main window."));
 
             body.Children.Add(Text("What's wrong? (optional)", "Ui.Strong", 14));
             _descriptionBox = AnswerBox("What's wrong?");

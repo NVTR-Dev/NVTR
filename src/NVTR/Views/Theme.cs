@@ -134,17 +134,17 @@ namespace NvidiaTelemetryReducer.Views
                 brush.Freeze();
                 foreach (string key in keys) colors["Ui." + key] = brush;
             }
-            Add(SystemColors.WindowColor, "Chrome", "List", "Band", "Hover", "Selected", "Button", "ButtonHover", "ButtonDown");
-            Add(SystemColors.WindowTextColor, "Text", "Soft", "Line", "Frame", "Rule", "ButtonLine", "GreenLine", "New", "Warn", "Bad");
-            Add(SystemColors.HighlightColor, "Green", "GreenHover", "GreenDown", "MenuPick");
-            Add(SystemColors.HighlightTextColor, "OnGreen", "OnMenuPick");
+            Add(SystemColors.WindowColor, "Chrome", "Side", "List", "Band", "Hover", "Button", "ButtonHover", "ButtonDown", "WarnBack");
+            Add(SystemColors.WindowTextColor, "LogoMask", "LogoLine", "Text", "Soft", "Line", "Frame", "Rule", "ButtonLine", "GreenLine", "New", "Warn", "WarnLine", "Bad");
+            Add(SystemColors.HighlightColor, "Green", "GreenHover", "GreenDown", "Amber", "AmberHover", "AmberDown", "NavPick");
+            Add(SystemColors.HighlightTextColor, "OnGreen", "OnAmber", "OnNavPick");
             return colors;
         }
 
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
-        public static void PaintTitleBar(Window window)
+        public static void PaintTitleBar(Window window, string color)
         {
             if (new WindowInteropHelper(window).Handle is var hwnd && hwnd == IntPtr.Zero) return;
             try
@@ -152,7 +152,7 @@ namespace NvidiaTelemetryReducer.Views
                 // Title bar colors are cosmetic: an older Windows just ignores them, so the result is dropped.
                 int dark = IsLight ? 0 : 1;
                 _ = DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
-                if (window.TryFindResource("Ui.Chrome") is SolidColorBrush { Color: var c })
+                if (window.TryFindResource(color) is SolidColorBrush { Color: var c })
                 {
                     int bgr = c.R | c.G << 8 | c.B << 16;
                     _ = DwmSetWindowAttribute(hwnd, 35, ref bgr, sizeof(int));

@@ -1,0 +1,126 @@
+<UserControl x:Class="NvidiaTelemetryReducer.Views.TargetsView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:NvidiaTelemetryReducer.Views">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show" />
+            <Style x:Key="Paths" TargetType="TextBox" BasedOn="{StaticResource Ui.PlainText}">
+                <Setter Property="IsReadOnly" Value="True" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+                <Style.Triggers>
+                    <Trigger Property="Text" Value="None found">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+                    </Trigger>
+                    <Trigger Property="Text" Value="No installer folder picked">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="Fact" TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="Service" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="16,0,0,0" />
+                <Style.Triggers>
+                    <Trigger Property="Text" Value="Running">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.New}" />
+                    </Trigger>
+                    <Trigger Property="Text" Value="Stopped">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Warn}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer Style="{StaticResource Ui.PageScroll}">
+        <StackPanel Margin="24,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="34" />
+                    <RowDefinition Height="8" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Style="{StaticResource Ui.Heading}" Text="This PC" VerticalAlignment="Center" />
+                <DockPanel Grid.Column="2">
+                    <Button x:Name="CheckButton" DockPanel.Dock="Right" Content="Check again" IsEnabled="{Binding CanEdit}" Style="{StaticResource Ui.PlainButton}" />
+                    <TextBlock Style="{StaticResource Ui.Heading}" Text="NVIDIA Windows services" VerticalAlignment="Center" />
+                </DockPanel>
+                <Border x:Name="PcBox" Grid.Row="2" Style="{StaticResource Ui.Box}">
+                    <StackPanel Margin="16,6" VerticalAlignment="Center">
+                        <DockPanel Height="30">
+                            <TextBlock Style="{StaticResource Ui.SoftText}" Width="104" Text="Graphics card" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Fact}" Text="{Binding GraphicsCard}" ToolTip="{Binding GraphicsCard}" />
+                        </DockPanel>
+                        <DockPanel Height="30">
+                            <TextBlock Style="{StaticResource Ui.SoftText}" Width="104" Text="Driver" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Fact}" Text="{Binding Driver}" />
+                        </DockPanel>
+                        <DockPanel Height="30">
+                            <TextBlock Style="{StaticResource Ui.SoftText}" Width="104" Text="Last run" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource Fact}" Text="{Binding LastRun}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="ServicesBox" Grid.Row="2" Grid.Column="2" Style="{StaticResource Ui.Box}">
+                    <StackPanel Margin="16,8.5,16,9.5">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Service}" Text="{Binding DriverService}" />
+                            <StackPanel UseLayoutRounding="False">
+                                <TextBlock Style="{StaticResource Ui.Code}" Text="NVDisplay.ContainerLocalSystem" />
+                                <TextBlock Style="{StaticResource Ui.Small}" Text="NVIDIA Display Driver container service" />
+                            </StackPanel>
+                        </DockPanel>
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Service}" Text="{Binding AppService}" />
+                            <StackPanel UseLayoutRounding="False">
+                                <TextBlock Style="{StaticResource Ui.Code}" Text="NvContainerLocalSystem" />
+                                <TextBlock Style="{StaticResource Ui.Small}" Text="NVIDIA App local container service" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Style="{StaticResource Ui.Heading}" Text="Installed NVIDIA folders found" Margin="0,14,0,8" />
+            <Border Style="{StaticResource Ui.Box}">
+                <TextBox Style="{StaticResource Paths}" Margin="16,11.5,16,6.5" Text="{Binding InstalledFolders, Mode=OneWay}" AutomationProperties.Name="Installed NVIDIA folders found" />
+            </Border>
+
+            <TextBlock Style="{StaticResource Ui.Heading}" Text="Extracted driver folders found" Margin="0,14,0,8" />
+            <Border Style="{StaticResource Ui.Box}">
+                <TextBox Style="{StaticResource Paths}" Margin="16,11.5,16,6.5" Text="{Binding ExtractedFolders, Mode=OneWay}" AutomationProperties.Name="Extracted driver folders found" />
+            </Border>
+
+            <TextBlock Style="{StaticResource Ui.Heading}" Text="Where NVTR keeps its files" Margin="0,14,0,8" />
+            <Border Style="{StaticResource Ui.Box}">
+                <StackPanel Margin="16,7.5,16,10.45">
+                    <DockPanel>
+                        <TextBlock Style="{StaticResource Ui.SoftParagraph}" Width="104" Text="Settings" />
+                        <TextBox Style="{StaticResource Paths}" Margin="0,4.1,0,-4.1" Text="{Binding SettingsFile, Mode=OneWay}" AutomationProperties.Name="Settings" />
+                    </DockPanel>
+                    <DockPanel Margin="0,2,0,0">
+                        <TextBlock Style="{StaticResource Ui.SoftParagraph}" Width="104" Text="Log file" />
+                        <TextBox Style="{StaticResource Paths}" Margin="0,4.1,0,-4.1" Text="{Binding LogFile, Mode=OneWay}" AutomationProperties.Name="Log file" />
+                    </DockPanel>
+                    <DockPanel Margin="0,2,0,0">
+                        <TextBlock Style="{StaticResource Ui.SoftParagraph}" Width="104" Text="This session" />
+                        <TextBox Style="{StaticResource Paths}" Margin="0,4.1,0,-4.1" Text="{Binding SessionBackup, Mode=OneWay}" AutomationProperties.Name="This session's backups" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

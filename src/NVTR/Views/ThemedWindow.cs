@@ -36,9 +36,12 @@ namespace NvidiaTelemetryReducer.Views
             Theme.Changed += OnThemeChanged;
         }
 
+        // The same color as what's right under it.
+        protected virtual string TitleBarColor => "Ui.Chrome";
+
         private void OnThemeChanged()
         {
-            Theme.PaintTitleBar(this);
+            Theme.PaintTitleBar(this, TitleBarColor);
             Rescale();
         }
 
@@ -51,7 +54,7 @@ namespace NvidiaTelemetryReducer.Views
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
-            Theme.PaintTitleBar(this);
+            Theme.PaintTitleBar(this, TitleBarColor);
             Theme.RoundToPixels(this);
         }
 

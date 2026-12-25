@@ -165,7 +165,7 @@ internal static class Inspector
     {
         for (var e = VisualTreeHelper.GetParent(part); e != null; e = VisualTreeHelper.GetParent(e))
         {
-            if (e is ScrollContentPresenter) return true;
+            if (e is ScrollContentPresenter or SettingsView) return true;
         }
         return false;
     }

@@ -6,7 +6,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignWidth="1080" d:DesignHeight="740"
+             d:DesignWidth="1140" d:DesignHeight="728"
              FontFamily="{DynamicResource Ui.Font}"
              Background="{DynamicResource Ui.Chrome}"
              UseLayoutRounding="True"
@@ -15,48 +15,11 @@
         <BooleanToVisibilityConverter x:Key="Show" />
     </UserControl.Resources>
     <!-- What starts with d: is only for the Visual Studio designer -->
-    <!-- Docked and not in rows: a grid shares out the leftover pixel depending on what's inside, and the buttons moved with the tab -->
+    <!-- Docked and not in rows: a grid shares out the leftover pixel depending on what's inside, and things moved with the page -->
     <DockPanel>
-        <!-- TabIndex because the tabs come after the panel in here, but not on screen -->
-        <Border x:Name="MenuBar" DockPanel.Dock="Top" Height="33" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Line}">
-            <Menu x:Name="MainMenu" AutomationProperties.Name="NVTR" Background="Transparent" Padding="0" Margin="6,0" Height="30" VerticalAlignment="Top">
-                <Menu.Template>
-                    <ControlTemplate TargetType="Menu">
-                        <ItemsPresenter />
-                    </ControlTemplate>
-                </Menu.Template>
-                <MenuItem Header="_File" Style="{DynamicResource Ui.MenuTop}">
-                    <MenuItem x:Name="BackupsItem" Header="Open backups" />
-                    <MenuItem x:Name="FoldersItem" Header="Folders" />
-                    <Separator Style="{DynamicResource Ui.MenuLine}" />
-                    <MenuItem x:Name="ExitItem" Header="Exit" />
-                </MenuItem>
-                <MenuItem Header="_Tools" Style="{DynamicResource Ui.MenuTop}">
-                    <MenuItem x:Name="CheckItem" Header="Check again" IsEnabled="{Binding CanEdit}" />
-                    <MenuItem x:Name="ServicesItem" Header="Restart NVIDIA services" IsEnabled="{Binding CanEdit}" />
-                    <MenuItem x:Name="RestorePointItem" Header="Create a restore point" IsEnabled="{Binding CanEdit}" />
-                    <MenuItem x:Name="ProtectionItem" Header="System Protection..." />
-                    <Separator Style="{DynamicResource Ui.MenuLine}" />
-                    <MenuItem x:Name="ThemeItem" Header="Theme" ItemContainerStyle="{DynamicResource Ui.MenuItem}" />
-                    <MenuItem x:Name="TextSizeItem" Header="Text size" ItemContainerStyle="{DynamicResource Ui.MenuItem}" />
-                    <Separator Style="{DynamicResource Ui.MenuLine}" />
-                    <MenuItem x:Name="DefaultsItem" Header="Reset to defaults" IsEnabled="{Binding CanEdit}" />
-                </MenuItem>
-                <MenuItem Header="_Help" Style="{DynamicResource Ui.MenuTop}">
-                    <MenuItem x:Name="GuideItem" Header="User guide" />
-                    <MenuItem x:Name="SourceItem" Header="m_w_h's guide" />
-                    <MenuItem x:Name="IssueItem" Header="Report an issue" />
-                    <MenuItem x:Name="GitHubItem" Header="GitHub" />
-                    <MenuItem x:Name="ThreadItem" Header="Guru3D thread" />
-                    <Separator Style="{DynamicResource Ui.MenuLine}" />
-                    <MenuItem x:Name="CoffeeItem" Header="Buy us a coffee" />
-                    <MenuItem x:Name="AboutItem" Header="About NVTR" />
-                </MenuItem>
-            </Menu>
-        </Border>
-
-        <Grid DockPanel.Dock="Bottom" Height="34">
-            <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Frame}" Padding="8,0,16,0">
+        <!-- TabIndex because the status bar comes first in here, but not on screen -->
+        <Grid x:Name="StatusBar" DockPanel.Dock="Bottom" Height="35" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3">
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Line}" Background="{DynamicResource Ui.Side}" Padding="8,0,16,0">
                 <DockPanel>
                     <Button x:Name="CoffeeButton" Style="{DynamicResource Ui.Coffee}" />
                     <TextBlock x:Name="StatusLabel" Style="{DynamicResource Ui.Small}" Text="{Binding Status}" Margin="16,0,0,1.05"
@@ -68,73 +31,86 @@
                          Visibility="{Binding Busy, Converter={StaticResource Show}}" AutomationProperties.Name="Working" />
         </Grid>
 
-        <Grid DockPanel.Dock="Bottom" Height="34" Margin="16,12" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3">
-            <DockPanel x:Name="ApplyBar" LastChildFill="False">
-                <CheckBox x:Name="RestorePointBox" TabIndex="0" Content="Make a restore point first" Style="{DynamicResource Ui.Check}" Padding="8,0,0,0"
-                          IsChecked="{Binding RestorePointFirst}" IsEnabled="{Binding CanEdit}" />
-                <Button x:Name="PrimaryButton" TabIndex="2" DockPanel.Dock="Right" Content="{Binding PrimaryText}" d:Content="Enable Basic Settings" Command="{Binding Primary}"
-                        Style="{DynamicResource Ui.MainButton}" MinWidth="188" />
-                <Button x:Name="UndoButton" TabIndex="1" DockPanel.Dock="Right" Content="{Binding UndoText}" d:Content="Undo All Changes" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}"
-                        Style="{DynamicResource Ui.PlainButton}" Margin="0,0,8,0" />
-            </DockPanel>
-            <DockPanel x:Name="LogBar" d:Visibility="Collapsed">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button x:Name="LogReportButton" Content="Report an issue" Style="{DynamicResource Ui.PlainButton}" />
-                    <Button x:Name="LogFileButton" Content="Open file" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" />
-                    <Button x:Name="LogClearButton" Content="Clear" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" />
-                    <Button x:Name="LogCopyButton" Content="Copy" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" />
+        <Border x:Name="Sidebar" DockPanel.Dock="Left" Width="233" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Ui.Line}" Background="{DynamicResource Ui.Side}"
+                KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0">
+            <DockPanel LastChildFill="False">
+                <Border x:Name="Logo" DockPanel.Dock="Top" Width="148" Height="148" Margin="0,8,0,0" BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource Ui.LogoLine}"
+                        OpacityMask="{DynamicResource Ui.LogoMask}" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="NVTR Exostenza Edition">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/NvidiaTelemetryReducer;component/Assets/nvtr_logo.jpg" Stretch="UniformToFill" />
+                    </Border.Background>
+                </Border>
+                <views:InkCentered DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,4,0,12" UseLayoutRounding="False">
+                    <TextBlock x:Name="VersionLabel" Style="{DynamicResource Ui.Small}" d:Text="v0.10.0" />
+                </views:InkCentered>
+                <StackPanel x:Name="Nav" DockPanel.Dock="Top" AutomationProperties.Name="Pages">
+                    <RadioButton x:Name="BasicNav" Content="Basic Mode" d:IsChecked="True" Style="{DynamicResource Ui.Nav}" />
+                    <RadioButton x:Name="TasksNav" Content="Tasks" Style="{DynamicResource Ui.Nav}" />
+                    <RadioButton x:Name="TargetsNav" Content="Targets &amp; Services" Style="{DynamicResource Ui.Nav}" />
+                    <RadioButton x:Name="LogNav" Content="Activity Log" Style="{DynamicResource Ui.Nav}" />
+                    <RadioButton x:Name="SettingsNav" Content="Settings &amp; About" Style="{DynamicResource Ui.Nav}" />
                 </StackPanel>
-                <TextBlock Style="{DynamicResource Ui.Small}" Text="nvtr.log keeps everything." Margin="0,0,0,1.05" VerticalAlignment="Center" />
+
+                <Border x:Name="Foot" DockPanel.Dock="Bottom" Margin="16,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Line}">
+                    <StackPanel Margin="0,9.1,0,10.2">
+                        <views:InkCentered HorizontalAlignment="Center" UseLayoutRounding="False">
+                            <TextBlock x:Name="AdminLabel" Style="{DynamicResource Ui.Small}" d:Text="Running as administrator" />
+                        </views:InkCentered>
+                        <Button x:Name="GuideButton" Content="User guide" Style="{DynamicResource Ui.PlainButton}" Margin="0,8,0,0" />
+                        <Button x:Name="IssueButton" Content="Report an issue" Style="{DynamicResource Ui.PlainButton}" Margin="0,8,0,0" />
+                        <Grid Margin="0,8,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="96" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="34" />
+                                <RowDefinition Height="8" />
+                                <RowDefinition Height="34" />
+                            </Grid.RowDefinitions>
+                            <Button x:Name="GitHubButton" Content="GitHub" Style="{DynamicResource Ui.PlainButton}" Padding="8,0" />
+                            <Button x:Name="ThreadButton" Grid.Column="2" Content="Guru3D" Style="{DynamicResource Ui.PlainButton}" Padding="8,0" />
+                            <Button x:Name="DataButton" Grid.Row="2" Content="App data" Style="{DynamicResource Ui.PlainButton}" Padding="8,0" />
+                            <Button x:Name="BackupsButton" Grid.Row="2" Grid.Column="2" Content="Backups" Style="{DynamicResource Ui.PlainButton}" Padding="8,0" />
+                        </Grid>
+                        <views:InkCentered HorizontalAlignment="Center" UseLayoutRounding="False">
+                            <TextBlock Style="{DynamicResource Ui.Small}" Text="by Exostenza &amp; Brian (indep-arg)" />
+                        </views:InkCentered>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" UseLayoutRounding="False">
+                            <TextBlock Style="{DynamicResource Ui.Small}" Text="based on" Margin="0,0,4,0" />
+                            <Button x:Name="SourceButton" Content="m_w_h's guide" FontSize="12.5" Style="{DynamicResource Ui.Link}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
             </DockPanel>
-        </Grid>
+        </Border>
 
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="52" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-            <Border x:Name="Panel" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2" Grid.Row="1" Margin="16,0" BorderThickness="1" CornerRadius="0,4,4,4"
-                    BorderBrush="{DynamicResource Ui.Frame}" Background="{DynamicResource Ui.List}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <views:BasicView x:Name="BasicPage" />
-                    <views:TaskListView x:Name="TasksPage" d:Visibility="Collapsed" DataContext="{Binding Tasks}" />
-                    <views:InstallerView x:Name="InstallerPage" d:Visibility="Collapsed" />
-                    <views:LogView x:Name="LogPage" d:Visibility="Collapsed" />
-                    <!-- In here so the frame stays put when the tab changes -->
-                    <Border x:Name="PathBox" Grid.Row="1" Height="34" Padding="12,0" BorderThickness="0,1,0,0"
-                            BorderBrush="{DynamicResource Ui.Frame}"
-                            Visibility="{Binding ShowPath, Converter={StaticResource Show}}">
-                        <TextBox x:Name="PathText" IsReadOnly="True" FontSize="13" BorderThickness="0" Padding="0" Background="Transparent"
-                                 Foreground="{DynamicResource Ui.Soft}" AutomationProperties.Name="Full path of the selected row">
-                            <TextBox.Template>
-                                <ControlTemplate TargetType="TextBox">
-                                    <ScrollViewer x:Name="PART_ContentHost" Margin="-2,0,-2,1.7" VerticalAlignment="Center" UseLayoutRounding="False" />
-                                </ControlTemplate>
-                            </TextBox.Template>
-                        </TextBox>
-                    </Border>
-                </Grid>
-            </Border>
-
-            <!-- After the panel, so the selected tab paints over its border -->
-            <Grid Grid.Row="0" Margin="16,0" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
-                <StackPanel x:Name="Tabs" Orientation="Horizontal" VerticalAlignment="Bottom">
-                    <RadioButton x:Name="BasicTab" Content="Basic Mode" d:IsChecked="True" Style="{DynamicResource Ui.Tab}" />
-                    <RadioButton x:Name="TasksTab" Content="Tasks" Style="{DynamicResource Ui.Tab}" />
-                    <RadioButton x:Name="InstallerTab" Content="Extracted installer" Style="{DynamicResource Ui.Tab}" />
-                    <RadioButton x:Name="LogTab" Content="Activity Log" Style="{DynamicResource Ui.Tab}" />
+        <Border x:Name="Header" DockPanel.Dock="Top" Height="73" Padding="24,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Line}"
+                KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
+            <DockPanel>
+                <StackPanel x:Name="PageButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ServicesButton" Content="Restart services" Command="{Binding RestartServices}" Style="{DynamicResource Ui.PlainButton}" />
+                    <Button x:Name="UndoButton" Content="{Binding UndoText}" d:Content="Undo All Changes (0)" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" d:Visibility="Collapsed" />
+                    <Button x:Name="PrimaryButton" Content="{Binding PrimaryText}" d:Content="Apply 13 Changes" Command="{Binding Primary}" Style="{DynamicResource Ui.MainButton}" MinWidth="188" Margin="8,0,0,0" d:Visibility="Collapsed" />
+                    <Button x:Name="LogFileButton" Content="Open log file" Style="{DynamicResource Ui.PlainButton}" d:Visibility="Collapsed" />
+                    <Button x:Name="LogClearButton" Content="Clear" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" d:Visibility="Collapsed" />
+                    <Button x:Name="LogCopyButton" Content="Copy" Style="{DynamicResource Ui.PlainButton}" Margin="8,0,0,0" d:Visibility="Collapsed" />
                 </StackPanel>
-                <!-- Built like a tab, so it stands on the same line as their text at any scale -->
-                <Grid Height="36" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                    <views:InkCentered Margin="0,9,0,0" VerticalAlignment="Top" UseLayoutRounding="False">
-                        <TextBlock x:Name="PcLabel" Style="{DynamicResource Ui.SoftText}" Text="{Binding PcText}" />
-                    </views:InkCentered>
-                </Grid>
-            </Grid>
+                <!-- The margin is what the title has over its capitals -->
+                <StackPanel VerticalAlignment="Center" Margin="0,0,0,3.4" UseLayoutRounding="False">
+                    <TextBlock x:Name="TitleLabel" Style="{DynamicResource Ui.Title}" Text="{Binding PageTitle}" d:Text="Basic Mode" />
+                    <TextBlock x:Name="SubtitleLabel" Style="{DynamicResource Ui.Small}" Text="{Binding PageText}" d:Text="Safe defaults in one click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid x:Name="Pages" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2">
+            <views:BasicView x:Name="BasicPage" />
+            <views:TaskListView x:Name="TasksPage" d:Visibility="Collapsed" />
+            <views:TargetsView x:Name="TargetsPage" d:Visibility="Collapsed" />
+            <views:LogView x:Name="LogPage" d:Visibility="Collapsed" />
+            <views:SettingsView x:Name="SettingsPage" d:Visibility="Collapsed" />
         </Grid>
     </DockPanel>
 </UserControl>

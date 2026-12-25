@@ -19,8 +19,8 @@ namespace NvidiaTelemetryReducer
             if (string.IsNullOrWhiteSpace(lastDriver) || string.IsNullOrWhiteSpace(currentDriver)) return null;
             if (lastDriver == currentDriver || tasks.Count == 0) return null;
 
-            // Called what the window calls them, the numbers are only in the guide.
-            var names = Views.PreviewRows.Bands.Where(b => tasks.Any(t => t.Id == b.Id)).Select(b => b.Title);
+            // Called what the window calls them.
+            var names = Views.PreviewRows.Tasks.Where(b => tasks.Any(t => t.Id == b.Id)).Select(b => b.Title);
             return $"Your NVIDIA driver changed since NVTR last ran ({ShortVersion(lastDriver)} to {ShortVersion(currentDriver)}). " +
                    "That usually puts NVIDIA's files back, so NVTR's changes may be gone.\n\n" +
                    $"Apply your selected tasks again? ({string.Join(", ", names)})\n\n" +

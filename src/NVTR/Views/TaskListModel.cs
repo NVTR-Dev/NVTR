@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 namespace NvidiaTelemetryReducer.Views
 {
-    // The list in Tasks, and the same one in Extracted installer.
+    // Tasks that go under the same title. The buttons for all of them go next to the first one.
+    internal sealed record TaskSection(string Title, IReadOnlyList<TaskGroup> Groups, bool IsFirst);
+
+    // What Tasks lists: for what's installed, for an extracted installer or for both.
     internal sealed class TaskListModel : Observable
     {
         private IReadOnlyList<TaskGroup> _groups = [];
-        private object? _selected;
         private bool _afterRun;
         private bool _checking;
         private bool _settingAll;
@@ -22,17 +24,14 @@ namespace NvidiaTelemetryReducer.Views
                 foreach (var g in _groups) g.Toggled -= OnToggled;
                 _groups = value;
                 foreach (var g in _groups) g.Toggled += OnToggled;
-                Lines = _groups.SelectMany(g => g.Rows.Prepend<object>(g)).ToList();
-                foreach (var g in _groups) g.CanEdit = _canEdit;
-                foreach (var row in Rows) row.AfterRun = _afterRun;
-                _selected = null;
+                foreach (var g in _groups) (g.CanEdit, g.AfterRun) = (_canEdit, _afterRun);
+                Sections = [.. _groups.GroupBy(g => g.Section).Select((s, i) => new TaskSection(s.Key, [.. s], i == 0))];
                 Raise();
                 Changed?.Invoke();
             }
         }
 
-        // Bands and rows one after the other, which is how the list draws them.
-        public IReadOnlyList<object> Lines { get; private set; } = [];
+        public IReadOnlyList<TaskSection> Sections { get; private set; } = [];
 
         public IEnumerable<ChangeRow> Rows => _groups.SelectMany(g => g.Rows);
 
@@ -40,18 +39,6 @@ namespace NvidiaTelemetryReducer.Views
 
         // NVIDIA's services can have a file locked right now. A run stops them first, so it may still work.
         public bool HasUnread => Rows.Any(r => r is { Active: true, State: RowState.CantRead or RowState.Failed });
-
-        public object? Selected
-        {
-            get => _selected;
-            set
-            {
-                Set(ref _selected, value as ChangeRow);
-                Raise(nameof(SelectedPath));
-            }
-        }
-
-        public string SelectedPath => (_selected as ChangeRow)?.FullPath ?? "Select a row to see its full path";
 
         public bool Checking
         {
@@ -68,24 +55,7 @@ namespace NvidiaTelemetryReducer.Views
             set
             {
                 if (!Set(ref _afterRun, value)) return;
-                foreach (var row in Rows) row.AfterRun = value;
-                Raise();
-            }
-        }
-
-        public string FirstHeader => _afterRun ? "Before" : "Now";
-        public string SecondHeader => _afterRun ? "Now" : "After";
-
-        // null when only some are on.
-        public bool? AllOn
-        {
-            get => _groups.All(g => g.IsOn) ? true : _groups.Any(g => g.IsOn) ? null : false;
-            set
-            {
-                _settingAll = true;
-                foreach (var g in _groups) g.IsOn = value == true;
-                _settingAll = false;
-                OnToggled();
+                foreach (var g in _groups) g.AfterRun = value;
             }
         }
 
@@ -99,12 +69,17 @@ namespace NvidiaTelemetryReducer.Views
             }
         }
 
+        public void TurnAll(bool on)
+        {
+            _settingAll = true;
+            foreach (var g in _groups) g.IsOn = on;
+            _settingAll = false;
+            OnToggled();
+        }
+
         private void OnToggled()
         {
-            if (_settingAll) return;
-            Raise(nameof(AllOn));
-            Raise(nameof(PendingValues));
-            Changed?.Invoke();
+            if (!_settingAll) Changed?.Invoke();
         }
     }
 }

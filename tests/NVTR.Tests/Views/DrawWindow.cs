@@ -1,6 +1,5 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
-using System.Globalization;
 using NvidiaTelemetryReducer.Views;
 
 namespace NVTR.Tests.Views;
@@ -9,34 +8,32 @@ namespace NVTR.Tests.Views;
 [Collection("Window")]
 public class DrawWindow
 {
+    public static TheoryData<string> Looks() => [.. SampleData.Looks().Select(l => l.Name)];
+
     [Theory]
-    [InlineData(nameof(ShellPage.Basic), false)]
-    [InlineData(nameof(ShellPage.Basic), true)]
-    [InlineData(nameof(ShellPage.Tasks), false)]
-    [InlineData(nameof(ShellPage.Tasks), true)]
-    [InlineData(nameof(ShellPage.Installer), false)]
-    [InlineData(nameof(ShellPage.Log), false)]
-    public void Save(string pageName, bool applied)
+    [MemberData(nameof(Looks))]
+    public void Save(string look)
     {
         string? folder = Environment.GetEnvironmentVariable("NVTR_DRAW");
         if (string.IsNullOrEmpty(folder)) return;
         Directory.CreateDirectory(folder);
-        var page = Enum.Parse<ShellPage>(pageName);
-
-        var model = SampleData.Model(page, applied);
-        model.Tasks.Selected = model.Tasks.Rows.First(r => r.HasOwnCheck);
+        string name = look.ToLowerInvariant().Replace(' ', '_');
+        var model = SampleData.Looks().First(l => l.Name == look).Make();
         Drawn.Run(model, d =>
         {
             d.UseHighContrast();
-            d.Save(Path.Combine(folder, $"{pageName}-{applied}-contrast.png".ToLowerInvariant()));
+            d.Save(Path.Combine(folder, $"{name}-contrast.png"));
         });
         foreach (string theme in new[] { "Dark", "Light", "Onyx" })
-        foreach (bool small in new[] { false, true })
-        foreach (double scale in new[] { 1, 1.25, 1.5, 1.75, 2 })
         {
-            string name = string.Join('-', page, applied ? "after" : "before", theme.ToLowerInvariant(),
-                small ? "small" : "normal", (scale * 100).ToString(CultureInfo.InvariantCulture)).ToLowerInvariant();
-            Drawn.Run(model, d => d.Save(Path.Combine(folder, name + ".png")), theme, small ? 960 : 1080, small ? 640 : 740, scale);
+            string start = Path.Combine(folder, $"{name}-{theme.ToLowerInvariant()}");
+            Drawn.Run(model, d => d.Save($"{start}-whole.png"), theme, height: SampleData.Tall);
+            foreach (bool small in new[] { false, true })
+            foreach (double scale in new[] { 1, 1.25, 1.5, 2 })
+            {
+                Drawn.Run(model, d => d.Save(FormattableString.Invariant($"{start}-{(small ? "small" : "normal")}-{scale * 100}.png")), theme,
+                    small ? SampleData.SmallWidth : SampleData.Width, small ? SampleData.SmallHeight : SampleData.Height, scale);
+            }
         }
     }
 

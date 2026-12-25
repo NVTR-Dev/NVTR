@@ -10,9 +10,9 @@
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="Show" />
 
-            <GridLength x:Key="BeforeWidth">250</GridLength>
-            <GridLength x:Key="AfterWidth">214</GridLength>
-            <GridLength x:Key="StatusWidth">112</GridLength>
+            <GridLength x:Key="BeforeWidth">242</GridLength>
+            <GridLength x:Key="AfterWidth">190</GridLength>
+            <GridLength x:Key="StatusWidth">104</GridLength>
 
             <Style x:Key="HeaderText" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
                 <Setter Property="FontSize" Value="12.5" />
@@ -26,7 +26,6 @@
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding Dimmed}" Value="True">
                         <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
-                        <Setter Property="Opacity" Value="0.75" />
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -61,159 +60,192 @@
                 <Setter Property="BorderThickness" Value="1,0,0,0" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Ui.Rule}" />
             </Style>
-
-            <!-- 32 without the lines: an even number, or the checkbox and the text can't both be in the middle -->
-            <DataTemplate DataType="{x:Type views:TaskGroup}">
-                <Border x:Name="Band" Height="34" BorderThickness="0,1,0,1" BorderBrush="{DynamicResource Ui.Rule}" Background="{DynamicResource Ui.Band}">
-                    <Grid>
-                        <Border x:Name="TopLine" Height="1" Margin="0,-1,0,0" VerticalAlignment="Top" Background="{DynamicResource Ui.Frame}" />
-                        <CheckBox Style="{StaticResource Ui.TaskCheck}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
-                                  IsChecked="{Binding IsOn}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding Title}" />
-                        <!-- The same columns as the rows, all of them, or they round to different pixels -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="40" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="{DynamicResource BeforeWidth}" />
-                                <ColumnDefinition Width="{DynamicResource AfterWidth}" />
-                                <ColumnDefinition Width="{DynamicResource StatusWidth}" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center" UseLayoutRounding="False">
-                                <TextBlock Style="{StaticResource Ui.Strong}" Text="{Binding Title}" ToolTip="{Binding Help}" />
-                                <TextBlock Style="{StaticResource Ui.SoftText}" Text="{Binding Description}" Margin="10,0,0,0" ToolTip="{Binding Help}" />
-                            </StackPanel>
-                            <!-- It decides what After says, so it goes in that column, with its text right above the ones below.
-                                 The dividers are see-through here, but they take the same room as in the rows. -->
-                            <Border Grid.Column="3" Style="{StaticResource Divider}" BorderBrush="Transparent">
-                                <ComboBox Style="{StaticResource Ui.Combo}" Width="160" HorizontalAlignment="Left"
-                                          ItemsSource="{Binding Modes}" SelectedIndex="{Binding Mode}" IsEnabled="{Binding CanEdit}"
-                                          Visibility="{Binding HasModes, Converter={StaticResource Show}}"
-                                          AutomationProperties.Name="How to stop the plugins" />
-                            </Border>
-                            <Border Grid.Column="4" Style="{StaticResource Divider}" BorderBrush="Transparent">
-                                <TextBlock Style="{StaticResource Ui.SoftText}" FontSize="13" Margin="12,0,0,0" VerticalAlignment="Center" Text="Nothing found"
-                                           Visibility="{Binding IsEmpty, Converter={StaticResource Show}}" />
-                            </Border>
-                        </Grid>
-                    </Grid>
-                </Border>
-                <DataTemplate.Triggers>
-                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
-                        <Setter TargetName="Band" Property="Height" Value="33" />
-                        <Setter TargetName="Band" Property="BorderThickness" Value="0,0,0,1" />
-                        <Setter TargetName="TopLine" Property="Visibility" Value="Collapsed" />
+            <!-- Off, the whole task goes softer. The x in its checkbox says it too. -->
+            <Style x:Key="TaskTitle" TargetType="TextBlock" BasedOn="{StaticResource Ui.Strong}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsOn}" Value="False">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
                     </DataTrigger>
-                </DataTemplate.Triggers>
-            </DataTemplate>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="TaskResult" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasNews}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding NeedsALook}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Warn}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
 
+            <!-- 26 without the line: an even number, or the text can't be in the middle -->
             <DataTemplate DataType="{x:Type views:ChangeRow}">
-                <Border Height="27" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Rule}">
+                <Border Height="27" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Rule}">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="{DynamicResource BeforeWidth}" />
                             <ColumnDefinition Width="{DynamicResource AfterWidth}" />
                             <ColumnDefinition Width="{DynamicResource StatusWidth}" />
                         </Grid.ColumnDefinitions>
-                        <CheckBox Style="{StaticResource Ui.TaskCheck}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
-                                  IsChecked="{Binding IsOn}" IsEnabled="{Binding Group.CanEdit}" AutomationProperties.Name="{Binding Name}"
-                                  Visibility="{Binding HasOwnCheck, Converter={StaticResource Show}}" />
-                        <DockPanel Grid.Column="1" LastChildFill="False">
-                            <TextBlock Style="{StaticResource Cell}" Margin="12,0,0,0" Text="{Binding Name}" ToolTip="{Binding FullPath}" />
+                        <DockPanel LastChildFill="False" Margin="46,0,0,0">
+                            <TextBlock Style="{StaticResource Cell}" Margin="0" Text="{Binding Name}" ToolTip="{Binding Details}" />
                             <TextBlock Style="{StaticResource Ui.SoftText}" FontSize="12.5" Margin="10,0,8,0.8" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                       Text="{Binding Folder}" ToolTip="{Binding FullPath}"
+                                       Text="{Binding Folder}" ToolTip="{Binding Details}"
                                        Visibility="{Binding ShowFolder, Converter={StaticResource Show}}" />
-                            <TextBlock Style="{StaticResource Ui.TextBlock}" FontSize="12.5" Margin="10,0,0,0.8" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource Ui.Warn}" Text="{Binding Note}" ToolTip="{Binding NoteHelp}"
-                                       Visibility="{Binding ShowNote, Converter={StaticResource Show}}" />
+                            <TextBlock FontSize="12.5" Margin="10,0,0,0.8" VerticalAlignment="Center" Text="{Binding Note}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
+                                        <Setter Property="Foreground" Value="{DynamicResource Ui.Warn}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ShowNote}" Value="False">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <!-- It's explained right above, in the task -->
+                                            <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=views:TaskListView}}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </DockPanel>
-                        <Border Grid.Column="2" Style="{StaticResource Divider}">
+                        <Border Grid.Column="1" Style="{StaticResource Divider}">
                             <TextBlock Style="{StaticResource BeforeCell}" Text="{Binding Before}" ToolTip="{Binding Details}" />
                         </Border>
-                        <Border Grid.Column="3" Style="{StaticResource Divider}">
+                        <Border Grid.Column="2" Style="{StaticResource Divider}">
                             <TextBlock Style="{StaticResource AfterCell}" Text="{Binding SecondValue}" ToolTip="{Binding Details}" />
                         </Border>
-                        <Border Grid.Column="4" Style="{StaticResource Divider}">
+                        <Border Grid.Column="3" Style="{StaticResource Divider}">
                             <TextBlock Style="{StaticResource StatusCell}" Text="{Binding Status}" />
                         </Border>
                     </Grid>
                 </Border>
             </DataTemplate>
 
-            <!-- Bands can't take the focus, so they can't be selected either: only their checkbox does anything -->
-            <Style x:Key="Line" TargetType="ListBoxItem">
-                <Setter Property="Focusable" Value="{Binding CanSelect}" />
-                <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.FocusInside}" />
-                <Setter Property="IsTabStop" Value="False" />
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="ListBoxItem">
-                            <Grid x:Name="Root" Background="Transparent">
-                                <ContentPresenter />
-                                <Rectangle x:Name="Edge" Width="3" HorizontalAlignment="Left" Fill="{DynamicResource Ui.Text}" Visibility="Collapsed" />
-                            </Grid>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Hover}" />
-                                </Trigger>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Selected}" />
-                                    <Setter TargetName="Edge" Property="Visibility" Value="Visible" />
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
+            <DataTemplate DataType="{x:Type views:TaskMode}">
+                <RadioButton Height="24" Margin="0,0,24,0" Content="{Binding Text}" Style="{StaticResource Ui.Radio}" IsChecked="{Binding IsPicked}" IsEnabled="{Binding Group.CanEdit}" />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type views:TaskGroup}">
+                <Border x:Name="Task" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Frame}">
+                    <StackPanel>
+                        <!-- 24 and not 20, or the checkbox and the text can't round to the same middle -->
+                        <Grid Height="24" Margin="0,6,16,0">
+                            <CheckBox Style="{StaticResource Ui.TaskCheck}" Width="16" Margin="16,0,0,0" HorizontalAlignment="Left"
+                                      IsChecked="{Binding IsOn}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="{Binding AccessibleName}" />
+                            <DockPanel Margin="46,0,0,0">
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource TaskResult}" Text="{Binding Result}" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource TaskTitle}" Text="{Binding Number}" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource TaskTitle}" Text="{Binding Title}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource Ui.Small}" Text="{Binding Where}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource Ui.Small}" Foreground="{DynamicResource Ui.Bad}" Text="{Binding Warning}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Visibility="{Binding HasWarning, Converter={StaticResource Show}}" />
+                            </DockPanel>
+                        </Grid>
+                        <StackPanel Margin="46,-2,16,10">
+                            <TextBlock Style="{StaticResource Ui.SoftParagraph}" Text="{Binding Text}" />
+                            <ItemsControl ItemsSource="{Binding Modes}" Focusable="False" Margin="0,8,0,-2" KeyboardNavigation.TabNavigation="Once"
+                                          AutomationProperties.Name="How to stop the plugins" Visibility="{Binding HasModes, Converter={StaticResource Show}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <StackPanel Visibility="{Binding HasTuning, Converter={StaticResource Show}}" Margin="0,7,0,0">
+                                <CheckBox Height="24" Content="I use Automatic Tuning in NVIDIA App" Style="{StaticResource Ui.Check}" Padding="8,0,0,0"
+                                          HorizontalAlignment="Left" IsChecked="{Binding UsesAutomaticTuning}" IsEnabled="{Binding CanChangeTuning}" />
+                                <TextBlock Style="{StaticResource Ui.SoftParagraph}" Margin="24,0,0,0" Text="{x:Static views:TaskGroup.TuningHelp}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding HasRows, Converter={StaticResource Show}}">
+                            <Border Height="27" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Line}" Background="{DynamicResource Ui.Band}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="{DynamicResource BeforeWidth}" />
+                                        <ColumnDefinition Width="{DynamicResource AfterWidth}" />
+                                        <ColumnDefinition Width="{DynamicResource StatusWidth}" />
+                                    </Grid.ColumnDefinitions>
+                                    <DockPanel Margin="46,0,0,0">
+                                        <TextBlock Style="{StaticResource HeaderText}" Margin="0,0,12,1.2" Text="{Binding NameHeader}" />
+                                    </DockPanel>
+                                    <Border Grid.Column="1" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Line}">
+                                        <TextBlock Style="{StaticResource HeaderText}" Text="{Binding FirstHeader}" />
+                                    </Border>
+                                    <Border Grid.Column="2" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Line}">
+                                        <TextBlock Style="{StaticResource HeaderText}" Text="{Binding SecondHeader}" />
+                                    </Border>
+                                    <Border Grid.Column="3" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Line}">
+                                        <TextBlock Style="{StaticResource HeaderText}" Text="Status" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" AutomationProperties.Name="{Binding AccessibleName}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                        <Setter TargetName="Task" Property="BorderThickness" Value="0" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type views:TaskSection}">
+                <StackPanel Margin="0,0,0,12">
+                    <Grid x:Name="Top" Height="24" Margin="0,0,0,6">
+                        <TextBlock Style="{StaticResource Ui.Heading}" Text="{Binding Title}" VerticalAlignment="Center" />
+                        <!-- For all of them, not only the ones under this title -->
+                        <StackPanel x:Name="All" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="Collapsed">
+                            <Button Tag="on" Content="Enable all" IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=views:TaskListView}}" Style="{StaticResource Ui.PlainButton}" />
+                            <Button Tag="off" Content="Disable all" IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=views:TaskListView}}" Style="{StaticResource Ui.PlainButton}" Margin="8,0,0,0" />
+                            <Button Tag="defaults" Content="Defaults" IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=views:TaskListView}}" Style="{StaticResource Ui.PlainButton}" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Style="{StaticResource Ui.Box}">
+                        <ItemsControl ItemsSource="{Binding Groups}" Focusable="False" />
+                    </Border>
+                </StackPanel>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsFirst}" Value="True">
+                        <Setter TargetName="Top" Property="Height" Value="34" />
+                        <Setter TargetName="Top" Property="Margin" Value="0,0,0,8" />
+                        <Setter TargetName="All" Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
+    <ScrollViewer x:Name="Scroll" Style="{StaticResource Ui.PageScroll}">
+        <!-- 12 below too, from the last section -->
+        <StackPanel Margin="24,12,24,0">
+            <views:NoticeView x:Name="Notice" />
 
-    <ListBox x:Name="List" ItemsSource="{Binding Lines}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource Line}"
-             Focusable="False" KeyboardNavigation.TabNavigation="Continue" VirtualizingPanel.IsVirtualizing="False"
-             ScrollViewer.CanContentScroll="False" AutomationProperties.Name="Changes">
-        <ListBox.Template>
-            <ControlTemplate TargetType="ListBox">
-                <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ScrollViewer.Template>
-                        <ControlTemplate TargetType="ScrollViewer">
-                            <DockPanel>
-                                <ScrollBar x:Name="PART_VerticalScrollBar" DockPanel.Dock="Right" Style="{StaticResource Ui.ScrollBar}"
-                                           Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
-                                           Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
-                                <!-- Inside the scroller on purpose: it loses the same width to the scrollbar as the rows do -->
-                                <Border x:Name="Header" DockPanel.Dock="Top" Height="31" BorderThickness="0,0,0,1"
-                                        BorderBrush="{DynamicResource Ui.Frame}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="40" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="{DynamicResource BeforeWidth}" />
-                                            <ColumnDefinition Width="{DynamicResource AfterWidth}" />
-                                            <ColumnDefinition Width="{DynamicResource StatusWidth}" />
-                                        </Grid.ColumnDefinitions>
-                                        <CheckBox Style="{StaticResource Ui.TaskCheck}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
-                                                  IsChecked="{Binding AllOn}" IsEnabled="{Binding CanEdit}" ToolTip="Turn every task on or off" AutomationProperties.Name="All tasks" />
-                                        <TextBlock Grid.Column="1" Style="{StaticResource HeaderText}" Text="File or registry key" />
-                                        <Border Grid.Column="2" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Frame}">
-                                            <TextBlock Style="{StaticResource HeaderText}" Text="{Binding FirstHeader}" />
-                                        </Border>
-                                        <Border Grid.Column="3" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Frame}">
-                                            <TextBlock Style="{StaticResource HeaderText}" Text="{Binding SecondHeader}" />
-                                        </Border>
-                                        <Border Grid.Column="4" Style="{StaticResource Divider}" BorderBrush="{DynamicResource Ui.Frame}">
-                                            <TextBlock Style="{StaticResource HeaderText}" Text="Status" />
-                                        </Border>
-                                    </Grid>
-                                </Border>
-                                <ScrollContentPresenter CanContentScroll="False" />
-                            </DockPanel>
-                        </ControlTemplate>
-                    </ScrollViewer.Template>
-                    <ItemsPresenter />
-                </ScrollViewer>
-            </ControlTemplate>
-        </ListBox.Template>
-    </ListBox>
+            <Border x:Name="TargetBox" Style="{StaticResource Ui.Box}" Margin="0,0,0,12">
+                <StackPanel Margin="16,11.9,16,12.1">
+                    <DockPanel Height="24" LastChildFill="False">
+                        <TextBlock Style="{StaticResource Ui.Heading}" Text="What to change" VerticalAlignment="Center" />
+                        <StackPanel x:Name="Targets" Orientation="Horizontal" Margin="32,0,0,0" KeyboardNavigation.TabNavigation="Once" IsEnabled="{Binding CanEdit}">
+                            <RadioButton x:Name="InstalledRadio" Content="Installed driver and app" Style="{StaticResource Ui.Radio}" IsChecked="{Binding IsInstalled}" />
+                            <RadioButton x:Name="ExtractedRadio" Content="Extracted installer" Style="{StaticResource Ui.Radio}" IsChecked="{Binding IsExtracted}" Margin="24,0,0,0" />
+                            <RadioButton x:Name="BothRadio" Content="Both" Style="{StaticResource Ui.Radio}" IsChecked="{Binding IsBoth}" Margin="24,0,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel x:Name="FolderPart" Margin="0,11,0,0" Visibility="{Binding UsesFolder, Converter={StaticResource Show}}">
+                        <DockPanel KeyboardNavigation.TabNavigation="Local">
+                            <Button x:Name="ClearFolderButton" TabIndex="2" DockPanel.Dock="Right" Content="Clear" Style="{StaticResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
+                            <Button x:Name="BrowseButton" TabIndex="1" DockPanel.Dock="Right" Content="Browse..." Style="{StaticResource Ui.PlainButton}" Margin="8,0,0,0" IsEnabled="{Binding CanEdit}" />
+                            <TextBox x:Name="FolderBox" TabIndex="0" Tag="No folder picked" Style="{StaticResource Ui.TextBox}" IsReadOnly="{Binding Busy}" AutomationProperties.Name="Installer folder" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Ui.Note}" Margin="0,6,0,0" Text="Pick the folder you extracted the installer to with 7-Zip, the one with setup.exe in it. Apply the changes, then run setup.exe from there." />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <ItemsControl x:Name="List" ItemsSource="{Binding List.Sections}" Focusable="False" AutomationProperties.Name="Tasks" />
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

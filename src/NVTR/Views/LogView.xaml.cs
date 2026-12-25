@@ -1,9 +1,11 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Collections.Specialized;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Media;
 
 namespace NvidiaTelemetryReducer.Views
 {
@@ -63,7 +65,10 @@ namespace NvidiaTelemetryReducer.Views
                 _ => "Ui.Text"
             });
             if (entry.Severity == LogSeverity.Header) message.FontWeight = FontWeights.SemiBold;
-            var line = new Paragraph { Margin = new Thickness(0) };
+            // What doesn't fit goes on under the message, not under the time.
+            double indent = new FormattedText(stamp.Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                new Typeface(Box.FontFamily, Box.FontStyle, Box.FontWeight, Box.FontStretch), Box.FontSize, Brushes.Black, 1).WidthIncludingTrailingWhitespace;
+            var line = new Paragraph { Margin = new Thickness(indent, 0, 0, 0), TextIndent = -indent };
             line.Inlines.Add(stamp);
             line.Inlines.Add(message);
             _lines.Add(line);

@@ -38,7 +38,7 @@ public class ButtonTests
         model.UndoCount = 3;
         Drawn.Run(model, d =>
         {
-            foreach (string name in new[] { "PrimaryButton", "UndoButton" })
+            foreach (string name in new[] { "PrimaryButton", "UndoButton", "RestorePointButton" })
             {
                 var button = (Button)d.Named(name);
                 var rest = Look(button);
@@ -110,9 +110,9 @@ public class ButtonTests
         var model = SampleData.Model(ShellPage.Basic);
         Drawn.Run(model, d =>
         {
-            foreach (var (page, undo) in new[] { (ShellPage.Basic, 0), (ShellPage.Tasks, 3), (ShellPage.Installer, 11), (ShellPage.Log, 0) })
+            foreach (var (page, undo) in new[] { (ShellPage.Basic, 0), (ShellPage.Tasks, 3), (ShellPage.Targets, 11), (ShellPage.Log, 0), (ShellPage.Settings, 0) })
             {
-                (model.Page, model.UndoCount) = (page, undo);
+                (model.Page, model.UndoCount, model.RestartNeeded) = (page, undo, page == ShellPage.Tasks);
                 Check(d);
             }
             model.Busy = true;
@@ -143,7 +143,7 @@ public class ButtonTests
     {
         var model = SampleData.Model();
         model.UndoCount = 0;
-        Assert.Equal("Undo All Changes", model.UndoText);
+        Assert.Equal("Undo All Changes (0)", model.UndoText);
         model.UndoCount = 3;
         Assert.Equal("Undo All Changes (3)", model.UndoText);
     }

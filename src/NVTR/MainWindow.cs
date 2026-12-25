@@ -14,7 +14,7 @@ namespace NvidiaTelemetryReducer
     internal sealed partial class MainWindow : ThemedWindow
     {
         private readonly TelemetryEngine _engine = new();
-        private readonly ShellModel _model = new();
+        private readonly ShellModel _model;
         private readonly ShellView _view;
 
         private string _preInstallPath;
@@ -24,7 +24,6 @@ namespace NvidiaTelemetryReducer
         private bool _restorePointCreated;
         private bool _following = true;
         private bool _launched;
-        private bool _restartNeeded;
         private readonly bool _checkOldHistory;
         private readonly string? _lastVersion;
         private string? _lastDriver;
@@ -32,13 +31,21 @@ namespace NvidiaTelemetryReducer
         private ThemeChoice _theme;
         private int _textSize;
 
-        private static readonly Size Least = new(976, 679);
+        private static readonly Size Least = new(1076, 679);
+        private static readonly string[] Services = ["NVDisplay.ContainerLocalSystem", "NvContainerLocalSystem"];
 
         // Set by App when the startup diagnostics found changes.json damaged and parked it.
         internal string? StartupLedgerSetAside { get; set; }
 
         public MainWindow(string? initialPreInstallPath)
         {
+            _model = new ShellModel
+            {
+                IsAdmin = Elevation.IsAdmin(),
+                SettingsFile = SettingsStore.GetSettingsFilePath(),
+                LogFile = LogFile.GetDefaultLogFilePath(),
+                SessionBackup = _engine.SessionBackup
+            };
             Title = $"{AppInfo.AppName} {AppInfo.AppVersion}";
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
@@ -46,8 +53,8 @@ namespace NvidiaTelemetryReducer
             (_theme, _textSize) = (Theme.ParseChoice(saved.Theme), saved.TextSize);
             // It may have been picked on a bigger screen.
             Theme.Pick(_theme, BiggestThatFits(Least, _textSize, SystemParameters.WorkArea.Size));
-            // 1080x740 inside, plus what Windows adds around.
-            SetSize(1096, 779, Least.Width, Least.Height);
+            // 1140x728 inside, plus what Windows adds around.
+            SetSize(1156, 767, Least.Width, Least.Height);
 
             _lastVersion = existedOnDisk ? saved.LastAppVersion : null;
             // Settings that couldn't be read don't say which version it was, and saving now would replace them.
@@ -57,21 +64,22 @@ namespace NvidiaTelemetryReducer
             _stopNvTopps = !saved.KeepNvTopps;
             _lastDriver = saved.LastDriver;
             _preInstallPath = Clean(saved.PreInstallPath);
-            _model.AlsoInstalled = saved.Scope == TargetScope.Both;
+            _model.RestorePointFirst = saved.RestorePointFirst;
 
             bool fromArgument = !string.IsNullOrWhiteSpace(initialPreInstallPath) && Directory.Exists(initialPreInstallPath);
-            if (fromArgument)
-            {
-                _preInstallPath = Path.GetFullPath(initialPreInstallPath!);
-                _model.AlsoInstalled = false;
-            }
+            if (fromArgument) _preInstallPath = Path.GetFullPath(initialPreInstallPath!);
             if (Directory.Exists(_preInstallPath)) _model.InstallerFolder = _preInstallPath;
-            if (fromArgument || (saved.Scope != TargetScope.AfterInstallOnly && _model.HasInstallerFolder)) _model.Page = ShellPage.Installer;
+            // Without the folder there's nothing to do there, so it opens like the first time.
+            if (fromArgument || (saved.Scope != TargetScope.AfterInstallOnly && _model.HasInstallerFolder))
+            {
+                _model.Target = saved.Scope == TargetScope.Both && !fromArgument ? Target.Both : Target.Extracted;
+                _model.Page = ShellPage.Tasks;
+            }
 
             _view = new ShellView(_model);
             Content = _view;
             ConnectModel();
-            ConnectMenus();
+            ConnectButtons();
 
             if (!string.IsNullOrWhiteSpace(loadWarning))
             {
@@ -92,11 +100,17 @@ namespace NvidiaTelemetryReducer
             _model.Tasks.Checking = true;
         }
 
-        // Basic Mode and Tasks change what's installed. Extracted installer changes the folder, and both when asked to.
-        private TargetScope CurrentScope =>
-            _model.Page != ShellPage.Installer || !_model.HasInstallerFolder ? TargetScope.AfterInstallOnly : InstallerScope;
+        protected override string TitleBarColor => "Ui.Side";
 
-        private TargetScope InstallerScope => _model.AlsoInstalled ? TargetScope.Both : TargetScope.PreInstallOnly;
+        // What Tasks changes. Basic Mode is always for what's installed.
+        private TargetScope CurrentScope => _model.HasInstallerFolder ? FolderScope : TargetScope.AfterInstallOnly;
+
+        private TargetScope FolderScope => _model.Target switch
+        {
+            Target.Extracted => TargetScope.PreInstallOnly,
+            Target.Both => TargetScope.Both,
+            _ => TargetScope.AfterInstallOnly
+        };
 
         private static string Clean(string? path) => (path ?? "").Trim().Trim('"');
 
@@ -104,63 +118,61 @@ namespace NvidiaTelemetryReducer
         {
             _model.PrimaryPressed += OnPrimary;
             _model.UndoPressed += UndoAll;
+            _model.RestartPressed += async () =>
+            {
+                if (!_isBusy) await RestartServicesAsync();
+            };
+            _model.RestorePointPressed += async () =>
+            {
+                if (!_isBusy) await CreateRestorePointAsync();
+            };
+            _model.ProtectionPressed += OpenSystemProtection;
             _model.Tasks.Changed += () => Follow(_model.Tasks);
             _model.Installer.Changed += () => Follow(_model.Installer);
             _model.Recommended.Changed += () => Follow(_model.Recommended);
             _model.PropertyChanged += OnModelChanged;
-            _view.InstallerPage.PickFolder += PickInstallerFolder;
-            _view.InstallerPage.FolderTyped += path => _ = UseInstallerFolderAsync(path);
+            _view.TasksPage.PickFolder += PickInstallerFolder;
+            _view.TasksPage.FolderTyped += path => _ = UseInstallerFolderAsync(path);
+            _view.TasksPage.DefaultsPressed += UseDefaultTasks;
         }
 
-        private bool _alsoInstalledShown;
-        private ShellPage _pageShown;
+        private Target _targetShown;
+        private bool _restorePointFirstShown;
 
         private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (_model.Page != _pageShown)
+            if (_model.RestorePointFirst != _restorePointFirstShown)
             {
-                _pageShown = _model.Page;
+                _restorePointFirstShown = _model.RestorePointFirst;
                 SaveSettings();
             }
-            if (_model.AlsoInstalled != _alsoInstalledShown)
+            if (_model.Target != _targetShown)
             {
-                _alsoInstalledShown = _model.AlsoInstalled;
+                _targetShown = _model.Target;
                 SaveSettings();
                 if (!_isBusy) _ = CheckAsync();
             }
         }
 
-        private void ConnectMenus()
+        private void ConnectButtons()
         {
-            (_pageShown, _alsoInstalledShown) = (_model.Page, _model.AlsoInstalled);
-            _view.BackupsItem.Click += (_, _) => OpenBackups();
-            _view.FoldersItem.Click += (_, _) => ShowFolders();
-            _view.ExitItem.Click += (_, _) => Close();
-            _view.CheckItem.Click += async (_, _) =>
+            (_targetShown, _restorePointFirstShown) = (_model.Target, _model.RestorePointFirst);
+            _view.GuideButton.Click += (_, _) => new UserGuideWindow { Owner = this }.ShowDialog();
+            _view.IssueButton.Click += (_, _) => ReportIssue();
+            _view.GitHubButton.Click += (_, _) => Open(AppInfo.GitHubUrl);
+            _view.ThreadButton.Click += (_, _) => Open(AppInfo.Guru3DUrl);
+            _view.DataButton.Click += (_, _) => OpenData();
+            _view.BackupsButton.Click += (_, _) => OpenBackups();
+            _view.SourceButton.Click += (_, _) => Open(AppInfo.SourceCreditUrl);
+            _view.CoffeeButton.Click += (_, _) => Open(AppInfo.SupportUrl);
+            _view.SettingsPage.LinkPressed += Open;
+            _view.SettingsPage.ResetButton.Click += (_, _) => ResetEverything();
+            _view.TargetsPage.CheckButton.Click += async (_, _) =>
             {
                 if (_isBusy) return;
                 await CheckAsync();
                 _model.Status = "Checked again";
             };
-            _view.ServicesItem.Click += async (_, _) =>
-            {
-                if (!_isBusy) await RestartServicesAsync();
-            };
-            _view.RestorePointItem.Click += async (_, _) =>
-            {
-                if (!_isBusy) await CreateRestorePointAsync();
-            };
-            _view.ProtectionItem.Click += (_, _) => OpenSystemProtection();
-            _view.DefaultsItem.Click += (_, _) => ResetDefaults();
-            _view.GuideItem.Click += (_, _) => new UserGuideWindow { Owner = this }.ShowDialog();
-            _view.SourceItem.Click += (_, _) => Open(AppInfo.SourceCreditUrl);
-            _view.IssueItem.Click += (_, _) => ReportIssue();
-            _view.GitHubItem.Click += (_, _) => Open(AppInfo.GitHubUrl);
-            _view.ThreadItem.Click += (_, _) => Open(AppInfo.Guru3DUrl);
-            _view.AboutItem.Click += (_, _) => new AboutWindow { Owner = this }.ShowDialog();
-            _view.CoffeeItem.Click += (_, _) => Open(AppInfo.SupportUrl);
-            _view.CoffeeButton.Click += (_, _) => Open(AppInfo.SupportUrl);
-            _view.LogReportButton.Click += (_, _) => ReportIssue();
             _view.LogFileButton.Click += (_, _) => OpenLogFile();
             _view.LogClearButton.Click += (_, _) =>
             {
@@ -171,50 +183,36 @@ namespace NvidiaTelemetryReducer
             ConnectLook();
         }
 
+        private Action _showLook = () => { };
+
         private void ConnectLook()
         {
-            Choices(_view.ThemeItem, [("Same as Windows", ThemeChoice.Windows), ("Light", ThemeChoice.Light), ("Dark", ThemeChoice.Dark), ("Onyx", ThemeChoice.Onyx)],
-                () => _theme, choice => _theme = choice, _ => true);
-            Choices(_view.TextSizeItem, Theme.TextSizes.Select(s => ($"{s}%", s)),
-                () => BiggestThatFits(Least, _textSize, Screen().Size), size => _textSize = size,
+            var page = _view.SettingsPage;
+            var themes = SettingsView.Choices(page.ThemeChoices,
+                [("Same as Windows", ThemeChoice.Windows), ("Dark", ThemeChoice.Dark), ("Light", ThemeChoice.Light), ("Onyx", ThemeChoice.Onyx)],
+                () => _theme, choice => PickLook(choice, _textSize), _ => true);
+            var sizes = SettingsView.Choices(page.TextSizeChoices, Theme.TextSizes.Select(s => ($"{s}%", s)),
+                () => BiggestThatFits(Least, _textSize, Screen().Size), size => PickLook(_theme, size),
                 size => size == 100 || Fits(Least, size, Screen().Size));
+            _showLook = () =>
+            {
+                themes();
+                sizes();
+            };
+            // The window may be on another screen by now, where other sizes fit.
+            page.IsVisibleChanged += (_, _) => _showLook();
         }
 
-        private void Choices<T>(MenuItem menu, IEnumerable<(string Text, T Value)> choices, Func<T> current, Action<T> pick, Func<T, bool> canPick)
+        private void PickLook(ThemeChoice theme, int textSize)
         {
-            var items = choices.Select(c => (Item: new MenuItem { Header = c.Text, IsCheckable = true }, c.Value)).ToList();
-            bool marking = false;
-            void Mark()
+            (_theme, _textSize) = (theme, textSize);
+            SaveSettings();
+            // Once the click is done: the window may move, with the mouse still on the button.
+            Dispatcher.BeginInvoke(() =>
             {
-                marking = true;
-                foreach (var (item, value) in items)
-                {
-                    item.IsChecked = Equals(value, current());
-                    item.IsEnabled = canPick(value);
-                }
-                marking = false;
-            }
-            foreach (var (item, value) in items)
-            {
-                menu.Items.Add(item);
-                // Not Click: a screen reader ticks the item without clicking it.
-                item.Checked += (_, _) =>
-                {
-                    if (marking) return;
-                    pick(value);
-                    Mark();
-                    SaveSettings();
-                    // Once the menu is closed: the window may move, and the menu wouldn't.
-                    Dispatcher.BeginInvoke(() => Theme.Pick(_theme, BiggestThatFits(Least, _textSize, Screen().Size)));
-                };
-                // One of them is always on.
-                item.Unchecked += (_, _) =>
-                {
-                    if (!marking) Mark();
-                };
-            }
-            Mark();
-            menu.SubmenuOpened += (_, _) => Mark();
+                Theme.Pick(_theme, BiggestThatFits(Least, _textSize, Screen().Size));
+                _showLook();
+            });
         }
 
         // There's one set of tasks behind the lists, so a checkbox in one of them moves the same one in the others.
@@ -230,7 +228,7 @@ namespace NvidiaTelemetryReducer
                 task.Enabled = group.IsOn;
                 changed = true;
             }
-            if (list.Rows.FirstOrDefault(r => r.HasOwnCheck) is { } nvTopps && nvTopps.IsOn != _stopNvTopps)
+            if (list.Rows.FirstOrDefault(r => r.CanBeKept) is { } nvTopps && nvTopps.IsOn != _stopNvTopps)
             {
                 _stopNvTopps = nvTopps.IsOn;
                 changed = true;
@@ -248,7 +246,7 @@ namespace NvidiaTelemetryReducer
                 foreach (var list in new[] { _model.Tasks, _model.Installer, _model.Recommended })
                 {
                     foreach (var group in list.Groups) group.IsOn = _engine.Tasks.First(t => t.Id == group.Id).Enabled;
-                    foreach (var row in list.Rows.Where(r => r.HasOwnCheck)) row.IsOn = _stopNvTopps;
+                    foreach (var row in list.Rows.Where(r => r.CanBeKept)) row.IsOn = _stopNvTopps;
                 }
             }
             finally
@@ -262,11 +260,11 @@ namespace NvidiaTelemetryReducer
             if (!_following || _isBusy || _pluginMode == (PluginCleanupMode)mode) return;
             _pluginMode = (PluginCleanupMode)mode;
             SaveSettings();
-            // After the dropdown is done closing: this replaces the row it's in.
+            // After the click is done: this replaces the list it's in.
             Dispatcher.BeginInvoke(() => _ = CheckAsync());
         }
 
-        private void ResetDefaults()
+        private void UseDefaultTasks()
         {
             if (_isBusy) return;
             _engine.ApplyBasicDefaults();
@@ -275,6 +273,15 @@ namespace NvidiaTelemetryReducer
             ShowTaskStates();
             SaveSettings();
             _ = CheckAsync();
+            _model.Status = "Tasks are back to the defaults";
+        }
+
+        private void ResetEverything()
+        {
+            if (_isBusy) return;
+            UseDefaultTasks();
+            _model.RestorePointFirst = true;
+            PickLook(ThemeChoice.Windows, 100);
             _model.Status = "Back to the defaults";
         }
 
@@ -289,6 +296,7 @@ namespace NvidiaTelemetryReducer
                 LastDriver = _lastDriver,
                 Theme = _theme.ToString(),
                 TextSize = _textSize,
+                RestorePointFirst = _model.RestorePointFirst,
                 TaskEnabledStates = _engine.SnapshotTaskStates()
             };
             if (!SettingsStore.SaveSettings(settings, out string? error) && !string.IsNullOrWhiteSpace(error))
@@ -307,19 +315,30 @@ namespace NvidiaTelemetryReducer
         private async Task UseInstallerFolderAsync(string path)
         {
             path = Clean(path);
-            if (_isBusy || (path.Length > 0 && string.Equals(path, _model.InstallerFolder, StringComparison.OrdinalIgnoreCase))) return;
+            if (_isBusy || string.Equals(path, _model.InstallerFolder, StringComparison.OrdinalIgnoreCase)) return;
             if (path.Length > 0)
             {
-                if (!Directory.Exists(path))
+                bool exists = Directory.Exists(path);
+                string? refusal = null;
+                if (exists)
                 {
-                    _model.Status = "That folder doesn't exist";
-                    return;
+                    // Reads the DriverStore folder list, so off the UI thread. Busy meanwhile, or Apply would run on the one before.
+                    SetBusy(true, "Checking the folder...");
+                    try { refusal = await Task.Run(() => _engine.WhyPreInstallRefused(path)); }
+                    finally { SetBusy(false, "Ready"); }
                 }
-                _model.Status = "Ready";
-                // Reads the DriverStore folder list, so off the UI thread.
-                if (await Task.Run(() => _engine.WhyPreInstallRefused(path)) is { } refusal)
+                if (!exists || refusal != null)
                 {
-                    ShowRefusedFolder(refusal);
+                    // Nothing is picked then: the box shows what was typed, and that's not what would get changed.
+                    bool hadOne = _model.HasInstallerFolder;
+                    _model.InstallerFolder = "";
+                    _model.Status = "That folder doesn't exist";
+                    if (refusal != null)
+                    {
+                        _model.Status = "That folder can't be used";
+                        ShowRefusedFolder(refusal);
+                    }
+                    if (hadOne) await CheckAsync();
                     return;
                 }
                 path = Path.GetFullPath(path);
@@ -338,7 +357,7 @@ namespace NvidiaTelemetryReducer
                 "Wrong folder", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
-        private sealed record Checked(string? Card, string? Driver, string Services,
+        private sealed record Checked(string? Card, string? Driver, string DriverService, string AppService, string InstalledFolders, string ExtractedFolders,
             List<TaskGroup> Installed, List<TaskGroup> Recommended, List<TaskGroup> Folder, string? Refusal);
 
         // Reads what's on the PC and fills in the lists. After a run it keeps the rows and shows what happened to each.
@@ -349,7 +368,9 @@ namespace NvidiaTelemetryReducer
             foreach (var list in new[] { _model.Tasks, _model.Installer }) list.Checking = true;
 
             string folder = _model.InstallerFolder;
-            var (scope, mode, stopNvTopps) = (InstallerScope, _pluginMode, _stopNvTopps);
+            // Read even when it's not what Tasks is showing, so picking it later is quick.
+            var scope = _model.Target == Target.Both ? TargetScope.Both : TargetScope.PreInstallOnly;
+            var (mode, stopNvTopps) = (_pluginMode, _stopNvTopps);
             try
             {
                 var found = await Task.Run(() => Look(folder, scope, mode, stopNvTopps));
@@ -380,10 +401,12 @@ namespace NvidiaTelemetryReducer
             var picked = folder.Length == 0 ? null : Preview(folderScope, mode);
 
             string? driver = SystemInfo.ReadNvidiaDriverVersion();
-            return new Checked(SystemInfo.ReadNvidiaCards(), driver == null ? null : DriverUpdate.ShortVersion(driver), ServicesText(),
+            return new Checked(SystemInfo.ReadNvidiaCards(), driver == null ? null : DriverUpdate.ShortVersion(driver), ServiceText(Services[0]), ServiceText(Services[1]),
+                Lines(NvidiaPaths.GetAfterInstallRoots(), "None found"),
+                folder.Length == 0 ? "No installer folder picked" : Lines(NvidiaPaths.GetPreInstallDisplayDriverDirs(folder), $"No Display.Driver folder under {folder}"),
                 PreviewRows.Build(installed, tasks, TargetScope.AfterInstallOnly, mode, stopNvTopps),
                 recommended == null ? [] : PreviewRows.Build(recommended, tasks, TargetScope.AfterInstallOnly, PluginCleanupMode.DisableLoadOnly, stopNvTopps),
-                picked == null ? [] : PreviewRows.Build(picked, tasks, folderScope, mode, stopNvTopps),
+                picked == null ? PreviewRows.WithoutFolder(tasks, folderScope, mode) : PreviewRows.Build(picked, tasks, folderScope, mode, stopNvTopps),
                 picked?.PreInstallRefusal);
         }
 
@@ -391,7 +414,8 @@ namespace NvidiaTelemetryReducer
         {
             _model.GraphicsCard = found.Card ?? ShellModel.NotFound;
             _model.Driver = found.Driver ?? ShellModel.NotFound;
-            _model.Services = _restartNeeded ? "Restart needed" : found.Services;
+            (_model.DriverService, _model.AppService) = (found.DriverService, found.AppService);
+            (_model.InstalledFolders, _model.ExtractedFolders) = (found.InstalledFolders, found.ExtractedFolders);
 
             _following = false;
             try
@@ -428,12 +452,11 @@ namespace NvidiaTelemetryReducer
             list.Groups = groups;
         }
 
-        private static string ServicesText()
-        {
-            string driver = NvidiaServiceControl.GetServiceStatus("NVDisplay.ContainerLocalSystem");
-            string app = NvidiaServiceControl.GetServiceStatus("NvContainerLocalSystem");
-            return driver == app ? driver : $"Driver: {driver}\nNVIDIA App: {app}";
-        }
+        private static string ServiceText(string name) =>
+            NvidiaServiceControl.GetServiceStatus(name) is var status && status == "Not Installed" ? "Not installed" : status;
+
+        private static string Lines(List<string> paths, string whenEmpty) =>
+            paths.Count == 0 ? whenEmpty : string.Join("\n", paths);
 
         private void ShowLastRun()
         {
@@ -499,21 +522,6 @@ namespace NvidiaTelemetryReducer
             {
                 _model.Status = $"Could not copy the Activity Log: {ex.Message}";
             }
-        }
-
-        private void ShowFolders()
-        {
-            string[] services = ["NVDisplay.ContainerLocalSystem", "NvContainerLocalSystem"];
-            new FoldersWindow(
-            [
-                new("Installed driver and NVIDIA App", NvidiaPaths.GetAfterInstallRoots(), "No installed NVIDIA folders found."),
-                new("Extracted installer", NvidiaPaths.GetPreInstallDisplayDriverDirs(_preInstallPath),
-                    _preInstallPath.Length == 0 ? "No folder picked." : $"No Display.Driver folder under {_preInstallPath}."),
-                new("NVIDIA services", [.. services.Select(s => $"{s}: {NvidiaServiceControl.GetServiceStatus(s)}")], ""),
-                new("Backup of this session", [_engine.SessionBackup], ""),
-                new("Settings", [SettingsStore.GetSettingsFilePath()], ""),
-                new("Log file", [LogFile.GetDefaultLogFilePath()], "")
-            ], OpenData, OpenBackups) { Owner = this }.ShowDialog();
         }
 
         private void OpenBackups()

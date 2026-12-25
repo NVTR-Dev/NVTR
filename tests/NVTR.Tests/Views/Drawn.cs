@@ -40,8 +40,15 @@ internal sealed class Drawn
         Settle();
     }
 
-    public static void Run(ShellModel model, Action<Drawn> check, string theme = "Dark", double width = 1080, double height = 740, double scale = 1, double text = 1) =>
-        Run(() => new ShellView(model), check, theme, width, height, scale, text: text);
+    public static void Run(ShellModel model, Action<Drawn> check, string theme = "Dark", double width = SampleData.Width, double height = SampleData.Height, double scale = 1, double text = 1) =>
+        Run(() => Shell(model), check, theme, width, height, scale, text: text);
+
+    private static ShellView Shell(ShellModel model)
+    {
+        var view = new ShellView(model);
+        SampleData.FillSettings(view.SettingsPage);
+        return view;
+    }
 
     // The window never gets shown, only what's inside.
     public static void RunWindow(Func<System.Windows.Window> make, Action<Drawn> check, string theme = "Dark", double scale = 1, double text = 1)
@@ -124,34 +131,6 @@ internal sealed class Drawn
         _root.Resources.MergedDictionaries[0] = Theme.HighContrast();
         Settle();
     }
-
-    // Menus open in a window of their own, so this puts what one would show in place of the page.
-    public void OpenMenu(string name)
-    {
-        var item = AllMenus(All<MenuItem>()).First(m => ((string)m.Header).Replace("_", "", StringComparison.Ordinal) == name);
-        if (item.Parent is MenuItem above) OpenMenu(((string)above.Header).Replace("_", "", StringComparison.Ordinal));
-        item.ApplyTemplate();
-        var popup = (System.Windows.Controls.Primitives.Popup)item.Template.FindName("PART_Popup", item);
-        var frame = (Border)popup.Child;
-        popup.Child = null;
-        // The real window fills in the themes and the sizes
-        var items = item.HasItems ? item.Items.Cast<Control>().ToList() : [new MenuItem { Header = "Same as Windows", IsChecked = true }, new MenuItem { Header = "125%" }];
-        item.Items.Clear();
-        var list = new StackPanel();
-        foreach (var one in items)
-        {
-            if (one is MenuItem) one.SetResourceReference(FrameworkElement.StyleProperty, "Ui.MenuItem");
-            list.Children.Add(one);
-        }
-        frame.Child = list;
-        // In the app it gets this from the view it belongs to
-        frame.UseLayoutRounding = true;
-        _root.Child = frame;
-        Settle();
-    }
-
-    private static IEnumerable<MenuItem> AllMenus(IEnumerable<MenuItem> menus) =>
-        menus.SelectMany(m => AllMenus(m.Items.OfType<MenuItem>()).Prepend(m));
 
     public object Resource(string key) => _root.FindResource(key);
 

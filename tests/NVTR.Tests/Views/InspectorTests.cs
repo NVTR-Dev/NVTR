@@ -32,25 +32,11 @@ public class InspectorTests
             Assert.True(parts >= least, $"Only sees {parts} things in {place}");
             found.AddRange(Inspector.Look(d, scale).Select(f => $"{place}, {f}"));
         }
-        foreach (var (page, applied, folder) in new[]
-        {
-            (ShellPage.Basic, false, ""), (ShellPage.Basic, true, ""), (ShellPage.Tasks, false, ""), (ShellPage.Tasks, true, ""),
-            (ShellPage.Installer, false, ""), (ShellPage.Installer, false, @"C:\NVIDIA"), (ShellPage.Log, false, "")
-        })
-        {
-            var model = SampleData.Model(page, applied);
-            model.InstallerFolder = folder;
-            Drawn.Run(model, d => See($"{page} {folder}", page == ShellPage.Log ? 12 : 15, d), scale: scale);
-        }
+        // Tasks is the only one with more than what's in sight
+        foreach (var (name, make) in SampleData.Looks())
+            Drawn.Run(make(), d => See(name, 25, d), height: name.StartsWith("Tasks", StringComparison.Ordinal) ? SampleData.Tall : SampleData.Height, scale: scale);
+        Drawn.Run(SampleData.Model(ShellPage.Tasks), d => See("Tasks as it opens", 25, d), scale: scale);
         foreach (var (name, make) in SampleData.Windows()) Drawn.RunWindow(make, d => See(name, 4, d), scale: scale);
-        foreach (string menu in new[] { "File", "Tools", "Help", "Theme" })
-        {
-            Drawn.Run(SampleData.Model(), d =>
-            {
-                d.OpenMenu(menu);
-                See($"{menu} menu", 3, d);
-            }, scale: scale);
-        }
         Assert.True(found.Count == 0, string.Join("\n", found.Distinct()));
     }
 
@@ -65,8 +51,8 @@ public class InspectorTests
     {
         var found = new List<string>();
         void See(string place, Drawn d) => found.AddRange(Inspector.Look(d, scale).Select(f => $"{place}, {f}"));
-        foreach (var page in Enum.GetValues<ShellPage>())
-            Drawn.Run(SampleData.Model(page), d => See($"{page}", d), width: 1080 * text, height: 740 * text, scale: scale, text: text);
+        foreach (var (name, make) in SampleData.Looks())
+            Drawn.Run(make(), d => See(name, d), width: SampleData.Width * text, height: SampleData.Tall * text, scale: scale, text: text);
         foreach (var (name, make) in SampleData.Windows()) Drawn.RunWindow(make, d => See(name, d), scale: scale, text: text);
         Assert.True(found.Count == 0, string.Join("\n", found.Distinct()));
     }

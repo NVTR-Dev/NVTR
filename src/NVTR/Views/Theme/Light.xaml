@@ -8,10 +8,7 @@
     <SolidColorBrush x:Key="Ui.Band" Color="#E3E7DC" />
     <SolidColorBrush x:Key="Ui.Text" Color="#1A1C18" />
     <SolidColorBrush x:Key="Ui.Soft" Color="#585C54" />
-    <SolidColorBrush x:Key="Ui.Hover" Color="#F1F3EE" />
-    <SolidColorBrush x:Key="Ui.Selected" Color="#CFD6C5" />
-    <SolidColorBrush x:Key="Ui.MenuPick" Color="#CFD6C5" />
-    <SolidColorBrush x:Key="Ui.OnMenuPick" Color="#1A1C18" />
+    <SolidColorBrush x:Key="Ui.Hover" Color="#DFE4D6" />
     <SolidColorBrush x:Key="Ui.Button" Color="#FDFDFC" />
     <SolidColorBrush x:Key="Ui.ButtonHover" Color="#E1E7D7" />
     <SolidColorBrush x:Key="Ui.ButtonDown" Color="#CDD5C0" />
@@ -24,4 +21,15 @@
     <SolidColorBrush x:Key="Ui.New" Color="#3B6500" />
     <SolidColorBrush x:Key="Ui.Warn" Color="#7D5000" />
     <SolidColorBrush x:Key="Ui.Bad" Color="#AC241D" />
+    <SolidColorBrush x:Key="Ui.Side" Color="#E9ECE4" />
+    <SolidColorBrush x:Key="Ui.NavPick" Color="#D3E2B4" />
+    <SolidColorBrush x:Key="Ui.OnNavPick" Color="#1A1C18" />
+    <SolidColorBrush x:Key="Ui.WarnBack" Color="#FBF2DC" />
+    <SolidColorBrush x:Key="Ui.WarnLine" Color="#D9B566" />
+    <SolidColorBrush x:Key="Ui.Amber" Color="#ECB03A" />
+    <SolidColorBrush x:Key="Ui.AmberHover" Color="#DC9C1F" />
+    <SolidColorBrush x:Key="Ui.AmberDown" Color="#C4891A" />
+    <SolidColorBrush x:Key="Ui.OnAmber" Color="#1A1303" />
+    <SolidColorBrush x:Key="Ui.LogoMask" Color="Black" />
+    <SolidColorBrush x:Key="Ui.LogoLine" Color="#A9AEA1" />
 </ResourceDictionary>

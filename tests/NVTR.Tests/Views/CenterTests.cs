@@ -55,6 +55,10 @@ public class CenterTests
             var box = d.Box(inBox.Key!);
             var line = inBox.Key!.BorderThickness;
             // The letters stand on a whole pixel and a line is at least one. What's left are the empty rows of pixels.
+            // With a paragraph right over or under, it isn't in the middle of anything
+            if (d.All<TextBlock>().Where(t => t.TextWrapping != TextWrapping.NoWrap && Inspector.IsSeen(t) && t.Text.Length > 0 && BoxOf(t) == inBox.Key).Select(d.Box)
+                .Any(p => group.Any(g => p.Left < d.Box(g.Line.Element).Right && d.Box(g.Line.Element).Left < p.Right)
+                    && (p.Bottom <= group.Min(g => g.Line.Top) || p.Top >= group.Max(g => g.Line.Baseline)))) continue;
             double Pixels(double units) => Math.Round(units * scale, MidpointRounding.AwayFromZero);
             double top = group.Min(g => Pixels(g.Line.Baseline) - Pixels(g.Line.Baseline - g.Line.Top)), bottom = group.Max(g => Pixels(g.Line.Baseline));
             string text = string.Join(" / ", group.Select(g => g.Line.Text));
@@ -87,12 +91,7 @@ public class CenterTests
             measured += all.Count;
             off.AddRange(all.Where(o => o.Pixels > 1.01).Select(o => $"{where}: {o}"));
         }
-        foreach (var (page, folder) in new[] { (ShellPage.Basic, ""), (ShellPage.Tasks, ""), (ShellPage.Installer, ""), (ShellPage.Installer, @"C:\NVIDIA"), (ShellPage.Log, "") })
-        {
-            var model = SampleData.Model(page);
-            model.InstallerFolder = folder;
-            Drawn.Run(model, d => Check(d, page.ToString()), scale: scale);
-        }
+        foreach (var (name, make) in SampleData.Looks()) Drawn.Run(make(), d => Check(d, name), height: SampleData.Tall, scale: scale);
         foreach (var (name, make) in SampleData.Windows()) Drawn.RunWindow(make, d => Check(d, name), scale: scale);
         Assert.True(measured > 100, $"Only found {measured} texts");
         Assert.True(off.Count == 0, string.Join("\n", off.Distinct()));

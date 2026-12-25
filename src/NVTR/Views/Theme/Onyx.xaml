@@ -10,9 +10,6 @@
     <SolidColorBrush x:Key="Ui.Text" Color="#F2F3F4" />
     <SolidColorBrush x:Key="Ui.Soft" Color="#B3B7BD" />
     <SolidColorBrush x:Key="Ui.Hover" Color="#15171A" />
-    <SolidColorBrush x:Key="Ui.Selected" Color="#2A2F36" />
-    <SolidColorBrush x:Key="Ui.MenuPick" Color="#2A2F36" />
-    <SolidColorBrush x:Key="Ui.OnMenuPick" Color="#F2F3F4" />
     <SolidColorBrush x:Key="Ui.Button" Color="#17191C" />
     <SolidColorBrush x:Key="Ui.ButtonHover" Color="#2B2F35" />
     <SolidColorBrush x:Key="Ui.ButtonDown" Color="#000000" />
@@ -25,4 +22,19 @@
     <SolidColorBrush x:Key="Ui.New" Color="#95DB16" />
     <SolidColorBrush x:Key="Ui.Warn" Color="#E9AB2B" />
     <SolidColorBrush x:Key="Ui.Bad" Color="#FF8C80" />
+    <SolidColorBrush x:Key="Ui.Side" Color="#000000" />
+    <SolidColorBrush x:Key="Ui.NavPick" Color="#1A2410" />
+    <SolidColorBrush x:Key="Ui.OnNavPick" Color="#F2F3F4" />
+    <SolidColorBrush x:Key="Ui.WarnBack" Color="#0D0A02" />
+    <SolidColorBrush x:Key="Ui.WarnLine" Color="#7D6124" />
+    <SolidColorBrush x:Key="Ui.Amber" Color="#E0A11B" />
+    <SolidColorBrush x:Key="Ui.AmberHover" Color="#F2B93C" />
+    <SolidColorBrush x:Key="Ui.AmberDown" Color="#B98413" />
+    <SolidColorBrush x:Key="Ui.OnAmber" Color="#1A1303" />
+    <!-- The logo is black to its edges, so on a dark window those fade out -->
+    <RadialGradientBrush x:Key="Ui.LogoMask">
+        <GradientStop Offset="0.68" Color="Black" />
+        <GradientStop Offset="1" Color="Transparent" />
+    </RadialGradientBrush>
+    <SolidColorBrush x:Key="Ui.LogoLine" Color="Transparent" />
 </ResourceDictionary>

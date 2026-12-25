@@ -27,27 +27,30 @@ namespace NvidiaTelemetryReducer
 - If you use Automatic Tuning in NVIDIA App, decide if you want to keep it:
   check "I use Automatic Tuning in NVIDIA App". Section 3, #6 has both sides.
 - Click "Enable Basic Settings". This runs the 7 tasks that are on by default.
-  NVTR makes a restore point first, unless you uncheck it, and backs up every
-  file and registry value it changes. NVIDIA's services stop while it works and
-  start again when it's done.
+  NVTR makes a restore point first, unless you turn that off in Settings &
+  About, and backs up every file and registry value it changes. NVIDIA's
+  services stop while it works and start again when it's done.
 - A driver or NVIDIA App update puts these files back, so run it again after
   updating either.
-- To go back, click "Undo All Changes". The Activity Log tab shows what it
+- To go back, click "Undo All Changes". The Activity Log shows what it
   restored.
 
-2. Tasks and Extracted installer
+2. Tasks
 
 - Tasks lists every file and registry key NVTR would change on your PC, with its
-  value now and after. Uncheck what you don't want and click "Apply". Select a
-  row to see its full path.
-- Extracted installer does the same with an NVIDIA installer before you install
-  it. Extract it with 7-Zip, pick the folder, click "Apply" and run setup.exe
-  from that folder. Then use Basic Mode or Tasks: the telemetry plugins and the
-  registry can only be changed once the driver is installed.
-- "Also change the installed driver and app" does both at once.
-- Tools > Theme and Tools > Text size change how NVTR looks.
-- Keyboard: Ctrl+Tab changes tabs, the arrows move through the list and Space
-  checks or unchecks.
+  value now and after. Uncheck what you don't want and click "Apply". Leave the
+  mouse on a row to see its full path.
+- "What to change" picks between your installed driver and app, an extracted
+  installer or both.
+- For an NVIDIA installer you haven't installed yet, extract it with 7-Zip, pick
+  "Extracted installer" and its folder, click "Apply" and run setup.exe from that
+  folder. Then use Basic Mode: the telemetry plugins and the registry can only be
+  changed once the driver is installed.
+- Targets & Services shows what NVTR found on your PC, and if NVIDIA's services
+  are running.
+- Settings & About has the themes and the text size.
+- Keyboard: Ctrl+Tab changes pages, Tab goes from one thing to the next, the
+  arrows go through the choices and Space picks, checks or unchecks.
 
 3. Task reference
 
@@ -71,15 +74,15 @@ For what's installed and for extracted installers
 Only for what's installed
 
 - #6 Telemetry plugins: stops _NvGSTPlugin, _NvTopps and _DisplayDriverRAS from
-  loading. The dropdown can also delete their DLLs, or do both.
+  loading. It can also delete their DLLs, or do both.
   _NvMsgBusBroadcast.dll and NvProfileUpdaterPlugin.dll aren't touched.
 - About _NvTopps: stopping it means less telemetry, but NVIDIA App's Automatic
   Tuning might not work. In Brian's tests (RTX 3070, driver 621.47) it never
   finished loading, and the Performance tab took about 10 seconds to show its
   numbers. Leaving it on keeps both working, and that plugin's telemetry too.
 - To keep Automatic Tuning, undo all changes, check "I use Automatic Tuning in
-  NVIDIA App" on Basic Mode and apply again. It's the same as unchecking _NvTopps
-  in Tasks.
+  NVIDIA App" and apply again. It's on Basic Mode and in Tasks, and it's the same
+  one.
 - #9 Registry: sets LogLevel to 0 for NvcDispCorePlugin and Watchdog, and -l to 0
   in Watchdog\Session. The driver's .INF files set these when it installs.
   Changing them here needs no re-signing.
@@ -109,14 +112,14 @@ Everything is in %LocalAppData%\NvidiaTelemetryReducer.
 - settings.json: your settings. They save on their own.
 - nvtr.log: the log. When it goes over 2 MB, the old one becomes nvtr.old.log.
 - changes.json: the list of changes that Undo uses. Don't edit or delete it.
-- backups: a copy of what NVTR changed, in one folder per run. File > Open
-  backups shows them.
+- backups: a copy of what NVTR changed, in one folder per run. "Backups"
+  opens it.
 - If you used a very old version, its backups in %Temp%\NvidiaLogReducer_Backup
   are copied here the first time you open NVTR. The old folder stays as it is.
 
 6. Reporting an issue
 
-Click Help > Report an issue and tell us what happened and how to make it happen
+Click "Report an issue" and tell us what happened and how to make it happen
 again. Keep "Hide my Windows username in file paths" checked if you're going to
 share the report in public. Save it and post it on:
 

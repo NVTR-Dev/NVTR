@@ -12,32 +12,41 @@ namespace NvidiaTelemetryReducer.Views
         Unexpected
     }
 
-    // One band of the list: a task with its checkbox.
+    // A task with its checkbox, what it does and what it found.
     internal sealed class TaskGroup : Observable
     {
         private bool _isOn = true;
         private bool _canEdit = true;
+        private bool _afterRun;
         private int _mode;
 
         public string Id { get; init; } = "";
+        public string Section { get; init; } = "";
         public string Title { get; init; } = "";
-        public string Description { get; init; } = "";
-        public string? Help { get; init; }
+        public string Where { get; init; } = "";
+        public string Text { get; init; } = "";
+        public string? Warning { get; init; }
+        public string NameHeader { get; init; } = "File";
+        public bool LookedAt { get; set; } = true;
         public List<ChangeRow> Rows { get; } = [];
-        public bool CanSelect { get; }
+
+        public string Number => $"#{Id}";
+        public string AccessibleName => $"{Number} {Title}";
+        public bool HasRows => Rows.Count > 0;
+        public bool HasWarning => Warning != null;
 
         // Only the plugins can be stopped in more than one way.
-        public IReadOnlyList<string> Modes { get; init; } = [];
+        public IReadOnlyList<TaskMode> Modes { get; private set; } = [];
         public bool HasModes => Modes.Count > 0;
-        public bool IsEmpty => Rows.Count == 0;
 
         public int Mode
         {
             get => _mode;
             set
             {
-                // -1 is the dropdown going away with its row, not a choice.
-                if (value >= 0 && Set(ref _mode, value)) ModeChanged?.Invoke(value);
+                if (!Set(ref _mode, value)) return;
+                foreach (var mode in Modes) mode.Refresh();
+                ModeChanged?.Invoke(value);
             }
         }
 
@@ -51,6 +60,7 @@ namespace NvidiaTelemetryReducer.Views
             {
                 if (!Set(ref _isOn, value)) return;
                 foreach (var row in Rows) row.Refresh();
+                Raise();
                 Toggled?.Invoke();
             }
         }
@@ -58,8 +68,67 @@ namespace NvidiaTelemetryReducer.Views
         public bool CanEdit
         {
             get => _canEdit;
-            set => Set(ref _canEdit, value);
+            set
+            {
+                if (Set(ref _canEdit, value)) Raise();
+            }
         }
+
+        // The two value columns read "Now, After" until something is applied, then "Before, Now".
+        public bool AfterRun
+        {
+            get => _afterRun;
+            set
+            {
+                if (!Set(ref _afterRun, value)) return;
+                foreach (var row in Rows) row.Refresh();
+                Raise();
+            }
+        }
+
+        public string FirstHeader => _afterRun ? "Before" : "Now";
+        public string SecondHeader => _afterRun ? "Now" : "After";
+
+        private ChangeRow? NvTopps => Rows.Find(r => r.CanBeKept);
+        public bool HasTuning => NvTopps != null;
+
+        public static string TuningHelp =>
+            "With _NvTopps stopped, Automatic Tuning never finishes loading and the Performance tab takes about 10 seconds to show its numbers " +
+            "(Brian's tests, RTX 3070, driver 621.47). m_w_h's guide stops it, and so does NVTR unless you check this. " +
+            "If you already applied it, undo all changes, check this and apply again.";
+
+        // The same question as on Basic Mode: _NvTopps keeps loading for whoever uses Automatic Tuning.
+        public bool UsesAutomaticTuning
+        {
+            get => NvTopps is { IsOn: false };
+            set
+            {
+                if (NvTopps is { } row) row.IsOn = !value;
+            }
+        }
+
+        // Turning it on doesn't start a plugin that's already stopped, only undo does.
+        public bool CanChangeTuning => CanEdit && NvTopps is { State: not (RowState.Changed or RowState.AlreadySet) };
+
+        // All of its rows in a couple of words, on the right of the title.
+        public string Result
+        {
+            get
+            {
+                if (!LookedAt) return IsOn ? "" : "Off";
+                if (Rows.Count == 0) return "Nothing found";
+                if (!IsOn && !Rows.Exists(r => r.State == RowState.Changed)) return "Off";
+                int Values(RowState state) => Rows.Where(r => r.State == state && (r.Active || state == RowState.Changed)).Sum(r => r.Values);
+                if (Values(RowState.Failed) is > 0 and var failed) return $"{failed} failed";
+                if (Values(RowState.CantRead) > 0) return "Can't read";
+                if (Values(RowState.WillChange) is > 0 and var pending) return $"{pending} to change";
+                if (Values(RowState.Changed) is > 0 and var changed) return $"{changed} changed";
+                return Rows.Find(r => r is { Active: true, State: RowState.Unexpected })?.WhatIsMissing ?? "Already set";
+            }
+        }
+
+        public bool HasNews => IsOn && Rows.Exists(r => r.Active && r.State is RowState.WillChange or RowState.Changed);
+        public bool NeedsALook => Rows.Exists(r => r.NeedsALook || (r.Active && r.State == RowState.Failed));
 
         public TaskGroup Add(params ChangeRow[] rows)
         {
@@ -71,14 +140,44 @@ namespace NvidiaTelemetryReducer.Views
             return this;
         }
 
-        internal void RowToggled() => Toggled?.Invoke();
+        public TaskGroup WithModes(string[] texts, int picked)
+        {
+            _mode = picked;
+            Modes = [.. texts.Select((text, i) => new TaskMode(this, i, text))];
+            return this;
+        }
+
+        internal void RowToggled()
+        {
+            Raise();
+            Toggled?.Invoke();
+        }
+
+        internal void RowChanged() => Raise();
+    }
+
+    // One of the ways to do a task.
+    internal sealed class TaskMode(TaskGroup group, int index, string text) : Observable
+    {
+        public string Text { get; } = text;
+        public TaskGroup Group { get; } = group;
+
+        public bool IsPicked
+        {
+            get => Group.Mode == index;
+            set
+            {
+                if (value) Group.Mode = index;
+            }
+        }
+
+        internal void Refresh() => Raise();
     }
 
     // One file, or one registry key (a plugin has up to three of those, Values says how many).
     internal sealed class ChangeRow : Observable
     {
         private bool _isOn = true;
-        private bool _afterRun;
         private RowState _state;
 
         public TaskGroup? Group { get; set; }
@@ -92,19 +191,20 @@ namespace NvidiaTelemetryReducer.Views
         public string After { get; init; } = "";
         public string? Details { get; init; }
         public string? Note { get; init; }
-        public string? NoteHelp { get; init; }
-        public bool HasOwnCheck { get; init; }
+        // _NvTopps, the only one that can stay as it is with its task on.
+        public bool CanBeKept { get; init; }
         // What Unexpected means here: the file or key is missing, or it's there without the setting.
         public string WhatIsMissing { get; init; } = "Not found";
         public int Values { get; init; } = 1;
-        public bool CanSelect { get; } = true;
 
         public RowState State
         {
             get => _state;
             set
             {
-                if (Set(ref _state, value)) Refresh();
+                if (!Set(ref _state, value)) return;
+                Refresh();
+                Group?.RowChanged();
             }
         }
 
@@ -116,16 +216,6 @@ namespace NvidiaTelemetryReducer.Views
                 if (!Set(ref _isOn, value)) return;
                 Refresh();
                 Group?.RowToggled();
-            }
-        }
-
-        // The two value columns read "Now, After" until something is applied, then "Before, Now".
-        public bool AfterRun
-        {
-            get => _afterRun;
-            set
-            {
-                if (Set(ref _afterRun, value)) Refresh();
             }
         }
 
@@ -141,7 +231,7 @@ namespace NvidiaTelemetryReducer.Views
             get
             {
                 if (State == RowState.Changed || WillChange) return After;
-                return AfterRun ? Before : "";
+                return Group?.AfterRun == true ? Before : "";
             }
         }
 
@@ -149,7 +239,7 @@ namespace NvidiaTelemetryReducer.Views
         {
             RowState.Changed => "Changed",
             RowState.AlreadySet => "Already set",
-            _ when !Active => "Off",
+            _ when !Active => Group?.IsOn == true ? "Kept" : "Off",
             RowState.WillChange => "Will change",
             RowState.Failed => "Failed",
             RowState.CantRead => "Can't read",

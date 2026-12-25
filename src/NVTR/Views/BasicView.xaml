@@ -2,212 +2,149 @@
              x:ClassModifier="internal"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:views="clr-namespace:NvidiaTelemetryReducer.Views">
+             xmlns:views="clr-namespace:NvidiaTelemetryReducer.Views"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
-        <ResourceDictionary.MergedDictionaries>
-            <ResourceDictionary Source="Theme/Styles.xaml" />
-        </ResourceDictionary.MergedDictionaries>
-        <!-- The second value of each pair is for a small window -->
-        <Style x:Key="Column" TargetType="StackPanel">
-            <Setter Property="Margin" Value="32,26" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">
-                    <Setter Property="Margin" Value="32,18" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="Summary" TargetType="Border">
-            <Setter Property="Margin" Value="0,22,0,0" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">
-                    <Setter Property="Margin" Value="0,14,0,0" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="SummaryCell" TargetType="StackPanel">
-            <Setter Property="UseLayoutRounding" Value="False" />
-            <Setter Property="Margin" Value="16,14" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">
-                    <Setter Property="Margin" Value="16,9" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="Options" TargetType="Border">
-            <Setter Property="Margin" Value="0,16,0,0" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">
-                    <Setter Property="Margin" Value="0,12,0,0" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="OptionsInside" TargetType="Grid">
-            <Setter Property="Margin" Value="16,14" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">
-                    <Setter Property="Margin" Value="16,11" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="SeeTasks" TargetType="Button" BasedOn="{StaticResource Ui.Link}">
-            <Setter Property="Margin" Value="0,18,0,0" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">
-                    <Setter Property="Margin" Value="0,12,0,0" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="Facts" TargetType="StackPanel">
-            <Setter Property="Margin" Value="0,18,0,0" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">
-                    <Setter Property="Margin" Value="0,14,0,0" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="Logo" TargetType="Border">
-            <Setter Property="Width" Value="188" />
-            <Setter Property="Height" Value="188" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">
-                    <Setter Property="Width" Value="172" />
-                    <Setter Property="Height" Value="172" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="Fact" TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
-            <Setter Property="Margin" Value="0,0,0,9" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:BasicView}}" Value="True">
-                    <Setter Property="Margin" Value="0,0,0,6" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="Result" TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
-            <Style.Triggers>
-                <Trigger Property="Text" Value="Done">
-                    <Setter Property="Foreground" Value="{DynamicResource Ui.New}" />
-                </Trigger>
-                <!-- Nothing to do there -->
-                <Trigger Property="Text" Value="Not found">
-                    <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show" />
+            <Style x:Key="Result" TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
+                <Style.Triggers>
+                    <Trigger Property="Text" Value="Done">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.New}" />
+                    </Trigger>
+                    <!-- Nothing to do there -->
+                    <Trigger Property="Text" Value="Not found">
+                        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
-    <ScrollViewer Style="{StaticResource Ui.Scroll}">
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="252" />
-            </Grid.ColumnDefinitions>
+    <ScrollViewer Style="{StaticResource Ui.PageScroll}">
+        <StackPanel Margin="24,12">
+            <views:NoticeView x:Name="Notice" />
 
-            <StackPanel Style="{StaticResource Column}">
-                <TextBlock x:Name="Title" Style="{DynamicResource Ui.Title}" Text="{Binding BasicTitle}" />
-                <TextBlock Style="{DynamicResource Ui.SoftText}" Text="{Binding BasicText}" Margin="0,6,0,0" />
-
-                <Border x:Name="SummaryBox" BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource Ui.Frame}" Style="{StaticResource Summary}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Frame}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="112" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Style="{StaticResource SummaryCell}">
-                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="Write fewer logs" />
-                                    <TextBlock Style="{DynamicResource Ui.SoftText}" Text="The driver and NVIDIA App write a lot less to your disk" />
-                                </StackPanel>
-                                <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Frame}"
-                                        Background="{DynamicResource Ui.Band}" CornerRadius="0,3,0,0">
-                                    <views:InkCentered HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="False"><TextBlock Style="{StaticResource Result}" Text="{Binding LoggingResult}" /></views:InkCentered>
-                                </Border>
-                            </Grid>
-                        </Border>
-                        <Border Grid.Row="1" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Ui.Frame}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="112" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Style="{StaticResource SummaryCell}">
-                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="Stop the telemetry plugins" />
-                                    <TextBlock Style="{DynamicResource Ui.SoftText}" Text="The driver parts that collect data stop loading. Their files stay." />
-                                </StackPanel>
-                                <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Frame}"
-                                        Background="{DynamicResource Ui.Band}" CornerRadius="0,0,0,0">
-                                    <views:InkCentered HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="False"><TextBlock Style="{StaticResource Result}" Text="{Binding PluginsResult}" /></views:InkCentered>
-                                </Border>
-                            </Grid>
-                        </Border>
-                        <Border Grid.Row="2" BorderThickness="0,0,0,0" BorderBrush="{DynamicResource Ui.Frame}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="112" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Style="{StaticResource SummaryCell}">
-                                    <TextBlock Style="{DynamicResource Ui.Strong}" Text="Block NVIDIA App's reports" />
-                                    <TextBlock Style="{DynamicResource Ui.SoftText}" Text="They go to an address that doesn't exist (0.0.0.0), not to NVIDIA" />
-                                </StackPanel>
-                                <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Frame}"
-                                        Background="{DynamicResource Ui.Band}" CornerRadius="0,0,3,0">
-                                    <views:InkCentered HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="False"><TextBlock Style="{StaticResource Result}" Text="{Binding ReportsResult}" /></views:InkCentered>
-                                </Border>
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
-
-                <Border x:Name="OptionsBox" BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource Ui.Frame}" Style="{StaticResource Options}">
-                    <Grid Style="{StaticResource OptionsInside}" UseLayoutRounding="False">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <CheckBox x:Name="TuningBox" UseLayoutRounding="True" Content="I use Automatic Tuning in NVIDIA App" Style="{DynamicResource Ui.Check}" Padding="10,0,0,0"
-                                  HorizontalAlignment="Left" IsChecked="{Binding UsesAutomaticTuning}" IsEnabled="{Binding CanChangeTuning}" />
-                        <TextBlock Grid.Row="1" Style="{DynamicResource Ui.SoftText}" FontSize="13" Text="{Binding TuningOffText}" Margin="26,2,0,0" />
-                        <TextBlock Grid.Row="2" Style="{DynamicResource Ui.SoftText}" FontSize="13" Text="{Binding TuningOnText}" Margin="26,0,0,0" />
-                    </Grid>
-                </Border>
-
-                <Button x:Name="SeeTasksButton" Content="See each change in Tasks" Command="{Binding SeeTasks}"
-                        HorizontalAlignment="Left" Style="{StaticResource SeeTasks}" />
-            </StackPanel>
-
-            <Border x:Name="Side" Grid.Column="1" BorderThickness="1,0,0,0" CornerRadius="0,3,3,0"
-                    BorderBrush="{DynamicResource Ui.Frame}" Background="{DynamicResource Ui.Chrome}">
-                <StackPanel Style="{StaticResource Column}">
-                    <StackPanel Margin="-1,0">
-                    <Border x:Name="LogoBox" HorizontalAlignment="Left" BorderThickness="1" CornerRadius="4" BorderBrush="{DynamicResource Ui.Frame}"
-                            RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="NVTR Exostenza Edition" Style="{StaticResource Logo}">
-                        <Border.Background>
-                            <ImageBrush ImageSource="/NvidiaTelemetryReducer;component/Assets/nvtr_logo.jpg" Stretch="UniformToFill" />
-                        </Border.Background>
+            <Border x:Name="DefaultsBox" Style="{StaticResource Ui.Box}">
+                <StackPanel>
+                    <StackPanel Margin="16,10,16,11" UseLayoutRounding="False">
+                        <TextBlock Style="{StaticResource Ui.Heading}" Text="Safe defaults for your installed driver and app" />
+                        <TextBlock Style="{StaticResource Ui.Paragraph}" Text="Turns NVIDIA's logging and telemetry down on what's already installed. Doesn't touch signed .INF files and doesn't delete anything." />
+                    </StackPanel>
+                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Line}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="118" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="16,7,0,7">
+                                <TextBlock Style="{StaticResource Ui.StrongParagraph}" Foreground="{DynamicResource Ui.Soft}" Text="#1 to #4" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,7,16,7">
+                                <TextBlock Style="{StaticResource Ui.StrongParagraph}" Text="Log levels in files" />
+                                <TextBlock Style="{StaticResource Ui.SoftParagraph}" Text="LogLevel 1-6 to 0 in .conf, .json and .nvi files and in Display.NvContainer\arguments.txt" />
+                            </StackPanel>
+                            <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Line}" Background="{DynamicResource Ui.Band}">
+                                <views:InkCentered HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="False"><TextBlock Style="{StaticResource Result}" Text="{Binding FilesResult}" /></views:InkCentered>
+                            </Border>
+                        </Grid>
                     </Border>
-                    <StackPanel Style="{StaticResource Facts}">
-                        <TextBlock Style="{DynamicResource Ui.Small}" Text="Graphics card" />
-                        <TextBlock Style="{StaticResource Fact}" Text="{Binding GraphicsCard}" ToolTip="{Binding GraphicsCard}" />
-                        <TextBlock Style="{DynamicResource Ui.Small}" Text="Driver" />
-                        <TextBlock Style="{StaticResource Fact}" Text="{Binding Driver}" ToolTip="{Binding Driver}" />
-                        <TextBlock Style="{DynamicResource Ui.Small}" Text="NVIDIA services" />
-                        <TextBlock Style="{StaticResource Fact}" Text="{Binding Services}" ToolTip="{Binding Services}" />
-                        <TextBlock Style="{DynamicResource Ui.Small}" Text="Last run" />
-                        <TextBlock Style="{StaticResource Fact}" Text="{Binding LastRun}" ToolTip="{Binding LastRun}" />
-                    </StackPanel>
-                    </StackPanel>
+                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Line}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="118" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="16,7,0,7">
+                                <TextBlock Style="{StaticResource Ui.StrongParagraph}" Foreground="{DynamicResource Ui.Soft}" Text="#6" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,7,16,7">
+                                <TextBlock Style="{StaticResource Ui.StrongParagraph}" Text="Telemetry plugins" />
+                                <TextBlock Style="{StaticResource Ui.SoftParagraph}" Text="Stops _NvGSTPlugin, _NvTopps and _DisplayDriverRAS from loading. The DLLs stay." />
+                                <CheckBox x:Name="TuningBox" Height="24" Margin="0,2,0,-2" Content="I use Automatic Tuning in NVIDIA App" Style="{StaticResource Ui.Check}" Padding="8,0,0,0"
+                                          HorizontalAlignment="Left" IsChecked="{Binding UsesAutomaticTuning}" IsEnabled="{Binding CanChangeTuning}" />
+                                <TextBlock Style="{StaticResource Ui.Note}" Margin="24,0,0,0" Text="{Binding TuningText}" />
+                            </StackPanel>
+                            <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Line}" Background="{DynamicResource Ui.Band}">
+                                <views:InkCentered HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="False"><TextBlock Style="{StaticResource Result}" Text="{Binding PluginsResult}" /></views:InkCentered>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Line}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="118" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="16,7,0,7">
+                                <TextBlock Style="{StaticResource Ui.StrongParagraph}" Foreground="{DynamicResource Ui.Soft}" Text="#9" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,7,16,7">
+                                <TextBlock Style="{StaticResource Ui.StrongParagraph}" Text="Log levels in the registry" />
+                                <TextBlock Style="{StaticResource Ui.SoftParagraph}" Text="LogLevel 0 for NvcDispCorePlugin and Watchdog, and -l 0 in Watchdog\Session" />
+                            </StackPanel>
+                            <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Line}" Background="{DynamicResource Ui.Band}">
+                                <views:InkCentered HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="False"><TextBlock Style="{StaticResource Result}" Text="{Binding RegistryResult}" /></views:InkCentered>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Line}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="118" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="16,7,0,7">
+                                <TextBlock Style="{StaticResource Ui.StrongParagraph}" Foreground="{DynamicResource Ui.Soft}" Text="#10" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,7,16,7">
+                                <TextBlock Style="{StaticResource Ui.StrongParagraph}" Text="Telemetry endpoint" />
+                                <TextBlock Style="{StaticResource Ui.SoftParagraph}" Text="Points NVIDIA App's telemetry endpoint to 0.0.0.0" />
+                            </StackPanel>
+                            <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Ui.Line}" Background="{DynamicResource Ui.Band}">
+                                <views:InkCentered HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="False"><TextBlock Style="{StaticResource Result}" Text="{Binding EndpointResult}" /></views:InkCentered>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Line}">
+                        <DockPanel Margin="16,10">
+                            <Button x:Name="BasicButton" Content="{Binding PrimaryText}" d:Content="Enable Basic Settings" Command="{Binding Primary}" Style="{StaticResource Ui.MainButton}" MinWidth="188" />
+                            <Button x:Name="BasicUndoButton" Content="{Binding UndoText}" d:Content="Undo All Changes (0)" Command="{Binding Undo}" ToolTip="{Binding UndoHelp}" Style="{StaticResource Ui.PlainButton}" Margin="8,0,0,0" />
+                            <Button x:Name="CustomizeButton" Content="Customize in Tasks" Command="{Binding SeeTasks}" Style="{StaticResource Ui.PlainButton}" Margin="8,0,0,0" />
+                            <TextBlock x:Name="RunLabel" Style="{StaticResource Ui.SoftText}" Text="{Binding RunText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,0.3" />
+                        </DockPanel>
+                    </Border>
                 </StackPanel>
             </Border>
-        </Grid>
+
+            <Border x:Name="FactsBox" Style="{StaticResource Ui.Box}" Margin="0,12,0,0">
+                <StackPanel Margin="16,9">
+                    <DockPanel Margin="0,0,0,0">
+                        <TextBlock Style="{StaticResource Ui.StrongParagraph}" Width="72" Text="Backups" />
+                        <TextBlock Style="{StaticResource Ui.SoftParagraph}" Text="Everything NVTR changes is backed up first, and Undo All Changes puts it back." />
+                    </DockPanel>
+                    <DockPanel Margin="0,2,0,0">
+                        <TextBlock Style="{StaticResource Ui.StrongParagraph}" Width="72" Text="Services" />
+                        <TextBlock Style="{StaticResource Ui.SoftParagraph}" Text="The NVIDIA services are stopped while files change and started again after." />
+                    </DockPanel>
+                    <DockPanel Margin="0,2,0,0">
+                        <TextBlock Style="{StaticResource Ui.StrongParagraph}" Width="72" Text="Rights" />
+                        <TextBlock Style="{StaticResource Ui.SoftParagraph}" Text="Needs admin rights. Files in DriverStore are written with TrustedInstaller rights." />
+                    </DockPanel>
+                    <DockPanel Margin="0,2,0,0">
+                        <TextBlock Style="{StaticResource Ui.StrongParagraph}" Width="72" Text="Updates" />
+                        <TextBlock Style="{StaticResource Ui.SoftParagraph}" Text="A driver or NVIDIA App update puts these files back, so run NVTR again after updating either." />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </ScrollViewer>
 </UserControl>

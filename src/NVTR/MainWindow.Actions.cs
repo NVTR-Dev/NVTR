@@ -319,7 +319,7 @@ namespace NvidiaTelemetryReducer
             try
             {
                 summary = await Task.Run(() => _engine.Execute(options, AppendLog));
-                if (summary.ServicesRestarted) _restartNeeded = false;
+                if (summary.ServicesRestarted) _model.RestartNeeded = false;
             }
             catch (Exception ex)
             {
@@ -337,6 +337,7 @@ namespace NvidiaTelemetryReducer
 
             var counts = summary.Counts;
             _model.LastRun = $"Today, {TimeNow()}";
+            _model.RunText = $"Last run at {TimeNow()}";
             if (scope != TargetScope.PreInstallOnly && counts.Changed + counts.AlreadySet > 0 &&
                 SystemInfo.ReadNvidiaDriverVersion() is { } driver)
             {
@@ -397,9 +398,8 @@ namespace NvidiaTelemetryReducer
             }
             else
             {
-                _restartNeeded = true;
-                _model.Services = "Restart needed";
-                _model.Status = "Not finished until NVIDIA's services restart: Tools > Restart NVIDIA services";
+                _model.RestartNeeded = true;
+                _model.Status = "Not finished until NVIDIA's services restart";
             }
         }
 
@@ -441,7 +441,7 @@ namespace NvidiaTelemetryReducer
             try
             {
                 summary = await Task.Run(() => _engine.UndoAllTrackedChanges(AppendLog));
-                if (summary.ServicesRestarted) _restartNeeded = false;
+                if (summary.ServicesRestarted) _model.RestartNeeded = false;
             }
             catch (Exception ex)
             {
@@ -463,6 +463,7 @@ namespace NvidiaTelemetryReducer
 
             int notRestored = summary.SkippedExternal + summary.Failed;
             _model.LastRun = $"Undone today, {TimeNow()}";
+            _model.RunText = $"Undone at {TimeNow()}";
             _model.Status = $"{summary.Restored} restored, {summary.SkippedExternal} skipped, {summary.Failed} failed";
             string result = $"Restored {summary.Restored}. Already original {summary.AlreadyOriginal}. " +
                             $"Skipped {summary.SkippedExternal} (changed since NVTR wrote them). Failed {summary.Failed}.";
@@ -496,6 +497,7 @@ namespace NvidiaTelemetryReducer
             if (result.Success)
             {
                 _restorePointCreated = true;
+                _model.RestorePointAt = TimeNow();
                 _model.Status = result.Message;
                 return result;
             }
@@ -538,7 +540,7 @@ namespace NvidiaTelemetryReducer
             try
             {
                 await Task.Run(() => NvidiaServiceControl.RestartNvidiaServices(AppendLog));
-                _restartNeeded = false;
+                _model.RestartNeeded = false;
             }
             finally
             {

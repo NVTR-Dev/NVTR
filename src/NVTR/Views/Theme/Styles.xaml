@@ -38,6 +38,22 @@
         <Setter Property="Padding" Value="0" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <Style x:Key="Ui.SoftParagraph" TargetType="TextBlock" BasedOn="{StaticResource Ui.Paragraph}">
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+    </Style>
+    <Style x:Key="Ui.StrongParagraph" TargetType="TextBlock" BasedOn="{StaticResource Ui.Paragraph}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="Ui.Note" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftParagraph}">
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <!-- Over each part of a page -->
+    <Style x:Key="Ui.Heading" TargetType="TextBlock" BasedOn="{StaticResource Ui.Strong}">
+        <Setter Property="FontSize" Value="16" />
+        <!-- Bigger letters are the other way around, these need the room above -->
+        <Setter Property="Padding" Value="0,1.7,0,1.7" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.New}" />
+    </Style>
     <Style x:Key="Ui.Code" TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
         <Setter Property="FontFamily" Value="{StaticResource Ui.Mono}" />
         <Setter Property="FontSize" Value="13" />
@@ -136,6 +152,23 @@
         </Style.Triggers>
     </Style>
 
+    <Style x:Key="Ui.AmberButton" TargetType="Button" BasedOn="{StaticResource Ui.PlainButton}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="{DynamicResource Ui.Amber}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ui.Amber}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.OnAmber}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.AmberHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.AmberHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.AmberDown}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.AmberDown}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- A stretch of green that runs along the line. The mask moves by its own width, so it goes from side to side in any window. -->
     <Style x:Key="Ui.Working" TargetType="ProgressBar">
         <Setter Property="Height" Value="3" />
@@ -179,6 +212,7 @@
     <Style x:Key="Ui.Link" TargetType="Button">
         <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.Focus}" />
         <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
@@ -186,6 +220,7 @@
                     <Grid Background="Transparent">
                         <TextBlock Style="{StaticResource Ui.TextBlock}"
                                    Text="{TemplateBinding Content}"
+                                   FontSize="{TemplateBinding FontSize}"
                                    Foreground="{TemplateBinding Foreground}">
                             <TextBlock.TextDecorations>
                                 <TextDecoration Location="Underline" PenOffset="2" PenOffsetUnit="Pixel" />
@@ -288,30 +323,29 @@
         <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.Focus}" />
     </Style>
 
-    <!-- The selected tab hangs one pixel over the panel below, to cover its border -->
-    <Style x:Key="Ui.Tab" TargetType="RadioButton">
-        <Setter Property="Height" Value="36" />
-        <Setter Property="Margin" Value="0,0,4,0" />
+    <!-- The pages, in the sidebar -->
+    <Style x:Key="Ui.Nav" TargetType="RadioButton">
+        <Setter Property="Height" Value="42" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.FocusInside}" />
         <Setter Property="IsTabStop" Value="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Grid Background="Transparent">
-                        <Border x:Name="Root" Margin="0,0,0,-1" BorderThickness="1,1,1,0" CornerRadius="5,5,0,0" BorderBrush="Transparent" />
-                        <!-- Same weight picked or not: bold letters are wider, and every tab would move a bit with each click -->
-                        <views:InkCentered Margin="15,9,15,0" VerticalAlignment="Top" UseLayoutRounding="False">
-                            <TextBlock x:Name="Label" Style="{StaticResource Ui.SoftText}" Text="{TemplateBinding Content}" />
-                        </views:InkCentered>
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Rectangle x:Name="Bar" Width="3" HorizontalAlignment="Left" Fill="{DynamicResource Ui.Green}" Visibility="Hidden" />
+                        <!-- Same weight picked or not: bold letters are wider, and the text would move a bit with each click -->
+                        <TextBlock x:Name="Label" Style="{StaticResource Ui.Strong}" Foreground="{DynamicResource Ui.Soft}" Text="{TemplateBinding Content}"
+                                   Margin="24,0,0,0" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Hover}" />
                             <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.Text}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.List}" />
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Ui.Frame}" />
-                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.Text}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.NavPick}" />
+                            <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnNavPick}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -319,98 +353,49 @@
         </Setter>
     </Style>
 
-    <Style x:Key="Ui.MenuLine" TargetType="Separator">
-        <Setter Property="Focusable" Value="False" />
-        <Setter Property="Template">
+    <!-- Same size and spacing as a checkbox -->
+    <Style x:Key="Ui.Radio" TargetType="RadioButton">
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="FocusVisualStyle">
             <Setter.Value>
-                <ControlTemplate TargetType="Separator">
-                    <Border Height="1" Margin="0,4,0,3" Background="{DynamicResource Ui.Line}" />
-                </ControlTemplate>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Rectangle Height="28" Margin="-5,0" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
             </Setter.Value>
         </Setter>
-    </Style>
-    <Style x:Key="Ui.MenuItem" TargetType="MenuItem">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="MenuItem">
-                    <Border x:Name="Root" CornerRadius="4" Padding="10,5" Background="Transparent">
-                        <Grid>
-                            <TextBlock x:Name="Label" Style="{StaticResource Ui.TextBlock}" Text="{TemplateBinding Header}" />
-                            <Path x:Name="Arrow" Width="4" Height="8" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="Collapsed"
-                                  UseLayoutRounding="False" Data="M0,0 L4,4 L0,8" Stroke="{DynamicResource Ui.Soft}" StrokeThickness="1.4" SnapsToDevicePixels="False" />
-                            <Path x:Name="Mark" Width="10" Height="8" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
-                                  UseLayoutRounding="False" Data="M0,3.4 L3.5,6.9 L10,0.4" Stroke="{DynamicResource Ui.New}" StrokeThickness="2" SnapsToDevicePixels="False" />
-                            <!-- Margins and not the popup's offsets, which don't grow with the text size.
-                                 These ones put the first item of the submenu at the same height as this one. -->
-                            <Border Margin="0,-10,-16,0">
-                                <views:CrispPopup x:Name="PART_Popup" Placement="Right" AllowsTransparency="True" Focusable="False"
-                                       IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <Border Width="180" Margin="0,0,12,12" Padding="4" BorderThickness="1" CornerRadius="7"
-                                            Background="{DynamicResource Ui.Chrome}" BorderBrush="{DynamicResource Ui.ButtonLine}">
-                                        <Border.Effect>
-                                            <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.3" Direction="270" />
-                                        </Border.Effect>
-                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
-                                    </Border>
-                                </views:CrispPopup>
-                            </Border>
-                        </Grid>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="HasItems" Value="True">
-                            <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.MenuPick}" />
-                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnMenuPick}" />
-                            <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource Ui.OnMenuPick}" />
-                            <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Ui.OnMenuPick}" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Label" Property="Opacity" Value="0.55" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-    <Style x:Key="Ui.MenuTop" TargetType="MenuItem">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="ItemContainerStyle" Value="{StaticResource Ui.MenuItem}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="MenuItem">
-                    <Grid>
-                        <Border x:Name="Root" CornerRadius="4" Padding="10,5" Background="Transparent">
-                            <!-- AccessText for Alt+F, Alt+T and Alt+H -->
-                            <AccessText x:Name="Label" Text="{TemplateBinding Header}" FontSize="14" Foreground="{DynamicResource Ui.Text}"
-                                        LineHeight="18" LineStackingStrategy="BlockLineHeight" Margin="0,0.3,0,1.7" UseLayoutRounding="False" />
-                        </Border>
-                        <Border Margin="0,0,0,-2">
-                            <views:CrispPopup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
-                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
-                                <Border Width="250" Margin="0,0,12,12" Padding="4" BorderThickness="1" CornerRadius="7"
-                                        Background="{DynamicResource Ui.Chrome}" BorderBrush="{DynamicResource Ui.ButtonLine}">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.3" Direction="270" />
-                                    </Border.Effect>
-                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
-                                </Border>
-                            </views:CrispPopup>
-                        </Border>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse x:Name="Circle" Width="16" Height="16" Stroke="{DynamicResource Ui.Soft}" StrokeThickness="1" Fill="Transparent" />
+                        <TextBlock x:Name="Label" Grid.Column="1"
+                                   Style="{StaticResource Ui.TextBlock}"
+                                   Text="{TemplateBinding Content}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.MenuPick}" />
-                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnMenuPick}" />
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Ui.Text}" />
                         </Trigger>
-                        <Trigger Property="IsSubmenuOpen" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.MenuPick}" />
-                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnMenuPick}" />
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Circle" Property="StrokeThickness" Value="5" />
+                            <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Ui.Green}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Circle" Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.Soft}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -565,6 +550,29 @@
         </Setter>
     </Style>
 
+    <!-- The bar goes over the margin of the page, so nothing gets narrower when it shows up -->
+    <Style x:Key="Ui.PageScroll" TargetType="ScrollViewer" BasedOn="{StaticResource Ui.Scroll}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid>
+                        <ScrollContentPresenter />
+                        <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Style="{StaticResource Ui.ScrollBar}"
+                                   Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Ui.Box" TargetType="Border">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ui.Frame}" />
+        <Setter Property="Background" Value="{DynamicResource Ui.List}" />
+    </Style>
+
     <Style TargetType="ToolTip">
         <Setter Property="LayoutTransform" Value="{DynamicResource Ui.TextScale}" />
         <Setter Property="Template">
@@ -620,81 +628,4 @@
         </Setter>
     </Style>
 
-    <Style x:Key="Ui.ComboItem" TargetType="ComboBoxItem">
-        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ComboBoxItem">
-                    <Border x:Name="Root" CornerRadius="4" Padding="8,3" Background="Transparent">
-                        <TextBlock x:Name="Label" Style="{StaticResource Ui.TextBlock}" Text="{TemplateBinding Content}" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.MenuPick}" />
-                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnMenuPick}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-    <!-- As high as the row it's in, with the text 12 from the left like everything else in a column. The frame goes
-         around the text, 8 to the left of it, and there's some room to spare: with none, WPF cuts it off when it rounds. -->
-    <Style x:Key="Ui.Combo" TargetType="ComboBox">
-        <Setter Property="FocusVisualStyle">
-            <Setter.Value>
-                <Style>
-                    <Setter Property="Control.Template">
-                        <Setter.Value>
-                            <ControlTemplate>
-                                <Rectangle Width="158" Height="32" Margin="1,0,0,0" HorizontalAlignment="Left" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-            </Setter.Value>
-        </Setter>
-        <Setter Property="ItemContainerStyle" Value="{StaticResource Ui.ComboItem}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ComboBox">
-                    <Grid>
-                        <ToggleButton x:Name="Frame" Width="152" Height="26" Margin="4,0,0,0" HorizontalAlignment="Left" Focusable="False" ClickMode="Press"
-                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
-                            <ToggleButton.Template>
-                                <ControlTemplate TargetType="ToggleButton">
-                                    <Border x:Name="Root" BorderThickness="1" CornerRadius="4" Background="{DynamicResource Ui.Button}" BorderBrush="{DynamicResource Ui.ButtonLine}">
-                                        <Path HorizontalAlignment="Right" VerticalAlignment="Center" Width="8" Height="4.5" Margin="0,0,9,0" UseLayoutRounding="False" Data="M0,0 L4,4 L8,0"
-                                              Stroke="{DynamicResource Ui.Soft}" StrokeThickness="1.4" SnapsToDevicePixels="False" />
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.ButtonHover}" />
-                                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Ui.Soft}" />
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </ToggleButton.Template>
-                        </ToggleButton>
-                        <TextBlock x:Name="Label" Style="{StaticResource Ui.TextBlock}" IsHitTestVisible="False" Margin="12,0,30,0"
-                                   VerticalAlignment="Center" Text="{TemplateBinding SelectionBoxItem}" />
-                        <Border Width="152" Height="30" Margin="4,0,0,0" HorizontalAlignment="Left">
-                            <views:CrispPopup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
-                                   IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border MinWidth="{Binding ActualWidth, ElementName=Frame}" Margin="0,0,12,12" Padding="4" BorderThickness="1" CornerRadius="7"
-                                        Background="{DynamicResource Ui.Chrome}" BorderBrush="{DynamicResource Ui.ButtonLine}">
-                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
-                                </Border>
-                            </views:CrispPopup>
-                        </Border>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.55" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
 </ResourceDictionary>

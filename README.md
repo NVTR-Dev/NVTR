@@ -18,34 +18,31 @@ You need 64-bit Windows and the .NET 10 Desktop Runtime (x64). Get NVTR from the
 4. Click "Enable Basic Settings".
 
 This runs the 7 tasks that are on by default. NVTR makes a restore point first,
-unless you uncheck it. NVIDIA's services stop while it works and start again
-when it's done.
+unless you turn that off in Settings & About. NVIDIA's services stop while it
+works and start again when it's done.
 
 **After updating the driver or NVIDIA App**, run it again. Updates put NVIDIA's
 files back.
 
-**To go back**, click "Undo All Changes". The Activity Log tab shows what was
+**To go back**, click "Undo All Changes". The Activity Log shows what was
 restored.
 
-## 2. Tasks and Extracted installer
+## 2. Tasks
 
 **Tasks** lists every file and registry key NVTR would change on your PC, with
-its value now and after. Uncheck what you don't want and click "Apply". Select a
-row to see its full path.
+its value now and after. Uncheck what you don't want and click "Apply". Leave the
+mouse on a row to see its full path.
 
-**Extracted installer** does the same with an NVIDIA installer, before you
-install it:
+"What to change" picks between your installed driver and app, an extracted
+installer or both. For an NVIDIA installer you haven't installed yet:
 
 1. Extract the installer to a folder, for example with 7-Zip.
-2. Pick that folder and click "Apply".
+2. Pick "Extracted installer" and that folder, and click "Apply".
 3. Run `setup.exe` from the same folder.
-4. Use Basic Mode or Tasks afterwards. The telemetry plugins and the registry can
-   only be changed once the driver is installed.
+4. Use Basic Mode afterwards. The telemetry plugins and the registry can only be
+   changed once the driver is installed.
 
-To change your installed driver and NVIDIA App at the same time, check "Also
-change the installed driver and app".
-
-The **Tools** menu also has the theme (Light, Dark or Onyx, which is pure black for
+**Settings & About** has the theme (Light, Dark or Onyx, which is pure black for
 OLED screens) and the text size.
 
 ## 3. Task reference
@@ -66,8 +63,7 @@ NVIDIA's log levels go from 0 to 6. At 0 it only logs the most serious errors.
 
 Some details:
 
-- **#6** keeps the DLLs by default. The dropdown next to it can delete them, or do
-  both.
+- **#6** keeps the DLLs by default. It can also delete them, or do both.
   It leaves `_NvMsgBusBroadcast.dll` and `NvProfileUpdaterPlugin.dll` alone,
   because NVIDIA uses them for other things.
 - **#7** breaks the driver's signature. Only use it if you know how to re-sign
@@ -87,8 +83,7 @@ It's up to you:
 To keep Automatic Tuning:
 
 1. Undo all changes, if you already ran NVTR.
-2. On Basic Mode, check "I use Automatic Tuning in NVIDIA App". It's the same as
-   unchecking `_NvTopps` in Tasks.
+2. Check "I use Automatic Tuning in NVIDIA App", on Basic Mode or in Tasks.
 3. Apply again.
 
 ## 4. Service handling & TrustedInstaller (v0.9.1)
@@ -115,7 +110,7 @@ are copied here the first time you open NVTR.
 
 ## 6. Reporting an issue
 
-1. Click Help > Report an issue.
+1. Click "Report an issue".
 2. Tell us what happened and how to make it happen again.
 3. Keep "Hide my Windows username in file paths" checked if you're going to
    share the report in public.

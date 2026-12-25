@@ -2,62 +2,92 @@
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
 namespace NvidiaTelemetryReducer.Views
 {
     internal partial class TaskListView : UserControl
     {
-        private const double NarrowBelow = 1034;
+        private const double NarrowBelow = 900;
+
+        public static readonly DependencyProperty IsNarrowProperty =
+            DependencyProperty.Register(nameof(IsNarrow), typeof(bool), typeof(TaskListView));
+
+        private ShellModel? _model;
+        private string _shown = "";
+        // What was typed last. If it can't be used it stays there, to fix it.
+        private string? _tried;
 
         public TaskListView()
         {
             InitializeComponent();
-            List.PreviewKeyDown += OnPreviewKeyDown;
             SizeChanged += (_, e) =>
             {
-                bool narrow = e.NewSize.Width < NarrowBelow;
-                Resources["BeforeWidth"] = new GridLength(narrow ? 232 : 250);
-                Resources["AfterWidth"] = new GridLength(narrow ? 184 : 214);
-                Resources["StatusWidth"] = new GridLength(narrow ? 106 : 112);
+                IsNarrow = e.NewSize.Width < NarrowBelow;
+                Resources["AfterWidth"] = new GridLength(IsNarrow ? 168 : 190);
+                Resources["StatusWidth"] = new GridLength(IsNarrow ? 100 : 104);
+            };
+            AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnClick));
+            // A path can be pasted too.
+            FolderBox.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Enter) UseTyped();
+            };
+            FolderBox.LostKeyboardFocus += (_, e) =>
+            {
+                // Not the same one twice: the message saying it can't be used takes the focus away too.
+                if (FolderBox.Text != _tried && e.NewFocus != BrowseButton && e.NewFocus != ClearFolderButton) UseTyped();
+            };
+            DataContextChanged += (_, e) =>
+            {
+                if (e.NewValue is not ShellModel model) return;
+                _model = model;
+                model.PropertyChanged += (_, _) => ShowFolder(model.InstallerFolder);
+                ShowFolder(model.InstallerFolder);
             };
         }
 
-        // Tab goes from checkbox to checkbox. The arrows go line by line, so the rows without one can be picked too.
-        private void OnPreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (Keyboard.FocusedElement is not (CheckBox or ListBoxItem) || Keyboard.FocusedElement is not DependencyObject from) return;
-            int at = List.ItemContainerGenerator.IndexFromContainer(List.ContainerFromElement(from) ?? from);
-            if (e.Key == Key.Space && from is ListBoxItem { DataContext: ChangeRow { HasOwnCheck: true, Group.CanEdit: true } row })
-            {
-                row.IsOn = !row.IsOn;
-                e.Handled = true;
-                return;
-            }
+        public event Action? PickFolder;
+        public event Action<string>? FolderTyped;
+        public event Action? DefaultsPressed;
 
-            int last = List.Items.Count - 1;
-            int to = e.Key switch
+        public bool IsNarrow
+        {
+            get => (bool)GetValue(IsNarrowProperty);
+            private set => SetValue(IsNarrowProperty, value);
+        }
+
+        private void OnClick(object sender, RoutedEventArgs e)
+        {
+            switch (e.OriginalSource)
             {
-                // From the header's checkbox, at is -1.
-                Key.Down => Math.Min(at + 1, last),
-                Key.Up => at - 1,
-                Key.Home => 0,
-                Key.End => last,
-                _ => -2
-            };
-            if (to == -2) return;
-            e.Handled = true;
-            if (to < 0 || to == at || List.ItemContainerGenerator.ContainerFromIndex(to) is not ListBoxItem line) return;
-            if (line.DataContext is ChangeRow)
-            {
-                line.IsSelected = true;
-                line.Focus();
+                case Button { Tag: "on" }: _model?.List.TurnAll(true); break;
+                case Button { Tag: "off" }: _model?.List.TurnAll(false); break;
+                case Button { Tag: "defaults" }: DefaultsPressed?.Invoke(); break;
+                case Button b when b == BrowseButton: PickFolder?.Invoke(); break;
+                case Button b when b == ClearFolderButton:
+                    _tried = null;
+                    FolderBox.Clear();
+                    FolderTyped?.Invoke("");
+                    break;
             }
-            else
-            {
-                line.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
-            }
-            line.BringIntoView();
+        }
+
+        private void UseTyped()
+        {
+            if (FolderBox.IsReadOnly || FolderBox.Text.Trim() == _shown) return;
+            _tried = FolderBox.Text;
+            FolderTyped?.Invoke(_tried);
+        }
+
+        private void ShowFolder(string folder)
+        {
+            if (folder == _shown) return;
+            _shown = folder;
+            if (folder.Length == 0 && _tried != null) return;
+            _tried = null;
+            FolderBox.Text = folder;
         }
     }
 }

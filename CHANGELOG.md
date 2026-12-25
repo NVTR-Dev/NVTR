@@ -5,15 +5,16 @@
 ### Added
 
 - Tasks now shows every file and registry key NVTR would change, with its value now and after. After a run, each one says how it went.
-- "I use Automatic Tuning in NVIDIA App" on Basic Mode. It tells you what you get and what you lose either way.
-- Light, Dark and Onyx themes, in Tools > Theme. Onyx is pure black, for OLED screens. NVTR follows Windows until you pick one.
-- Text size, in Tools > Text size: 110%, 125% or 150%. Everything grows with it.
+- "I use Automatic Tuning in NVIDIA App" on Basic Mode and in Tasks. It tells you what you get and what you lose either way.
+- Light, Dark and Onyx themes, in Settings & About. Onyx is pure black, for OLED screens. NVTR follows Windows until you pick one.
+- Text size, in Settings & About: 110%, 125% or 150%. Everything grows with it.
 
 ### Changed
 
-- New window, with Basic Mode, Tasks, Extracted installer and Activity Log as tabs. Everything else is in the menus at the top.
-- The restore point is now a checkbox next to the buttons, on by default. NVTR used to ask every time.
-- Pre-Install Only and Both are now in Extracted installer.
+- Same pages as before with a new look. Basic Mode and Tasks explain what each task does.
+- NVTR makes a restore point on its own before a run, instead of asking every time. You can turn it off in Settings & About.
+- Tasks only asks for the installer's folder when you pick "Extracted installer" or "Both".
+- If the NVIDIA services still need a restart, a notice stays at the top until you do it.
 - NVTR's questions and notices follow its theme, and the user guide is easier to read.
 - NVTR stays sharp when you move it to a monitor with another scale.
 

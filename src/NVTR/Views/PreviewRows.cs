@@ -10,38 +10,41 @@ namespace NvidiaTelemetryReducer.Views
     {
         private const string NvTopps = "_NvTopps";
 
-        // Named like in m_w_h's guide, in the order they show up. The ones that are off by default go last.
-        internal static readonly (string Id, string Title, string Description)[] Bands =
+        internal sealed record Task(string Id, string Section, string Title, string NameHeader, string Text, string? Warning = null);
+
+        private const string Logging = "Logging configuration";
+        private const string Components = "Components, plugins and registry";
+
+        // Named like in m_w_h's guide, in the order they show up. \u2011 is a hyphen that doesn't split a file name in two lines.
+        internal static readonly Task[] Tasks =
         [
-            ("1", "CONF files", "Log levels of NVIDIA App and the driver"),
-            ("2", "JSON files", "Log levels, added where they're missing"),
-            ("3", "NVI files", "Log levels of NVIDIA's installer"),
-            ("4", "arguments.txt", "Log level of the driver's container service"),
-            ("6", "Telemetry plugins", "Stops them loading, the files stay"),
-            ("9", "Registry", "Log levels set by the driver's .INF files"),
-            ("10", "Telemetry endpoint", "The server NVIDIA App sends telemetry to"),
-            ("7", "INF files", "Log levels, but NV_DISP.CAT needs re-signing"),
-            ("5", "AI server (MCP)", "Deletes its two files, with a backup")
+            new("1", Logging, "CONF files", "File",
+                "Sets \"LogLevel\" from 1-6 to 0 in NVIDIA App's and the driver's .conf files. At 0 only serious errors get logged."),
+            new("2", Logging, "JSON files", "File",
+                "Sets \"logLevel\" from 1-6 to 0 in the .json files, and adds \"logLevel\": 0 after \"logSizeLimit\" where it's missing. " +
+                "In product\u2011config.json it changes \"level\" from \"debug\" to \"error\"."),
+            new("3", Logging, "NVI files", "File",
+                "Sets \"LogLevel\" value=\"1-6\" to 0 in the .nvi files that NVIDIA's installer uses."),
+            new("4", Logging, "Display.NvContainer arguments.txt", "File",
+                "Sets -l from 1-6 to 0, for the driver's container service."),
+            new("5", Components, "NVIDIA App AI server (MCP)", "File",
+                "Deletes McpServerPlugin.dll and NvAppMcpServer.exe, NVIDIA App's AI server. They get backed up first."),
+            new("6", Components, "Driver telemetry plugins", "Plugin",
+                "_NvGSTPlugin is game session telemetry, _DisplayDriverRAS is NVIDIA services telemetry and _NvTopps does both driver diagnostics and telemetry. " +
+                "Other NVIDIA plugins aren't touched."),
+            new("9", Components, "Log levels in the registry", "Registry key",
+                "LogLevel 0 for NvcDispCorePlugin and Watchdog, and -l 0 in Watchdog\\Session. The driver's .INF files set these when it installs. " +
+                "Changing them here needs no re\u2011signing."),
+            new("7", ".INF files of an extracted installer", "INF logging and Watchdog", "File",
+                "Sets LogLevel from 1-6 to 0 in the driver's .INF files, adds it where it's missing and sets -r -l # -p to 0. " +
+                "NV_DISP.CAT has to be re\u2011signed before you install it.", "Breaks the signature"),
+            new("10", "Network telemetry endpoint", "Telemetry endpoint", "File",
+                "Replaces prod.otel.kaizen.nvidia.com with 0.0.0.0 in NvTelemetry.json and in NVIDIA App's config.json. " +
+                "Signed .js files and ops\u2011gx.nvidia.com aren't touched.")
         ];
 
-        // The longer explanation, for the tooltip.
-        private static readonly Dictionary<string, string> Help = new()
-        {
-            ["1"] = "Changes \"LogLevel\" from 1-6 to 0 in the .conf files of NVIDIA App and the driver. At 0 only the most serious errors get logged.",
-            ["2"] = "Changes \"LogLevel\" from 1-6 to 0 in the .json files of NVIDIA App and the driver, and adds \"logLevel\": 0 after \"logSizeLimit\" where it's missing. In product-config.json it changes \"level\" from \"debug\" to \"error\".",
-            ["3"] = "Changes \"LogLevel\" from 1-6 to 0 in the .nvi files that NVIDIA's installer uses.",
-            ["4"] = @"Changes -l from 1-6 to 0 in Display.NvContainer\arguments.txt, for NVDisplay.ContainerLocalSystem.",
-            ["5"] = "Deletes McpServerPlugin.dll and NvAppMcpServer.exe, which are NVIDIA App's AI server. They get backed up first.",
-            ["6"] = "_NvGSTPlugin is the Game Session Telemetry plugin, _DisplayDriverRAS is the NVIDIA Services Telemetry plugin and _NvTopps does both driver diagnostics and telemetry. " +
-                "To stop them, NVTR sets DisableLoad to 1 in the registry. It can also delete their DLLs. _NvMsgBusBroadcast and NvProfileUpdaterPlugin aren't touched, they aren't telemetry.",
-            ["7"] = "Changes LogLevel from 1-6 to 0 in the driver's .INF files, adds it to the log entries that don't have it and changes -r -l # -p to -r -l 0 -p. " +
-                "This breaks the driver's signature: NV_DISP.CAT has to be re-signed before you install it.",
-            ["9"] = @"Sets LogLevel to 0 for NvcDispCorePlugin and Watchdog, and -l to 0 in Watchdog\Session. The driver's .INF files set these when it installs. Changing them here needs no re-signing.",
-            ["10"] = @"Replaces prod.otel.kaizen.nvidia.com with 0.0.0.0 in NvTelemetry.json and in NVIDIA App's www\assets\config\config.json. Signed .js files and ops-gx.nvidia.com aren't touched."
-        };
-
         // Same order as PluginCleanupMode.
-        private static readonly string[] PluginModes = ["Don't load them", "Delete their files", "Do both"];
+        internal static readonly string[] PluginModes = ["Stop them loading, the DLLs stay", "Delete the DLLs", "Both"];
 
         // Everything, on or off: a task that's off still shows what it would do. So the preview has to be made with
         // every task and with _NvTopps in it.
@@ -49,33 +52,38 @@ namespace NvidiaTelemetryReducer.Views
             PluginCleanupMode pluginMode, bool stopNvTopps)
         {
             var groups = new List<TaskGroup>();
-            foreach (var (id, title, description) in Bands)
+            foreach (var shown in Tasks)
             {
-                var task = tasks.FirstOrDefault(t => t.Id == id);
+                var task = tasks.FirstOrDefault(t => t.Id == shown.Id);
                 if (task == null || !AppliesTo(task, scope)) continue;
 
-                var items = preview.Items.Where(i => i.TaskId == id).ToList();
-                var group = new TaskGroup
-                {
-                    Id = id,
-                    Title = title,
-                    // The log and the guide call them by number.
-                    Help = $"Task {id}. {Help[id]}",
-                    Description = id != "6" ? description : pluginMode switch
-                    {
-                        PluginCleanupMode.DeleteDllsOnly => "Deletes their files, with a backup",
-                        PluginCleanupMode.Both => "Stops them loading and deletes the files, with a backup",
-                        _ => description
-                    },
-                    Modes = id == "6" ? PluginModes : [],
-                    Mode = id == "6" ? (int)pluginMode : 0,
-                    IsOn = task.Enabled
-                };
-                group.Add(id == "6" ? PluginRows(items, stopNvTopps) : Rows(items));
-                groups.Add(group);
+                var items = preview.Items.Where(i => i.TaskId == shown.Id).ToList();
+                var group = Group(shown, task);
+                if (shown.Id == "6") group.WithModes(PluginModes, (int)pluginMode);
+                groups.Add(group.Add(shown.Id == "6" ? PluginRows(items, stopNvTopps) : Rows(items)));
             }
             return groups;
         }
+
+        // With no installer folder there's nothing to look at yet, but the tasks can already be read and picked.
+        public static List<TaskGroup> WithoutFolder(IReadOnlyList<TaskItem> tasks, TargetScope scope, PluginCleanupMode pluginMode)
+        {
+            var groups = Build(new PreviewResult([], new RunCounts(), [], null), tasks, scope, pluginMode, stopNvTopps: true);
+            foreach (var group in groups) group.LookedAt = false;
+            return groups;
+        }
+
+        internal static TaskGroup Group(Task shown, TaskItem task) => new()
+        {
+            Id = shown.Id,
+            Section = shown.Section,
+            Title = shown.Title,
+            Where = task.IsPostInstallOnly ? "Installed only" : task.IsPreInstallOnly ? "Extracted only" : "Installed and extracted",
+            Text = shown.Text,
+            Warning = shown.Warning,
+            NameHeader = shown.NameHeader,
+            IsOn = task.Enabled
+        };
 
         public static bool AppliesTo(TaskItem task, TargetScope scope) =>
             !(task.IsPreInstallOnly && scope == TargetScope.AfterInstallOnly) &&
@@ -191,16 +199,13 @@ namespace NvidiaTelemetryReducer.Views
                     State = all.Exists(i => i.State == PreviewState.CantRead) ? RowState.CantRead
                         : pending > 0 ? RowState.WillChange
                         : State(all[0].State),
-                    HasOwnCheck = isNvTopps,
+                    CanBeKept = isNvTopps,
                     IsOn = !isNvTopps || stopNvTopps,
-                    Note = isNvTopps ? "Automatic Tuning might not work" : null,
-                    NoteHelp = "Checked, NVTR stops it, like m_w_h's guide says. There's less telemetry, but no diagnostics either, and that can affect what uses them: " +
-                        "NVIDIA App's Automatic Tuning might not work, and its Performance tab can take about 10 seconds to show its numbers. " +
-                        "If you'd rather keep Automatic Tuning, undo all changes, uncheck this and apply again."
+                    Note = isNvTopps ? "Automatic Tuning might not work" : null
                 });
             }
-            // The one with its own checkbox last, away from the two without.
-            return [.. rows.OrderBy(r => r.HasOwnCheck)];
+            // The one that can be kept goes last, right where its note is easy to see.
+            return [.. rows.OrderBy(r => r.CanBeKept)];
         }
 
         private static string? PluginName(PreviewItem item)

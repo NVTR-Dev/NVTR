@@ -14,10 +14,8 @@ public class KeyboardTests
 {
     private static string Name(IInputElement? e) => e switch
     {
-        ListBoxItem { DataContext: ChangeRow row } => row.Name,
         FrameworkElement f when AutomationProperties.GetName(f) is { Length: > 0 } name => name,
         ContentControl { Content: string text } => text,
-        MenuItem m => (string)m.Header,
         FrameworkElement f => f.Name.Length > 0 ? f.Name : f.GetType().Name,
         _ => "nothing"
     };
@@ -42,13 +40,17 @@ public class KeyboardTests
     }
 
     [Theory]
-    [InlineData("Basic", "Basic Mode > I use Automatic Tuning in NVIDIA App > See each change in Tasks > " +
-        "Make a restore point first > Undo All Changes (3) > Enable Basic Settings > Buy us a coffee > _File")]
-    [InlineData("Tasks", "Tasks > All tasks > CONF files > JSON files > NVI files > arguments.txt > Telemetry plugins > " +
-        "How to stop the plugins > _NvTopps > Registry > Telemetry endpoint > AI server (MCP) > Full path of the selected row > " +
-        "Make a restore point first > Undo All Changes (3) > Apply 11 Changes > Buy us a coffee > _File")]
-    [InlineData("Installer", "Extracted installer > Installer folder > Browse... > Undo All Changes (3) > Buy us a coffee > _File")]
-    [InlineData("Log", "Activity Log > Activity Log > Report an issue > Open file > Clear > Copy > Buy us a coffee > _File")]
+    [InlineData("Basic", "Basic Mode > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Restart services > " +
+        "Create restore point > System Protection... > I use Automatic Tuning in NVIDIA App > Enable Basic Settings > Undo All Changes (3) > Customize in Tasks > Buy us a coffee > Basic Mode")]
+    [InlineData("Tasks", "Tasks > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Restart services > Undo All Changes (3) > Apply 11 Changes > " +
+        "Create restore point > System Protection... > Installed driver and app > Enable all > Disable all > Defaults > #1 CONF files > #2 JSON files > #3 NVI files > " +
+        "#4 Display.NvContainer arguments.txt > #5 NVIDIA App AI server (MCP) > #6 Driver telemetry plugins > Stop them loading, the DLLs stay > I use Automatic Tuning in NVIDIA App > " +
+        "#9 Log levels in the registry > #10 Telemetry endpoint > Buy us a coffee > Tasks")]
+    [InlineData("Targets", "Targets & Services > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Restart services > " +
+        "Check again > Installed NVIDIA folders found > Extracted driver folders found > Settings > Log file > This session's backups > Buy us a coffee > Targets & Services")]
+    [InlineData("Log", "Activity Log > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Open log file > Clear > Copy > Activity Log > Buy us a coffee > Activity Log")]
+    [InlineData("Settings", "Settings & About > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > " +
+        "Reset to defaults > Same as Windows > 100% > Make a restore point first, every time changes are applied > reddit.com/r/nvidia > github.com/NVTR-Dev/NVTR > forums.guru3d.com > License > Buy us a coffee > Settings & About")]
     public void Tab_goes_the_way_it_reads(string page, string expected)
     {
         var model = SampleData.Model(Enum.Parse<ShellPage>(page));
@@ -57,66 +59,43 @@ public class KeyboardTests
         {
             using var source = d.Attach();
             d.Settle();
-            d.Named(page + "Tab").Focus();
-            Assert.StartsWith(expected, string.Join(" > ", TabThrough()));
+            d.Named(page + "Nav").Focus();
+            var stops = TabThrough();
+            Assert.Equal(expected, string.Join(" > ", stops.Append(stops[0])));
         });
     }
 
     [Fact]
-    public void Arrows_reach_every_line_of_the_list()
-    {
-        var model = SampleData.Model(ShellPage.Tasks);
-        Drawn.Run(model, d =>
-        {
-            using var source = d.Attach();
-            d.Settle();
-            d.All<CheckBox>().First(c => AutomationProperties.GetName(c) == "All tasks").Focus();
-            foreach (object line in model.Tasks.Lines)
-            {
-                Press(source, Key.Down);
-                Assert.Equal(line is TaskGroup g ? g.Title : ((ChangeRow)line).Name, Name(Keyboard.FocusedElement));
-                if (line is ChangeRow row) Assert.Equal(row.FullPath, model.SelectedPath);
-            }
-            Press(source, Key.Home);
-            Assert.Equal("CONF files", Name(Keyboard.FocusedElement));
-            Press(source, Key.Down);
-            Press(source, Key.Up);
-            Assert.Equal("CONF files", Name(Keyboard.FocusedElement));
-        });
-    }
-
-    [Fact]
-    public void Space_turns_NvTopps_off_but_not_while_working()
-    {
-        var model = SampleData.Model(ShellPage.Tasks);
-        Drawn.Run(model, d =>
-        {
-            using var source = d.Attach();
-            d.Settle();
-            var row = model.Tasks.Rows.Single(r => r.HasOwnCheck);
-            d.All<ListBoxItem>().Single(i => i.DataContext == row).Focus();
-            Press(source, Key.Space);
-            Assert.False(row.IsOn);
-            model.Busy = true;
-            Press(source, Key.Space);
-            Assert.False(row.IsOn);
-        });
-    }
-
-    [Fact]
-    public void Arrows_change_tabs()
+    public void Arrows_change_pages()
     {
         var model = SampleData.Model();
         Drawn.Run(model, d =>
         {
             using var source = d.Attach();
             d.Settle();
-            d.Named("BasicTab").Focus();
-            Press(source, Key.Right);
+            d.Named("BasicNav").Focus();
+            Press(source, Key.Down);
             Assert.Equal((ShellPage.Tasks, "Tasks"), (model.Page, Name(Keyboard.FocusedElement)));
-            Press(source, Key.Left);
-            Press(source, Key.Left);
-            Assert.Equal(ShellPage.Log, model.Page);
+            Press(source, Key.Up);
+            Press(source, Key.Up);
+            Assert.Equal((ShellPage.Settings, "Settings & About"), (model.Page, Name(Keyboard.FocusedElement)));
+        });
+    }
+
+    // Tab only stops at the one that's on, the arrows get to the others.
+    [Fact]
+    public void Arrows_reach_the_other_choices()
+    {
+        Drawn.Run(SampleData.Model(ShellPage.Tasks), d =>
+        {
+            using var source = d.Attach();
+            d.Settle();
+            d.Named("InstalledRadio").Focus();
+            foreach (string next in new[] { "Extracted installer", "Both" })
+            {
+                ((UIElement)Keyboard.FocusedElement!).MoveFocus(new TraversalRequest(FocusNavigationDirection.Right));
+                Assert.Equal(next, Name(Keyboard.FocusedElement));
+            }
         });
     }
 
@@ -125,16 +104,17 @@ public class KeyboardTests
     {
         var model = SampleData.Model(ShellPage.Tasks);
         model.Busy = true;
-        Drawn.Run(model, d => Assert.DoesNotContain(d.All<CheckBox>(), c => c.IsEnabled && c.IsVisible));
+        Drawn.Run(model, d => Assert.DoesNotContain(d.All<CheckBox>(), c => c.IsEnabled && Inspector.IsSeen(c)));
+        Drawn.Run(model, d => Assert.DoesNotContain(d.All<RadioButton>().Where(b => !b.Name.EndsWith("Nav", StringComparison.Ordinal)), b => b.IsEnabled && Inspector.IsSeen(b)));
     }
 
     [Fact]
     public void A_typed_folder_is_used_once()
     {
-        var model = SampleData.Model(ShellPage.Installer);
+        var model = SampleData.Model(ShellPage.Tasks, target: Target.Extracted);
         Drawn.Run(model, d =>
         {
-            var page = d.All<InstallerView>().Single();
+            var page = d.All<TaskListView>().Single();
             var typed = new List<string>();
             page.FolderTyped += typed.Add;
             var box = (TextBox)d.Named("FolderBox");
@@ -161,6 +141,15 @@ public class KeyboardTests
             box.Text = @"C:\Drivers";
             Leave();
             Assert.Single(typed);
+
+            // One that can't be used stays there to fix it, even if there was another before
+            model.InstallerFolder = @"C:\Drivers";
+            box.Text = @"C:\Driver";
+            Leave();
+            model.InstallerFolder = "";
+            Assert.Equal(@"C:\Driver", box.Text);
+            d.All<Button>().Single(b => (string)b.Content == "Clear" && b.IsVisible).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Assert.Equal(("", ""), (box.Text, typed[^1]));
         });
     }
 }

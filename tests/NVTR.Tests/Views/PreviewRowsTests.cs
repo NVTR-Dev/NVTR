@@ -25,16 +25,25 @@ public class PreviewRowsTests
         PreviewRows.Build(new PreviewResult(items, new RunCounts(), [], null), TaskCatalog.CreateDefaultTasks(), scope, mode, stopNvTopps);
 
     [Theory]
-    [InlineData(0, "1,2,3,4,6,9,10,5")]
-    [InlineData(1, "1,2,3,4,10,7")]
-    [InlineData(2, "1,2,3,4,6,9,10,7,5")]
-    public void Only_tasks_that_do_something_there_get_a_band(int scope, string ids)
+    [InlineData(0, "1,2,3,4,5,6,9,10")]
+    [InlineData(1, "1,2,3,4,7,10")]
+    [InlineData(2, "1,2,3,4,5,6,9,7,10")]
+    public void Only_tasks_that_do_something_there_show_up(int scope, string ids)
     {
         Assert.Equal(ids, string.Join(',', Build([], (TargetScope)scope).Select(g => g.Id)));
     }
 
     [Fact]
-    public void Every_task_has_a_band_somewhere()
+    public void Tasks_can_be_picked_before_the_folder_is()
+    {
+        var groups = PreviewRows.WithoutFolder(TaskCatalog.CreateDefaultTasks(), TargetScope.PreInstallOnly, PluginCleanupMode.DisableLoadOnly);
+        Assert.Equal(["1", "2", "3", "4", "7", "10"], groups.Select(g => g.Id));
+        // Nothing was looked at, so it can't say it found nothing
+        Assert.All(groups, g => Assert.Equal((g.IsOn ? "" : "Off", false), (g.Result, g.HasRows)));
+    }
+
+    [Fact]
+    public void Every_task_shows_up_somewhere()
     {
         Assert.Equal(TaskCatalog.CreateDefaultTasks().Select(t => t.Id).Order(), Build([], TargetScope.Both).Select(g => g.Id).Order());
     }
@@ -55,16 +64,17 @@ public class PreviewRowsTests
         Assert.Equal(["_NvGSTPlugin", "_DisplayDriverRAS", "_NvTopps"], rows.Select(r => r.Name));
         Assert.Equal((RowState.WillChange, 2, "Loads", "Doesn't load"), (rows[0].State, rows[0].Values, rows[0].Before, rows[0].After));
         Assert.Equal((RowState.AlreadySet, "Doesn't load"), (rows[1].State, rows[1].Before));
-        Assert.True(rows[2].HasOwnCheck);
+        Assert.True(rows[2].CanBeKept);
         Assert.Equal(3, new TaskListModel { Groups = groups }.PendingValues);
     }
 
     [Fact]
     public void NvTopps_starts_off_when_it_is_kept_running()
     {
-        var row = Build([Plugin("", "_NvTopps", PreviewState.WillChange)], stopNvTopps: false).Single(g => g.Id == "6").Rows.Single();
-        Assert.False(row.IsOn);
-        Assert.Equal("Off", row.Status);
+        var group = Build([Plugin("", "_NvTopps", PreviewState.WillChange)], stopNvTopps: false).Single(g => g.Id == "6");
+        Assert.Equal((false, "Kept", "", true), (group.Rows[0].IsOn, group.Rows[0].Status, group.Rows[0].SecondValue, group.UsesAutomaticTuning));
+        group.UsesAutomaticTuning = false;
+        Assert.Equal((true, "Will change"), (group.Rows[0].IsOn, group.Rows[0].Status));
     }
 
     [Fact]
@@ -73,7 +83,7 @@ public class PreviewRowsTests
         var group = Build([Plugin("", "_NvGSTPlugin", PreviewState.WillChange),
             File("6", PreviewState.WillChange, @"C:\x\_NvGSTPlugin.dll", new PreviewValue("_NvGSTPlugin.dll", null))],
             mode: PluginCleanupMode.Both).Single(g => g.Id == "6");
-        Assert.Equal("Stops them loading and deletes the files, with a backup", group.Description);
+        Assert.Equal("Both", group.Modes.Single(m => m.IsPicked).Text);
         Assert.Equal(("Deleted", 2), (group.Rows.Single().After, group.Rows.Single().Values));
     }
 
@@ -167,6 +177,39 @@ public class PreviewRowsTests
     {
         var model = new ShellModel { Page = ShellPage.Tasks };
         model.Tasks.Groups = Build([File("1", PreviewState.CantRead, "a")]);
-        Assert.Equal(("Try Again", true, false, "See Tasks"), (model.PrimaryText, model.Primary.Enabled, model.BasicDone, model.LoggingResult));
+        Assert.Equal(("Try Again", true, false, "See Tasks"), (model.PrimaryText, model.Primary.Enabled, model.BasicDone, model.FilesResult));
+    }
+
+    [Fact]
+    public void Each_task_says_what_it_found_in_a_couple_of_words()
+    {
+        var v = new PreviewValue("4", "0");
+        var groups = Build([File("1", PreviewState.WillChange, "a", v), File("1", PreviewState.WillChange, "b", v), File("2", PreviewState.AlreadySet, "c", v),
+            File("3", PreviewState.CantRead, "d"), File("4", PreviewState.Unexpected, "e"), File("5", PreviewState.WillChange, "f", new PreviewValue("f", null)),
+            Plugin("", "_NvTopps", PreviewState.WillChange), Plugin("", "_NvGSTPlugin", PreviewState.WillChange)]);
+        string Of(string id) => groups.Single(g => g.Id == id).Result;
+        Assert.Equal(("2 to change", "Already set", "Can't read", "No log level", "Off", "2 to change", "Nothing found"),
+            (Of("1"), Of("2"), Of("3"), Of("4"), Of("5"), Of("6"), Of("10")));
+
+        var plugins = groups.Single(g => g.Id == "6");
+        plugins.UsesAutomaticTuning = true;
+        Assert.Equal("1 to change", plugins.Result);
+        foreach (var row in plugins.Rows.Where(r => r.WillChange)) row.State = RowState.Changed;
+        Assert.Equal("1 changed", plugins.Result);
+        groups[0].Rows[1].State = RowState.Failed;
+        Assert.Equal("1 failed", groups[0].Result);
+    }
+
+    [Fact]
+    public void Only_one_way_to_stop_the_plugins_is_picked()
+    {
+        var group = Build([Plugin("", "_NvGSTPlugin", PreviewState.WillChange)]).Single(g => g.Id == "6");
+        var asked = new List<int>();
+        group.ModeChanged += asked.Add;
+        group.Modes[1].IsPicked = true;
+        // The button that was on turns itself off, and that doesn't pick anything.
+        group.Modes[0].IsPicked = false;
+        Assert.Equal([false, true, false], group.Modes.Select(m => m.IsPicked));
+        Assert.Equal([(int)PluginCleanupMode.DeleteDllsOnly], asked);
     }
 }

@@ -52,6 +52,7 @@ namespace NvidiaTelemetryReducer
         // Text and not the enum: a name this version doesn't know would make the whole file unreadable.
         public string Theme { get; set; } = nameof(Views.ThemeChoice.Windows);
         public int TextSize { get; set; } = 100;
+        public bool RestorePointFirst { get; set; } = true;
         public Dictionary<string, bool> TaskEnabledStates { get; set; } = TaskCatalog.GetDefaultTaskEnabledMap();
     }
 
