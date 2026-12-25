@@ -112,7 +112,7 @@ namespace NvidiaTelemetryReducer
         {
             var dlg = new SaveFileDialog
             {
-                Title = "Save NVTR Issue Diagnostic Report",
+                Title = "Save report",
                 Filter = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*",
                 FileName = $"NVTR_IssueReport_{AppInfo.AppVersion}_{DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)}.txt"
             };

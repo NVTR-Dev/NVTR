@@ -135,7 +135,6 @@ namespace NvidiaTelemetryReducer
             (_pageShown, _alsoInstalledShown) = (_model.Page, _model.AlsoInstalled);
             _view.BackupsItem.Click += (_, _) => OpenBackups();
             _view.FoldersItem.Click += (_, _) => ShowFolders();
-            _view.ReportItem.Click += (_, _) => ReportIssue();
             _view.ExitItem.Click += (_, _) => Close();
             _view.CheckItem.Click += async (_, _) =>
             {

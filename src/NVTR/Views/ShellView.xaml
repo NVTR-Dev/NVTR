@@ -28,7 +28,6 @@
                 <MenuItem Header="_File" Style="{DynamicResource Ui.MenuTop}">
                     <MenuItem x:Name="BackupsItem" Header="Open backups" />
                     <MenuItem x:Name="FoldersItem" Header="Folders" />
-                    <MenuItem x:Name="ReportItem" Header="Save a report..." />
                     <Separator Style="{DynamicResource Ui.MenuLine}" />
                     <MenuItem x:Name="ExitItem" Header="Exit" />
                 </MenuItem>

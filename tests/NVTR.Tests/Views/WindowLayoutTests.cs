@@ -409,6 +409,16 @@ public class WindowLayoutTests
         }
     }
 
+    // It used to be in two menus, with a different name in each.
+    [Fact]
+    public void Nothing_is_in_the_menus_twice() => Drawn.Run(SampleData.Model(ShellPage.Log), d =>
+    {
+        static IEnumerable<MenuItem> All(ItemsControl menu) => menu.Items.OfType<MenuItem>().SelectMany(m => All(m).Prepend(m));
+        var names = All((Menu)d.Named("MainMenu")).Select(m => ((string)m.Header).Replace("_", "", StringComparison.Ordinal)).ToList();
+        Assert.Equal(names.Distinct(StringComparer.OrdinalIgnoreCase), names);
+        Assert.Equal([(string)((Button)d.Named("LogReportButton")).Content], names.Where(n => n.Contains("report", StringComparison.OrdinalIgnoreCase)));
+    });
+
     [Fact]
     public void Only_text_sizes_that_fit_the_screen_can_be_picked()
     {
