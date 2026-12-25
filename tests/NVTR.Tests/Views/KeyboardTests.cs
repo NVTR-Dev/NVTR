@@ -129,25 +129,38 @@ public class KeyboardTests
     }
 
     [Fact]
-    public void A_typed_folder_is_used_once() => Drawn.Run(SampleData.Model(ShellPage.Installer), d =>
+    public void A_typed_folder_is_used_once()
     {
-        var page = d.All<InstallerView>().Single();
-        var typed = new List<string>();
-        page.FolderTyped += typed.Add;
-        var box = (TextBox)d.Named("FolderBox");
-        using var source = d.Attach();
-        void Raise(RoutedEventArgs e) => box.RaiseEvent(e);
-        void Enter() => Raise(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Enter) { RoutedEvent = Keyboard.KeyDownEvent });
-        void Leave() => Raise(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, box, null) { RoutedEvent = Keyboard.LostKeyboardFocusEvent });
+        var model = SampleData.Model(ShellPage.Installer);
+        Drawn.Run(model, d =>
+        {
+            var page = d.All<InstallerView>().Single();
+            var typed = new List<string>();
+            page.FolderTyped += typed.Add;
+            var box = (TextBox)d.Named("FolderBox");
+            using var source = d.Attach();
+            void Raise(RoutedEventArgs e) => box.RaiseEvent(e);
+            void Enter() => Raise(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Enter) { RoutedEvent = Keyboard.KeyDownEvent });
+            void Leave() => Raise(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, box, null) { RoutedEvent = Keyboard.LostKeyboardFocusEvent });
 
-        box.Text = @"C:\Windows";
-        Enter();
-        Leave();
-        Assert.Single(typed);
-        Enter();
-        Assert.Equal(2, typed.Count);
-        box.Text = @"C:\Drivers";
-        Leave();
-        Assert.Equal(@"C:\Drivers", typed[^1]);
-    });
+            box.Text = @"C:\Windows";
+            Enter();
+            Leave();
+            Assert.Single(typed);
+            Enter();
+            Assert.Equal(2, typed.Count);
+            box.Text = @"C:\Drivers";
+            Leave();
+            Assert.Equal(@"C:\Drivers", typed[^1]);
+
+            // Accepted, cleared and typed again: it counts again
+            model.InstallerFolder = @"C:\Drivers";
+            model.InstallerFolder = "";
+            Assert.Equal("", box.Text);
+            typed.Clear();
+            box.Text = @"C:\Drivers";
+            Leave();
+            Assert.Single(typed);
+        });
+    }
 }

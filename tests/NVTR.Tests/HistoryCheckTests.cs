@@ -162,6 +162,16 @@ public sealed class HistoryCheckTests : IDisposable
     }
 
     [Theory]
+    [InlineData(1, "1 changed again since then, so NVTR skips it")]
+    [InlineData(2, "2 changed again since then, so NVTR skips them")]
+    public void Question_reads_well_with_one_and_with_more(int changed, string expected)
+    {
+        var entry = new TrackedChange();
+        string text = CleanStart.Question(new HistoryReport([new(entry, HistoryState.CanUndo), .. Enumerable.Repeat(new HistoryItem(entry, HistoryState.ChangedSince), changed)]))!;
+        Assert.Contains(expected + "\n", text);
+    }
+
+    [Theory]
     [InlineData("v0.0.4", true)]
     [InlineData("v0.0.4b", true)]
     [InlineData("v0.0.5", false)]

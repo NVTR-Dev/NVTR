@@ -34,7 +34,7 @@ namespace NvidiaTelemetryReducer
             if (!HasProblems) return null;
             string text = "NVTR finished, but not everything went through:\n";
             if (Failed > 0) text += $"\n• {Failed} couldn't be changed";
-            if (Unexpected > 0) text += $"\n• {Unexpected} not where NVTR expected, NVIDIA may have moved or renamed something";
+            if (Unexpected > 0) text += $"\n• {Unexpected} not where NVTR expected {(Unexpected == 1 ? "it" : "them")}, NVIDIA may have moved {(Unexpected == 1 ? "it" : "them")}";
             return text + $"\n\n{Changed} changed and {AlreadySet} already set. The Activity Log says which ones had problems.";
         }
     }

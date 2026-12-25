@@ -45,6 +45,12 @@ namespace NvidiaTelemetryReducer.Views
 
         private void ShowPart(ShellModel model)
         {
+            if (model.HasInstallerFolder)
+            {
+                // Empty for when it's cleared, or the same folder couldn't be typed again.
+                FolderBox.Clear();
+                _tried = null;
+            }
             StepsPage.Visibility = model.HasInstallerFolder ? Visibility.Collapsed : Visibility.Visible;
             ListPage.Visibility = model.HasInstallerFolder ? Visibility.Visible : Visibility.Collapsed;
         }
