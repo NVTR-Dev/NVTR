@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- What Theme.Start loads in the app. Change Dark for Light or Onyx to see the designer in that theme. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/NvidiaTelemetryReducer;component/Views/Theme/Dark.xaml" />
+        <ResourceDictionary Source="/NvidiaTelemetryReducer;component/Views/Theme/Styles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

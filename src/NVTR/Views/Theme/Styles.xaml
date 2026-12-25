@@ -83,9 +83,10 @@
                         <Border x:Name="Root"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
                                 CornerRadius="4">
-                            <views:InkCentered Margin="{TemplateBinding Padding}"
-                                               HorizontalAlignment="Center"
+                            <!-- With the padding as a margin in here, the Visual Studio designer can't draw any button -->
+                            <views:InkCentered HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
                                                UseLayoutRounding="False">
                                 <TextBlock x:Name="Label"
@@ -433,6 +434,7 @@
                 </Style>
             </Setter.Value>
         </Setter>
+        <Setter Property="AutomationProperties.Name" Value="Buy us a coffee" />
         <Setter Property="ToolTip" Value="NVTR is free. This opens the Support section on GitHub." />
         <Setter Property="Template">
             <Setter.Value>

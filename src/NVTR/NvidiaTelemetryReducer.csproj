@@ -29,4 +29,10 @@
     <Resource Include="Assets\nvtr_logo.jpg" />
     <Resource Include="Assets\nvtr.ico" />
   </ItemGroup>
+
+  <!-- Only for the Visual Studio designer. The app loads its theme when it starts, so in there everything was black on black. -->
+  <ItemGroup>
+    <Page Remove="Properties\DesignTimeResources.xaml" />
+    <Page Include="Properties\DesignTimeResources.xaml" Condition="'$(DesignTime)' == 'true'" ContainsDesignTimeResources="true" />
+  </ItemGroup>
 </Project>

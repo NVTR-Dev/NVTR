@@ -1,6 +1,7 @@
 // NVTR - Copyright (C) 2026 Exostenza and Brian (indep-arg). Technical information by m_w_h.
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 
 namespace NvidiaTelemetryReducer.Views
@@ -28,6 +29,7 @@ namespace NvidiaTelemetryReducer.Views
                     continue;
                 }
                 var box = new TextBox { Text = string.Join("\n", list.Paths), IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
+                AutomationProperties.SetName(box, list.Title);
                 box.SetResourceReference(StyleProperty, "Ui.PlainText");
                 body.Children.Add(box);
             }
