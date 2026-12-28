@@ -16,7 +16,8 @@ namespace NvidiaTelemetryReducer
             ["6"]  = true,  // Default: ON with DisableLoadOnly
             ["7"]  = false,
             ["9"]  = true,
-            ["10"] = true
+            ["10"] = true,
+            ["11"] = false
         };
 
         public static List<TaskItem> CreateDefaultTasks() => new()
@@ -29,7 +30,8 @@ namespace NvidiaTelemetryReducer
             new() { Id = "6",  ScopeTag = "[POST-ONLY]", Name = "Driver Telemetry Plugins: DisableLoad reg / delete optional DLLs",          Enabled = true,  RequiresAdmin = true,  IsPostInstallOnly = true },
             new() { Id = "7",  ScopeTag = "[PRE-ONLY]",  Name = "INF files: Patch LogLevel, missing Watchdog LogLevel & -r -l # -p",         Enabled = false, RequiresAdmin = false, IsPreInstallOnly = true  },
             new() { Id = "9",  ScopeTag = "[POST-ONLY]", Name = "Post-install Registry: NvcDispCorePlugin & Watchdog LogLevel=0",            Enabled = true,  RequiresAdmin = true,  IsPostInstallOnly = true },
-            new() { Id = "10", ScopeTag = "[PRE/POST]",  Name = "Telemetry endpoint: Replace prod.otel.kaizen.nvidia.com -> 0.0.0.0",        Enabled = true,  RequiresAdmin = true  }
+            new() { Id = "10", ScopeTag = "[PRE/POST]",  Name = "Telemetry endpoint: Replace prod.otel.kaizen.nvidia.com -> 0.0.0.0",        Enabled = true,  RequiresAdmin = true  },
+            new() { Id = "11", ScopeTag = "[POST-ONLY]", Name = "Optional: Hide promotions, Sign In and Redeem in NVIDIA App", Enabled = false, RequiresAdmin = true, IsPostInstallOnly = true }
         };
     }
 }

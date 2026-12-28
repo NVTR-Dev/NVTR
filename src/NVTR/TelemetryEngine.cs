@@ -175,6 +175,7 @@ namespace NvidiaTelemetryReducer
                             case "7":  if (RunTask7InfPatch(log)) summary.TasksExecuted++; else summary.TasksSkipped++; break;
                             case "9":  if (RunTask9PostInstallRegistry(log)) summary.TasksExecuted++; else summary.TasksSkipped++; break;
                             case "10": RunTask10TelemetryEndpoint(roots, log); summary.TasksExecuted++; break;
+                            case "11": RunTask11HidePromotions(roots, log); summary.TasksExecuted++; break;
                         }
                     }
                     // Not for a failed TrustedInstaller revert: if Windows can't drop the rights, better not to ask for them again.
@@ -533,6 +534,11 @@ namespace NvidiaTelemetryReducer
 
             return true;
         }
+
+        internal void RunTask11HidePromotions(List<string> roots, Action<string, LogSeverity> log) =>
+            EditFiles("CSS", "hide promotions", NvidiaPaths.EnumerateFilesSafe(roots, "styles*.css").Where(TextEdits.IsAppStylesheet),
+                (txt, _) => TextEdits.HidePromotions(txt), (txt, _) => TextEdits.PromotionsAreHidden(txt),
+                f => true, log);
 
         internal void RunTask10TelemetryEndpoint(List<string> roots, Action<string, LogSeverity> log) =>
             EditFiles("URL", "telemetry endpoint", NvidiaPaths.EnumerateFilesSafe(roots, "NvTelemetry.json")

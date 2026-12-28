@@ -66,7 +66,8 @@ namespace NvidiaTelemetryReducer
                 ["6"]  = Task6Toggle,
                 ["7"]  = Task7Toggle,
                 ["9"]  = Task9Toggle,
-                ["10"] = Task10Toggle
+                ["10"] = Task10Toggle,
+                ["11"] = Task11Toggle
             };
 
             _taskCards = new Dictionary<string, Border>
@@ -79,7 +80,8 @@ namespace NvidiaTelemetryReducer
                 ["6"]  = Task6Card,
                 ["7"]  = Task7Card,
                 ["9"]  = Task9Card,
-                ["10"] = Task10Card
+                ["10"] = Task10Card,
+                ["11"] = Task11Card
             };
 
             _prePathSaveTimer = new DispatcherTimer
