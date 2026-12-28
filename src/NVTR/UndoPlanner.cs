@@ -236,6 +236,7 @@ namespace NvidiaTelemetryReducer
             string target = c.TargetPath!;
             string name = Path.GetFileName(target);
             bool editedType = EditedExtensions.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase) ||
+                              (c.IsLiveSystem && TextEdits.IsAppStylesheet(target)) ||
                               name.Equals("arguments.txt", StringComparison.OrdinalIgnoreCase);
 
             if (c.IsLiveSystem)

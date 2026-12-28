@@ -154,6 +154,33 @@ namespace NvidiaTelemetryReducer
         public static bool IsAppWebConfig(string path) =>
             path.EndsWith(@"\www\assets\config\config.json", StringComparison.OrdinalIgnoreCase);
 
+        // Task 11
+        private const string UiMarker = "/* NVTR-UI */";
+
+        private const string UiRules = """
+            nv-reward-card, nv-hig-marquee { display: none !important; }
+            nv-app-driver nv-hig-marquee {
+              display: block !important; position: relative !important;
+              aspect-ratio: 4.5 / 1; height: auto !important; overflow: hidden !important;
+              visibility: hidden !important;
+            }
+            nv-app-driver nv-hig-marquee::after {
+              content: ""; visibility: visible;
+              position: absolute; inset: 0; z-index: 10; border-radius: 8px;
+              background: #000 url("assets/img/grd_marquee_fallback.webp") 80% center / contain no-repeat;
+            }
+            nv-app-bar .user-info { display: none !important; }
+            nv-hig-sidebar .page-nav-layout > .hig-sidebar-item:nth-child(5) { display: none !important; }
+            """;
+
+        public static bool IsAppStylesheet(string path) =>
+            Regex.IsMatch(path, @"\\NVIDIA App\\www\\styles[^\\]*\.css$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        public static bool PromotionsAreHidden(string txt) => txt.Contains(UiMarker, StringComparison.Ordinal);
+
+        public static string HidePromotions(string txt) =>
+            PromotionsAreHidden(txt) ? txt : txt + "\n" + UiMarker + "\n" + UiRules + "\n";
+
         public static bool EndpointIsSet(string txt) => Regex.IsMatch(txt, @"\b0\.0\.0\.0\b");
     }
 }

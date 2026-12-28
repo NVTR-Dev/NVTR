@@ -710,6 +710,18 @@
                             </DockPanel>
                         </Border>
 
+                        <!-- Task 11 (optional) -->
+                        <TextBlock Text="OPTIONAL: NVIDIA APP UI" FontSize="11" FontWeight="Bold" Foreground="{StaticResource NvGreen}" Margin="0,18,0,10" />
+                        <Border x:Name="Task11Card" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="2" Padding="16,12">
+                            <DockPanel>
+                                <CheckBox x:Name="Task11Toggle" DockPanel.Dock="Right" Style="{StaticResource NvToggleSwitch}" Tag="11" IsChecked="False" Click="TaskToggle_Click" Margin="16,0,0,0" />
+                                <StackPanel>
+                                    <TextBlock Text="#11  Hide Promotions, Sign In and Redeem" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" />
+                                    <TextBlock Text="Off by default. Hides banners, reward cards, the Sign In button and the Redeem tab (no coupon codes while active). Cosmetic CSS only." FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
                     </StackPanel>
                 </ScrollViewer>
 
