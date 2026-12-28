@@ -13,7 +13,7 @@ public sealed class TaskListTests : IDisposable
     [Fact]
     public void Task_8_is_gone_and_the_rest_keep_their_ids()
     {
-        Assert.Equal(new[] { "1", "2", "3", "4", "5", "6", "7", "9", "10" }, TaskCatalog.CreateDefaultTasks().Select(t => t.Id));
+        Assert.Equal(new[] { "1", "2", "3", "4", "5", "6", "7", "9", "10", "11" }, TaskCatalog.CreateDefaultTasks().Select(t => t.Id));
         Assert.DoesNotContain("8", TaskCatalog.GetDefaultTaskEnabledMap().Keys);
     }
 
