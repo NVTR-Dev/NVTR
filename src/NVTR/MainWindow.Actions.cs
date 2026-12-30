@@ -39,12 +39,23 @@ namespace NvidiaTelemetryReducer
         // One at a time, and the services first: until they run, parts of NVIDIA's software don't work.
         private async void AskOnLaunch(string? ledgerMessage, string title)
         {
-            await CheckAsync();
+            // Looking at the PC can take a while with an installer folder on a slow disk.
+            _ = CheckAsync();
             await OfferServiceStartAsync();
+            while (_model.Tasks.Checking) await Task.Delay(50);
 
             if (ledgerMessage != null) AskWindow.Show(this, ledgerMessage, title, MessageBoxButton.OK, MessageBoxImage.Warning);
             else if (_checkOldHistory) OfferCleanStart();
             else OfferReapply();
+        }
+
+        // Two questions can be open at once, one over the other, and by the time the one below gets its answer the other one's
+        // work may have started. Two of these at the same time would stop and start the same services.
+        private bool AlreadyWorking()
+        {
+            if (!_isBusy) return false;
+            AppendLog("[WARN] Something else was still running, so that didn't start. Try again when it's done.", LogSeverity.Warning);
+            return true;
         }
 
         private async Task OfferServiceStartAsync()
@@ -65,6 +76,7 @@ namespace NvidiaTelemetryReducer
                 }
 
                 bool running = false;
+                if (AlreadyWorking()) return;
                 SetBusy(true, "Starting NVIDIA services...");
                 try
                 {
@@ -260,6 +272,7 @@ namespace NvidiaTelemetryReducer
             {
                 // Reads the DriverStore folder list, so off the UI thread. Busy meanwhile, or a double click would run it twice.
                 string? refusal;
+                if (AlreadyWorking()) return;
                 SetBusy(true, "Checking the folder...");
                 try { refusal = await Task.Run(() => _engine.WhyPreInstallRefused(prePath)); }
                 finally { SetBusy(false, "Ready"); }
@@ -289,6 +302,7 @@ namespace NvidiaTelemetryReducer
                 return;
             }
 
+            if (AlreadyWorking()) return;
             // Pre-install only edits an extracted folder, a restore point wouldn't cover anything there.
             if (_model.RestorePointFirst && !_restorePointCreated && scope != TargetScope.PreInstallOnly)
             {
@@ -313,6 +327,7 @@ namespace NvidiaTelemetryReducer
                 SelectedTasks = selected
             };
 
+            if (AlreadyWorking()) return;
             SetBusy(true, $"Running {sourceLabel} tasks...");
 
             RunSummary? summary = null;
@@ -377,6 +392,7 @@ namespace NvidiaTelemetryReducer
                     return false;
                 }
 
+                if (AlreadyWorking()) return false;
                 // Busy while waiting, so a second click can't start another run meanwhile.
                 SetBusy(true, "Waiting for NVIDIA apps to close...");
                 try { open = await NvidiaApps.WaitForNvidiaAppsToClose(TimeSpan.FromSeconds(5)); }
@@ -435,6 +451,7 @@ namespace NvidiaTelemetryReducer
 
         private async Task RunUndoAsync(string whatNext = "")
         {
+            if (AlreadyWorking()) return;
             SetBusy(true, "Undoing tracked changes...");
 
             UndoSummary? summary = null;
@@ -536,15 +553,17 @@ namespace NvidiaTelemetryReducer
 
         private async Task RestartServicesAsync()
         {
+            if (AlreadyWorking()) return;
             SetBusy(true, "Restarting NVIDIA services...");
+            bool running = false;
             try
             {
-                await Task.Run(() => NvidiaServiceControl.RestartNvidiaServices(AppendLog));
-                _model.RestartNeeded = false;
+                running = await Task.Run(() => NvidiaServiceControl.RestartNvidiaServices(AppendLog));
+                if (running) _model.RestartNeeded = false;
             }
             finally
             {
-                SetBusy(false, "Service restart finished.");
+                SetBusy(false, running ? "Service restart finished." : "Some NVIDIA services didn't restart, see the Activity Log.");
                 await CheckAsync();
             }
         }

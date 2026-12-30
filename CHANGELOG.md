@@ -21,6 +21,9 @@
 ### Fixed
 
 - A double click could start two runs at once with an extracted installer picked.
+- "Hide my Windows username" missed the installer's folder in the saved settings, so the name was still in the report. If you posted one, check it.
+- NVTR says so when an NVIDIA service doesn't restart, instead of "Service restart finished".
+- Making a report no longer freezes the window.
 
 ## [0.9.1] - 2026-12-23
 

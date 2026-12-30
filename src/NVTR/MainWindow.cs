@@ -357,6 +357,9 @@ namespace NvidiaTelemetryReducer
                 "Wrong folder", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
+        // Without this, going through the choices quickly left a search of the whole folder running for each one.
+        private Action _stopChecking = () => { };
+
         private sealed record Checked(string? Card, string? Driver, string DriverService, string AppService, string InstalledFolders, string ExtractedFolders,
             List<TaskGroup> Installed, List<TaskGroup> Recommended, List<TaskGroup> Folder, string? Refusal);
 
@@ -365,6 +368,10 @@ namespace NvidiaTelemetryReducer
         {
             // Only the newest one counts, whatever order they finish in.
             int mine = ++_lastCheck;
+            _stopChecking();
+            var stopping = new CancellationTokenSource();
+            _stopChecking = stopping.Cancel;
+            var stop = stopping.Token;
             foreach (var list in new[] { _model.Tasks, _model.Installer }) list.Checking = true;
 
             string folder = _model.InstallerFolder;
@@ -373,9 +380,14 @@ namespace NvidiaTelemetryReducer
             var (mode, stopNvTopps) = (_pluginMode, _stopNvTopps);
             try
             {
-                var found = await Task.Run(() => Look(folder, scope, mode, stopNvTopps));
+                var found = await Task.Run(() => Look(folder, scope, mode, stopNvTopps, stop), stop);
                 if (mine != _lastCheck) return;
                 Show(found, ranOn);
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested)
+            {
+                // A newer one took over
+                return;
             }
             catch (Exception ex)
             {
@@ -388,13 +400,13 @@ namespace NvidiaTelemetryReducer
             UpdateUndoButton();
         }
 
-        private Checked Look(string folder, TargetScope folderScope, PluginCleanupMode mode, bool stopNvTopps)
+        private Checked Look(string folder, TargetScope folderScope, PluginCleanupMode mode, bool stopNvTopps, CancellationToken stop)
         {
             var tasks = _engine.Tasks.ToList();
             PreviewResult Preview(TargetScope scope, PluginCleanupMode how) => _engine.Preview(new RunOptions
             {
                 Scope = scope, PreInstallPath = folder, PluginMode = how, StopNvTopps = true, SelectedTasks = tasks
-            });
+            }, stop);
 
             var installed = Preview(TargetScope.AfterInstallOnly, mode);
             var recommended = mode == PluginCleanupMode.DisableLoadOnly ? null : Preview(TargetScope.AfterInstallOnly, PluginCleanupMode.DisableLoadOnly);

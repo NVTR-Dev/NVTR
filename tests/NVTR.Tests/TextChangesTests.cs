@@ -6,6 +6,15 @@ namespace NVTR.Tests;
 
 public sealed class TextChangesTests
 {
+    [Fact]
+    public void One_line_is_quick_with_a_lot_of_spaces()
+    {
+        Assert.Equal("a b c", TextChanges.OneLine(" a \r\n   b\n\n c "));
+        var time = System.Diagnostics.Stopwatch.StartNew();
+        TextChanges.OneLine("\"logLevel\"" + new string(' ', 200_000) + ": 0");
+        Assert.True(time.Elapsed.TotalSeconds < 1, $"{time.Elapsed}");
+    }
+
     private static string Edit(string id, string text) => id switch
     {
         "1" => TextEdits.Conf(text),

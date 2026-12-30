@@ -59,7 +59,8 @@ namespace NvidiaTelemetryReducer
             return changes;
         }
 
-        public static string OneLine(string text) => Regex.Replace(text.Trim(), @"\s*\n\s*", " ");
+        // Not a regex: with thousands of spaces in a row it took seconds.
+        public static string OneLine(string text) => string.Join(' ', text.Trim().Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0));
 
         private readonly record struct Line(string Text, int Start);
 

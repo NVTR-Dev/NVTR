@@ -80,24 +80,38 @@ namespace NvidiaTelemetryReducer
             return box;
         }
 
-        private string GenerateReport() => IssueReport.BuildIssueReport(
-            _engine.Tasks,
-            _engine.SessionId,
-            _engine.SessionBackup,
-            _activeScope,
-            _preInstallPath,
-            _activePluginMode,
-            _sessionLogText,
-            _descriptionBox.Text,
-            _stepsBox.Text,
-            _scrubPathsCheck.IsChecked == true,
-            _includeSnapshotCheck.IsChecked == true);
+        private bool _working;
 
-        private void CopyReport()
+        // Looks through the installer's folder and DriverStore, so off the UI thread.
+        private async Task<string> GenerateReportAsync()
+        {
+            string description = _descriptionBox.Text, steps = _stepsBox.Text;
+            bool scrub = _scrubPathsCheck.IsChecked == true, snapshot = _includeSnapshotCheck.IsChecked == true;
+            var content = (UIElement)Content;
+            (_working, content.IsEnabled) = (true, false);
+            try
+            {
+                return await Task.Run(() => IssueReport.BuildIssueReport(_engine.Tasks, _engine.SessionId, _engine.SessionBackup,
+                    _activeScope, _preInstallPath, _activePluginMode, _sessionLogText, description, steps, scrub, snapshot));
+            }
+            finally
+            {
+                (_working, content.IsEnabled) = (false, true);
+            }
+        }
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            // What comes after the report needs the window
+            if (_working) e.Cancel = true;
+            base.OnClosing(e);
+        }
+
+        private async void CopyReport()
         {
             try
             {
-                Clipboard.SetText(GenerateReport());
+                Clipboard.SetText(await GenerateReportAsync());
                 AskWindow.Show(this, "Report copied.", "Copied",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
@@ -108,7 +122,7 @@ namespace NvidiaTelemetryReducer
             }
         }
 
-        private void SaveReport()
+        private async void SaveReport()
         {
             var dlg = new SaveFileDialog
             {
@@ -127,7 +141,7 @@ namespace NvidiaTelemetryReducer
 
             try
             {
-                string report = GenerateReport();
+                string report = await GenerateReportAsync();
                 File.WriteAllText(dlg.FileName, report, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
                 SavedReportPath = dlg.FileName;
                 LogFile.TryAppendRawLogLine($"[INFO] Issue diagnostic report exported: {dlg.FileName}");
