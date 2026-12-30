@@ -75,6 +75,18 @@ public sealed class DataPathsTests : IDisposable
     }
 
     [Fact]
+    public void Migrate_skips_the_whole_folder_if_it_is_a_junction()
+    {
+        var (local, _) = InitUnderTmp();
+        _tmp.WriteFile(@"elsewhere\20261218_120000\secret.txt", "not yours");
+        Directory.CreateDirectory(_tmp.Combine("temp"));
+        _tmp.CreateJunction(@"temp\NvidiaLogReducer_Backup", _tmp.Combine("elsewhere"));
+
+        Assert.Equal(0, DataPaths.MigrateLegacyTempBackups());
+        Assert.False(Directory.Exists(Path.Combine(local, @"NvidiaTelemetryReducer\backups\20261218_120000")));
+    }
+
+    [Fact]
     public void Migrate_does_not_follow_a_junction_inside_a_session()
     {
         var (local, _) = InitUnderTmp();

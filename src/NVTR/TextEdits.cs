@@ -17,8 +17,13 @@ namespace NvidiaTelemetryReducer
         public static string Conf(string txt) =>
             Regex.Replace(txt, @"(""LogLevel""\s*:\s*)[1-6]\b", "${1}0");
 
-        // The ones below ending in "IsSet" tell "nothing to do, it's already right" from "that setting isn't here".
-        public static bool ConfIsSet(string txt) => Regex.IsMatch(txt, @"""LogLevel""\s*:\s*0\b");
+        // The ones below ending in "Current" give the setting when it's already right, null when it isn't here.
+        // That's how "nothing to do" and "NVIDIA moved it" are told apart.
+        public static string? ConfCurrent(string txt) => Found(Regex.Match(txt, @"""LogLevel""\s*:\s*0\b"));
+
+        public static bool ConfIsSet(string txt) => ConfCurrent(txt) != null;
+
+        private static string? Found(Match match) => match.Success ? match.Value : null;
 
         // Task 2
         private static readonly Regex LogSizeLimitLine = new(
@@ -64,9 +69,9 @@ namespace NvidiaTelemetryReducer
             return outTxt;
         }
 
-        public static bool JsonIsSet(string txt, string path) =>
-            Regex.IsMatch(txt, @"""(?i:logLevel)""\s*:\s*0\b", RegexOptions.CultureInvariant) ||
-            (IsProductConfig(path) && Regex.IsMatch(txt, @"""level""\s*:\s*""error"""));
+        public static string? JsonCurrent(string txt, string path) =>
+            Found(Regex.Match(txt, @"""(?i:logLevel)""\s*:\s*0\b", RegexOptions.CultureInvariant)) ??
+            (IsProductConfig(path) ? Found(Regex.Match(txt, @"""level""\s*:\s*""error""")) : null);
 
         private static bool IsProductConfig(string path) =>
             Path.GetFileName(path).Equals("product-config.json", StringComparison.OrdinalIgnoreCase);
@@ -79,7 +84,7 @@ namespace NvidiaTelemetryReducer
         public static string Nvi(string txt) =>
             Regex.Replace(txt, @"(""LogLevel""\s+value\s*=\s*"")[1-6]("")", "${1}0${2}");
 
-        public static bool NviIsSet(string txt) => Regex.IsMatch(txt, @"""LogLevel""\s+value\s*=\s*""0""");
+        public static string? NviCurrent(string txt) => Found(Regex.Match(txt, @"""LogLevel""\s+value\s*=\s*""0"""));
 
         // These six come with NVIDIA App. The ones the driver leaves in Installer2 never had a LogLevel.
         private static readonly string[] NviWithLogLevel =
@@ -96,7 +101,7 @@ namespace NvidiaTelemetryReducer
 
         public static string Arguments(string txt) => ArgumentsLogLevel.Replace(txt, "${1}0${2}");
 
-        public static bool ArgumentsIsSet(string txt) => Regex.IsMatch(txt, @"^[ \t]*-l[ \t]*\r?\n[ \t]*0[ \t]*\r?$", RegexOptions.Multiline);
+        public static string? ArgumentsCurrent(string txt) => Found(Regex.Match(txt, @"^[ \t]*-l[ \t]*\r?\n[ \t]*0[ \t]*\r?$", RegexOptions.Multiline));
 
         // Task 7
         private static readonly Regex InfLogFileLine = new(
@@ -136,8 +141,8 @@ namespace NvidiaTelemetryReducer
             return outTxt;
         }
 
-        public static bool InfIsSet(string txt) =>
-            Regex.IsMatch(txt, @"LogLevel\s*,\s*%REG_DWORD%\s*,\s*0x00000000\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        public static string? InfCurrent(string txt) =>
+            Found(Regex.Match(txt, @"LogLevel\s*,\s*%REG_DWORD%\s*,\s*0x00000000\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
 
         // Task 9, and the same line in the .INF
         public static string WatchdogParameters(string txt) =>
@@ -154,6 +159,6 @@ namespace NvidiaTelemetryReducer
         public static bool IsAppWebConfig(string path) =>
             path.EndsWith(@"\www\assets\config\config.json", StringComparison.OrdinalIgnoreCase);
 
-        public static bool EndpointIsSet(string txt) => Regex.IsMatch(txt, @"\b0\.0\.0\.0\b");
+        public static string? EndpointCurrent(string txt) => Found(Regex.Match(txt, @"\b0\.0\.0\.0\b"));
     }
 }

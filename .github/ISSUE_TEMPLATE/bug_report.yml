@@ -28,7 +28,7 @@ body:
     id: report
     attributes:
       label: Diagnostic report
-      description: In NVTR, click "Report Issue", save the report and drag the file here.
+      description: In NVTR, click "Report an issue", save the report and drag the file here.
     validations:
       required: true
   - type: textarea

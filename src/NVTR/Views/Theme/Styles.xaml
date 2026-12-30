@@ -1,0 +1,680 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:views="clr-namespace:NvidiaTelemetryReducer.Views">
+
+    <FontFamily x:Key="Ui.Font">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="Ui.Mono">Cascadia Mono, Consolas</FontFamily>
+
+    <!-- Every line of text is 20 high with the middle of its capitals right in the middle, so centering the line centers
+         what you see. The fixed height also keeps rows the same on Windows 10, which has other fonts.
+         WPF puts letters on a whole pixel by itself. Rounding the line as well would be twice, and that's a pixel off.
+         Smaller letters stand on the same line, so to center them they need some margin below: 0.7 at 13, 1.05 at 12.5
+         and 1.4 at 12. -->
+    <Style x:Key="Ui.TextBlock" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+        <Setter Property="LineHeight" Value="18" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="Padding" Value="0,0.3,0,1.7" />
+        <Setter Property="UseLayoutRounding" Value="False" />
+    </Style>
+    <Style x:Key="Ui.Strong" TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="Ui.SoftText" TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+    </Style>
+    <Style x:Key="Ui.Small" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftText}">
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style x:Key="Ui.Title" TargetType="TextBlock" BasedOn="{StaticResource Ui.Strong}">
+        <Setter Property="FontSize" Value="25" />
+        <Setter Property="LineHeight" Value="32" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <!-- For anything that can take more than one line -->
+    <Style x:Key="Ui.Paragraph" TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="Ui.SoftParagraph" TargetType="TextBlock" BasedOn="{StaticResource Ui.Paragraph}">
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+    </Style>
+    <Style x:Key="Ui.StrongParagraph" TargetType="TextBlock" BasedOn="{StaticResource Ui.Paragraph}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="Ui.Note" TargetType="TextBlock" BasedOn="{StaticResource Ui.SoftParagraph}">
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <!-- Over each part of a page -->
+    <Style x:Key="Ui.Heading" TargetType="TextBlock" BasedOn="{StaticResource Ui.Strong}">
+        <Setter Property="FontSize" Value="16" />
+        <!-- Bigger letters are the other way around, these need the room above -->
+        <Setter Property="Padding" Value="0,1.7,0,1.7" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.New}" />
+    </Style>
+    <Style x:Key="Ui.Code" TargetType="TextBlock" BasedOn="{StaticResource Ui.TextBlock}">
+        <Setter Property="FontFamily" Value="{StaticResource Ui.Mono}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="19" />
+        <Setter Property="Padding" Value="0,0,0,2.3" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style x:Key="Ui.Focus">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-3" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Ui.FocusInside">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="1" RadiusX="3" RadiusY="3" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Ui.PlainButton" TargetType="Button">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinWidth" Value="88" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Background" Value="{DynamicResource Ui.Button}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ui.ButtonLine}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.Focus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <!-- The fill goes under the line too, or there's a dark seam between them in the corners -->
+                        <Border x:Name="Fill" Background="{TemplateBinding Background}" CornerRadius="4" />
+                        <Border x:Name="Root"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="4">
+                            <!-- With the padding as a margin in here, the Visual Studio designer can't draw any button -->
+                            <views:InkCentered HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               UseLayoutRounding="False">
+                                <TextBlock x:Name="Label"
+                                           Style="{StaticResource Ui.TextBlock}"
+                                           Text="{TemplateBinding Content}"
+                                           FontWeight="{TemplateBinding FontWeight}"
+                                           Foreground="{TemplateBinding Foreground}" />
+                            </views:InkCentered>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.55" />
+                            <Setter TargetName="Fill" Property="Opacity" Value="0.55" />
+                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource Ui.Button}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Ui.Line}" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.ButtonHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.Soft}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.ButtonDown}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Ui.MainButton" TargetType="Button" BasedOn="{StaticResource Ui.PlainButton}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="{DynamicResource Ui.Green}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ui.Green}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.OnGreen}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.GreenHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.GreenLine}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.GreenDown}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.GreenDown}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Ui.AmberButton" TargetType="Button" BasedOn="{StaticResource Ui.PlainButton}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="{DynamicResource Ui.Amber}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ui.Amber}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.OnAmber}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.AmberHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.AmberHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Ui.AmberDown}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Ui.AmberDown}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- A stretch of green that runs along the line. The mask moves by its own width, so it goes from side to side in any window. -->
+    <Style x:Key="Ui.Working" TargetType="ProgressBar">
+        <Setter Property="Height" Value="3" />
+        <Setter Property="IsIndeterminate" Value="True" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Rectangle Fill="{DynamicResource Ui.Green}">
+                        <Rectangle.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <LinearGradientBrush.RelativeTransform>
+                                    <TranslateTransform x:Name="Move" X="-0.3" />
+                                </LinearGradientBrush.RelativeTransform>
+                                <GradientStop Offset="0" Color="Transparent" />
+                                <GradientStop Offset="0" Color="Black" />
+                                <GradientStop Offset="0.3" Color="Black" />
+                                <GradientStop Offset="0.3" Color="Transparent" />
+                            </LinearGradientBrush>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsVisible" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard x:Name="Run">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="Move" Storyboard.TargetProperty="X" From="-0.3" To="1" Duration="0:0:1.6" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="Run" />
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Ui.Link" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.Focus}" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <TextBlock Style="{StaticResource Ui.TextBlock}"
+                                   Text="{TemplateBinding Content}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   Foreground="{TemplateBinding Foreground}">
+                            <TextBlock.TextDecorations>
+                                <TextDecoration Location="Underline" PenOffset="2" PenOffsetUnit="Pixel" />
+                            </TextBlock.TextDecorations>
+                        </TextBlock>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- These stretch to the height of whatever they're in. Only the box and the line get centered, so nothing rounds twice. -->
+    <Style x:Key="Ui.Check" TargetType="CheckBox">
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Rectangle Height="28" Margin="-5,-2" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="Box" Width="16" Height="16"
+                                BorderThickness="1" CornerRadius="3"
+                                BorderBrush="{DynamicResource Ui.Soft}"
+                                Background="Transparent" />
+                        <Path x:Name="Mark" Width="16" Height="16" Visibility="Collapsed"
+                              Data="M3.05,7.3 L6.59,10.83 L12.95,4.47"
+                              Stroke="{DynamicResource Ui.OnGreen}" StrokeThickness="2"
+                              SnapsToDevicePixels="False" />
+                        <Path x:Name="Cross" Width="16" Height="16" Visibility="Collapsed"
+                              Data="M4.5,4.5 L11.5,11.5 M11.5,4.5 L4.5,11.5"
+                              Stroke="{Binding BorderBrush, ElementName=Box}" StrokeThickness="1.6"
+                              SnapsToDevicePixels="False" />
+                        <Rectangle x:Name="Some" Width="8" Height="2" Visibility="Collapsed" Fill="{DynamicResource Ui.OnGreen}" />
+                        <TextBlock x:Name="Label" Grid.Column="1"
+                                   Style="{StaticResource Ui.TextBlock}"
+                                   Text="{TemplateBinding Content}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Ui.Text}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked" Value="False" />
+                                <Condition Property="Tag" Value="Cross" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Cross" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Ui.Green}" />
+                            <!-- A green line around a green box leaves a dark seam in the corners -->
+                            <Setter TargetName="Box" Property="BorderThickness" Value="0" />
+                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="{x:Null}">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Ui.Green}" />
+                            <Setter TargetName="Box" Property="BorderThickness" Value="0" />
+                            <Setter TargetName="Some" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Box" Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Mark" Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Cross" Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- In the list of tasks, off gets an x so it's not only the color that tells them apart -->
+    <Style x:Key="Ui.TaskCheck" TargetType="CheckBox" BasedOn="{StaticResource Ui.Check}">
+        <Setter Property="Tag" Value="Cross" />
+        <!-- Around the box, not around the whole height of the row -->
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Rectangle Height="22" Margin="-3,0" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Opens and closes what a task does -->
+    <Style x:Key="Ui.Unfold" TargetType="ToggleButton">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Rectangle Height="24" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                        <Path x:Name="Arrow" UseLayoutRounding="False" Width="16" Height="16" Data="M5.75,3.5 L10.25,8 L5.75,12.5" Stroke="{DynamicResource Ui.Soft}" StrokeThickness="1.5" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Arrow" Property="Data" Value="M3.5,5.5 L8,10 L12.5,5.5" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource Ui.Text}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The pages, in the sidebar -->
+    <Style x:Key="Ui.Nav" TargetType="RadioButton">
+        <Setter Property="Height" Value="42" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.FocusInside}" />
+        <Setter Property="IsTabStop" Value="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Rectangle x:Name="Bar" Width="3" HorizontalAlignment="Left" Fill="{DynamicResource Ui.Green}" Visibility="Hidden" />
+                        <!-- Same weight picked or not: bold letters are wider, and the text would move a bit with each click -->
+                        <TextBlock x:Name="Label" Style="{StaticResource Ui.Strong}" Foreground="{DynamicResource Ui.Soft}" Text="{TemplateBinding Content}"
+                                   Margin="24,0,0,0" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.Hover}" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.Text}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.NavPick}" />
+                            <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.OnNavPick}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Same size and spacing as a checkbox -->
+    <Style x:Key="Ui.Radio" TargetType="RadioButton">
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Rectangle Height="28" Margin="-5,-2" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse x:Name="Circle" Width="16" Height="16" Stroke="{DynamicResource Ui.Soft}" StrokeThickness="1" Fill="Transparent" />
+                        <TextBlock x:Name="Label" Grid.Column="1"
+                                   Style="{StaticResource Ui.TextBlock}"
+                                   Text="{TemplateBinding Content}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Ui.Text}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Circle" Property="StrokeThickness" Value="5" />
+                            <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Ui.Green}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Circle" Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Ui.Coffee" TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Rectangle Height="23" Margin="1,0" RadiusX="3" RadiusY="3" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="AutomationProperties.Name" Value="Buy us a coffee" />
+        <Setter Property="ToolTip" Value="NVTR is free. This opens the Support section on GitHub." />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Root" Height="25" CornerRadius="4" />
+                        <StackPanel Orientation="Horizontal" Margin="8,0">
+                            <Canvas Width="16" Height="16" VerticalAlignment="Center" UseLayoutRounding="False">
+                                <Path Canvas.Top="0.2" Data="M2.6,6.6 H11.4 V10.8 A2.6,2.6 0 0 1 8.8,13.4 H5.2 A2.6,2.6 0 0 1 2.6,10.8 Z"
+                                      Fill="#A8693A" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2" SnapsToDevicePixels="False" />
+                                <Path Canvas.Top="0.2" Data="M11.4,7.6 H12.4 A1.7,1.7 0 0 1 12.4,11 H11.4 M5.4,4.6 C4.6,3.7 6.2,3.2 5.4,2.2 M8.6,4.6 C7.8,3.7 9.4,3.2 8.6,2.2"
+                                      Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2" SnapsToDevicePixels="False" />
+                            </Canvas>
+                            <TextBlock Style="{StaticResource Ui.Small}" Foreground="{TemplateBinding Foreground}" Text="Buy us a coffee" Margin="6,0,0,1.05" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Ui.ButtonHover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Ui.TextBox" TargetType="TextBox">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Ui.Text}" />
+        <Setter Property="Background" Value="{DynamicResource Ui.List}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ui.Frame}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Root" BorderThickness="1" CornerRadius="4" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="10,0,10,1.8" VerticalAlignment="Center" UseLayoutRounding="False" />
+                            <TextBlock x:Name="Hint" Style="{StaticResource Ui.SoftText}" Text="{TemplateBinding Tag}"
+                                       Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Hint" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Ui.Text}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Ui.ScrollThumb" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border Background="Transparent">
+                        <Border x:Name="Bar" Margin="3" CornerRadius="4.5" Background="{DynamicResource Ui.Soft}" Opacity="0.6" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bar" Property="Opacity" Value="0.85" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="Bar" Property="Opacity" Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Ui.ScrollPage" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Rectangle Fill="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Ui.ScrollBar" TargetType="ScrollBar">
+        <Setter Property="Background" Value="{DynamicResource Ui.Chrome}" />
+        <Setter Property="Width" Value="15" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource Ui.ScrollPage}" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb MinHeight="30" Style="{StaticResource Ui.ScrollThumb}" />
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource Ui.ScrollPage}" />
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Scrolls only when it has to, for the pages -->
+    <Style x:Key="Ui.Scroll" TargetType="ScrollViewer">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <DockPanel>
+                        <ScrollBar x:Name="PART_VerticalScrollBar" DockPanel.Dock="Right" Style="{StaticResource Ui.ScrollBar}"
+                                   Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                        <!-- Without CanContentScroll the log and the guide wrap at 500, however wide the window is -->
+                        <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}" Margin="{TemplateBinding Padding}" />
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The bar goes over the margin of the page, so nothing gets narrower when it shows up -->
+    <Style x:Key="Ui.PageScroll" TargetType="ScrollViewer" BasedOn="{StaticResource Ui.Scroll}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid>
+                        <ScrollContentPresenter />
+                        <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Style="{StaticResource Ui.ScrollBar}"
+                                   Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Ui.Box" TargetType="Border">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ui.Frame}" />
+        <Setter Property="Background" Value="{DynamicResource Ui.List}" />
+    </Style>
+
+    <Style TargetType="ToolTip">
+        <Setter Property="LayoutTransform" Value="{DynamicResource Ui.TextScale}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{DynamicResource Ui.Chrome}" BorderBrush="{DynamicResource Ui.ButtonLine}" BorderThickness="1" CornerRadius="4" Padding="8,2.3,8,5.7">
+                        <TextBlock Style="{StaticResource Ui.Paragraph}" FontSize="13" MaxWidth="640" Text="{TemplateBinding Content}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Several lines: the log, the guide, the license and the boxes of the report -->
+    <Style x:Key="Ui.TextArea" TargetType="TextBoxBase">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Text}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Ui.Text}" />
+        <Setter Property="Background" Value="{DynamicResource Ui.List}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Ui.Frame}" />
+        <!-- A round number, so every line is as far from the next one at the usual scales -->
+        <Setter Property="Block.LineHeight" Value="20" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBoxBase">
+                    <Border x:Name="Root" BorderThickness="1" CornerRadius="4" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                        <ScrollViewer x:Name="PART_ContentHost" Style="{StaticResource Ui.Scroll}" Padding="{TemplateBinding Padding}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Ui.Text}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Looks like plain text, but it can be selected -->
+    <Style x:Key="Ui.PlainText" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource Ui.Mono}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Block.LineHeight" Value="20" />
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Soft}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer x:Name="PART_ContentHost" Margin="-2,0" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

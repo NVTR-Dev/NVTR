@@ -82,10 +82,10 @@ public sealed class StartupDiagnosticsTests : IDisposable
     }
 
     [Fact]
-    public void User_guide_shows_the_real_version_and_every_bold_line_is_in_it()
+    public void User_guide_shows_the_real_version_and_has_every_subheading()
     {
         string[] lines = UserGuideWindow.UserGuideText.Split('\n').Select(l => l.Trim()).ToArray();
         Assert.Contains(AppInfo.AppVersion, lines[0]);
-        Assert.All(UserGuideWindow.BoldLines, b => Assert.Contains(b, lines));
+        Assert.All(UserGuideWindow.Subheadings, b => Assert.Contains(b, lines));
     }
 }

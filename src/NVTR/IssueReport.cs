@@ -39,7 +39,13 @@ namespace NvidiaTelemetryReducer
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             }
 
-            return output;
+            // Whoever else is in there: the path in settings.json has its slashes twice, and with another account's admin
+            // rights the installer can be in the folder of someone who isn't the current user.
+            return Regex.Replace(
+                output,
+                @"(\\{1,2}Users\\{1,2})(?!(?:Public|Default|All Users)[\\/""'])[^\\/:*?""<>|\r\n]+(?=[\\/""'])",
+                "$1<USER>",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         }
 
         public static string BuildIssueReport(
@@ -227,11 +233,11 @@ namespace NvidiaTelemetryReducer
         internal static List<string> ReadManagedRegistrySnapshot()
         {
             var lines = new List<string>();
-            const string svcBase = @"SYSTEM\CurrentControlSet\Services\NVDisplay.ContainerLocalSystem";
-            const string localBase = svcBase + @"\Parameters\LocalSystem";
+            string localBase = PluginRegistry.LocalSystemKey(Registry.LocalMachine);
+            lines.Add($"Keys: {(PluginRegistry.UsesOldKeys(Registry.LocalMachine) ? "older drivers' (LocalSystem)" : @"Parameters\LocalSystem")}");
 
             string[] pluginNames = { "_NvGSTPlugin", "_NvTopps", "_DisplayDriverRAS" };
-            foreach (string root in PluginRegistry.PluginRegistryRoots)
+            foreach (string root in PluginRegistry.RootsFor(Registry.LocalMachine))
             {
                 foreach (string name in pluginNames)
                 {
