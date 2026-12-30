@@ -233,11 +233,11 @@ namespace NvidiaTelemetryReducer
         internal static List<string> ReadManagedRegistrySnapshot()
         {
             var lines = new List<string>();
-            const string svcBase = @"SYSTEM\CurrentControlSet\Services\NVDisplay.ContainerLocalSystem";
-            const string localBase = svcBase + @"\Parameters\LocalSystem";
+            string localBase = PluginRegistry.LocalSystemKey(Registry.LocalMachine);
+            lines.Add($"Keys: {(PluginRegistry.UsesOldKeys(Registry.LocalMachine) ? "older drivers' (LocalSystem)" : @"Parameters\LocalSystem")}");
 
             string[] pluginNames = { "_NvGSTPlugin", "_NvTopps", "_DisplayDriverRAS" };
-            foreach (string root in PluginRegistry.PluginRegistryRoots)
+            foreach (string root in PluginRegistry.RootsFor(Registry.LocalMachine))
             {
                 foreach (string name in pluginNames)
                 {

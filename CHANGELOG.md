@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- #6 and #9 now cover older drivers too (seen on 596.36), which keep those registry values somewhere else. If you have one, run your tasks again.
 - A double click could start two runs at once with an extracted installer picked.
 - "Hide my Windows username" missed the installer's folder in the saved settings, so the name was still in the report. If you posted one, check it.
 - NVTR says so when an NVIDIA service doesn't restart, instead of "Service restart finished".

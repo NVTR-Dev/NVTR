@@ -466,12 +466,12 @@ namespace NvidiaTelemetryReducer
                 }
                 else
                 {
-                    foreach (string regRoot in PluginRegistry.PluginRegistryRoots)
+                    foreach (string regRoot in PluginRegistry.RootsFor(_hive))
                     {
                         // Session isn't there on a stock install, so it gets created; the other two always exist
                         // when the driver is installed, and if they don't something's off, so skip them.
                         using var parentKey = _hive.OpenSubKey(regRoot);
-                        if (parentKey == null && regRoot != PluginRegistry.SessionConfigKey) continue;
+                        if (parentKey == null && !PluginRegistry.IsSessionKey(regRoot)) continue;
 
                         foreach (string name in baseNames)
                         {
@@ -502,7 +502,7 @@ namespace NvidiaTelemetryReducer
             return true;
         }
 
-        private bool NvToppsIsStopped() => PluginRegistry.PluginRegistryRoots.Any(root =>
+        private bool NvToppsIsStopped() => PluginRegistry.RootsFor(_hive).Any(root =>
         {
             using var key = _hive.OpenSubKey($@"{root}\_NvTopps");
             return key?.GetValue("DisableLoad") is 1;
@@ -547,7 +547,7 @@ namespace NvidiaTelemetryReducer
                 return false;
             }
 
-            const string localSystemBase = @"SYSTEM\CurrentControlSet\Services\NVDisplay.ContainerLocalSystem\Parameters\LocalSystem";
+            string localSystemBase = PluginRegistry.LocalSystemKey(_hive);
             using var baseKey = _hive.OpenSubKey(localSystemBase);
             if (baseKey == null)
             {

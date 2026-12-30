@@ -30,5 +30,5 @@ public sealed class LiveSystemPathTests : IDisposable
     [Fact]
     public void Issue_report_lists_the_session_container_plugins() =>
         Assert.Contains(IssueReport.ReadManagedRegistrySnapshot(),
-            l => l.Contains(PluginRegistry.SessionConfigKey + @"\_NvGSTPlugin", StringComparison.Ordinal));
+            l => l.Contains(PluginRegistry.RootsFor(Microsoft.Win32.Registry.LocalMachine)[2] + @"\_NvGSTPlugin", StringComparison.Ordinal));
 }
