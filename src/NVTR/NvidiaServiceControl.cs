@@ -183,24 +183,28 @@ namespace NvidiaTelemetryReducer
             return allRunning;
         }
 
-        public static void RestartNvidiaServices(Action<string, LogSeverity> log)
+        // True only if every one that was running got restarted.
+        public static bool RestartNvidiaServices(Action<string, LogSeverity> log)
         {
             if (!Elevation.IsAdmin())
             {
                 log("Administrator privileges are required to restart Windows services.", LogSeverity.Warning);
-                return;
+                return false;
             }
 
             var services = OpenServices(NvidiaServices);
+            bool allRestarted = true;
             try
             {
                 foreach (var svc in services)
                 {
+                    bool wasUp = false, stopped = true;
                     try
                     {
                         svc.Refresh();
                         if (svc.Status != ServiceControllerStatus.Stopped && svc.Status != ServiceControllerStatus.StopPending)
                         {
+                            wasUp = true;
                             log($"[SVC] Stopping {svc.ServiceName}...", LogSeverity.Info);
                             Remember(svc.ServiceName, log);
                             svc.Stop();
@@ -208,16 +212,20 @@ namespace NvidiaTelemetryReducer
                     }
                     catch (Exception ex)
                     {
+                        stopped = false;
                         log($"[SVC] Error stopping {svc.ServiceName}: {ex.Message}", LogSeverity.Warning);
                     }
 
-                    StartOne(svc, log, "restarted successfully");
+                    bool started = StartOne(svc, log, "restarted successfully");
+                    // One that was already off, or disabled, isn't waiting for a restart
+                    if (!stopped || (wasUp && !started)) allRestarted = false;
                 }
             }
             finally
             {
                 DisposeAll(services);
             }
+            return allRestarted;
         }
 
         // A service still stopping can't be started yet, so give it extra time to finish first

@@ -1,0 +1,77 @@
+<UserControl x:Class="NvidiaTelemetryReducer.Views.NoticeView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:NvidiaTelemetryReducer.Views"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show" />
+            <Style x:Key="Inside" TargetType="DockPanel">
+                <Setter Property="LastChildFill" Value="False" />
+                <Setter Property="Margin" Value="16,9" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:NoticeView}}" Value="True">
+                        <Setter Property="Margin" Value="16,0" />
+                        <Setter Property="Height" Value="46" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="Lines" TargetType="StackPanel">
+                <Setter Property="UseLayoutRounding" Value="False" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:NoticeView}}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="OneLine" TargetType="DockPanel">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=views:NoticeView}}" Value="True">
+                        <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <!-- One or the other, both the same height: what's under them doesn't move -->
+    <Grid>
+        <Border x:Name="RestorePointBox" Style="{StaticResource Ui.Box}" Margin="0,0,0,12" Background="{DynamicResource Ui.WarnBack}" BorderBrush="{DynamicResource Ui.WarnLine}"
+                Visibility="{Binding AskForRestorePoint, Converter={StaticResource Show}}">
+            <DockPanel Style="{StaticResource Inside}" KeyboardNavigation.TabNavigation="Local">
+                <Button x:Name="ProtectionButton" TabIndex="1" DockPanel.Dock="Right" Content="System Protection..." Command="{Binding OpenProtection}" Style="{StaticResource Ui.PlainButton}" Margin="8,0,0,0" />
+                <Button x:Name="RestorePointButton" TabIndex="0" DockPanel.Dock="Right" Content="Create restore point" Command="{Binding MakeRestorePoint}" Style="{StaticResource Ui.AmberButton}" Margin="16,0,0,0" />
+                <DockPanel Style="{StaticResource OneLine}">
+                    <TextBlock Style="{StaticResource Ui.Strong}" Foreground="{DynamicResource Ui.Warn}" Text="First, make a restore point" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource Ui.SoftText}" Text="{Binding RestorePointText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </DockPanel>
+                <StackPanel Style="{StaticResource Lines}">
+                    <TextBlock Style="{StaticResource Ui.StrongParagraph}" Foreground="{DynamicResource Ui.Warn}" Text="First, make a restore point" />
+                    <TextBlock Style="{StaticResource Ui.Paragraph}" Text="If anything goes wrong you can roll Windows back to it." />
+                    <TextBlock Style="{StaticResource Ui.Note}" Text="{Binding RestorePointText}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border x:Name="RestartBox" Style="{StaticResource Ui.Box}" Margin="0,0,0,12" BorderBrush="{DynamicResource Ui.Green}"
+                Visibility="{Binding RestartNeeded, Converter={StaticResource Show}}" d:Visibility="Collapsed">
+            <DockPanel Style="{StaticResource Inside}">
+                <Button x:Name="RestartButton" DockPanel.Dock="Right" Content="Restart services" Command="{Binding RestartServices}" Style="{StaticResource Ui.PlainButton}" Margin="16,0,0,0" />
+                <DockPanel Style="{StaticResource OneLine}">
+                    <TextBlock Style="{StaticResource Ui.Strong}" Foreground="{DynamicResource Ui.New}" Text="Restart the NVIDIA services" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource Ui.SoftText}" Text="Or reboot, so they pick up the changes" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </DockPanel>
+                <StackPanel Style="{StaticResource Lines}">
+                    <TextBlock Style="{StaticResource Ui.StrongParagraph}" Foreground="{DynamicResource Ui.New}" Text="Restart the NVIDIA services" />
+                    <TextBlock Style="{StaticResource Ui.Paragraph}" Text="Files or registry values changed. Restart the services, or reboot, so they pick up the changes." />
+                    <TextBlock Style="{StaticResource Ui.Note}" Text="{Binding RestorePointText}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

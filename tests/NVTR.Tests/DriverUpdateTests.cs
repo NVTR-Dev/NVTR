@@ -44,7 +44,7 @@ public sealed class DriverUpdateTests : IDisposable
 
         Assert.NotNull(question);
         Assert.Contains("621.47 to 622.01", question);
-        Assert.Contains("(#1, #6)", question);
+        Assert.Contains("(CONF files, Driver telemetry plugins)", question);
     }
 
     [Theory]

@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.10.0] - 2026-12-30
+
+### Added
+
+- Tasks now shows every file and registry key NVTR would change, with its value now and after. After a run, each one says how it went.
+- "I use Automatic Tuning in NVIDIA App" on Basic Mode and in Tasks. It tells you what you get and what you lose either way.
+- Light, Dark and Onyx themes, in Settings & About. Onyx is pure black, for OLED screens. NVTR follows Windows until you pick one.
+- Text size, in Settings & About: 110%, 125% or 150%. Everything grows with it.
+
+### Changed
+
+- Same pages as before with a new look. Basic Mode explains what each task does, and in Tasks you can click one to read it.
+- NVTR makes a restore point on its own before a run, instead of asking every time. You can turn it off in Settings & About.
+- Tasks only asks for the installer's folder when you pick "Extracted" or "Both".
+- If the NVIDIA services still need a restart, a notice stays at the top until you do it.
+- NVTR's questions and notices follow its theme, and the user guide is easier to read.
+- NVTR stays sharp when you move it to a monitor with another scale.
+
+### Fixed
+
+- #6 and #9 now cover older drivers too (seen on 596.36), which keep those registry values somewhere else. If you have one, run your tasks again.
+- A double click could start two runs at once with an extracted installer picked.
+- "Hide my Windows username" missed the installer's folder in the saved settings, so the name was still in the report. If you posted one, check it.
+- NVTR says so when an NVIDIA service doesn't restart, instead of "Service restart finished".
+- Making a report no longer freezes the window.
+
 ## [0.9.1] - 2026-12-23
 
 ### Changed

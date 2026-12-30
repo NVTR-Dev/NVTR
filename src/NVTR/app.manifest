@@ -7,4 +7,12 @@
       </requestedPrivileges>
     </security>
   </trustInfo>
+  <!-- Sharp on every monitor, also when each one has its own scale. The text size needs it too: without this, WPF doesn't
+       pass the scale on to what shows up later, like the rows of the list. -->
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
+    </windowsSettings>
+  </application>
 </assembly>

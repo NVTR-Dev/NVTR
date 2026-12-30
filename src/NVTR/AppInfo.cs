@@ -11,6 +11,7 @@ namespace NvidiaTelemetryReducer
         public static string AppVersion { get; } = "v" + typeof(AppInfo).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
         public const string GitHubUrl = "https://github.com/NVTR-Dev/NVTR";
+        public const string SupportUrl = GitHubUrl + "#7-support-nvtr";
         public const string Developers = "Exostenza and Brian (indep-arg)";
         public const string InfoCredit = "m_w_h";
         public const string Guru3DUrl = "https://forums.guru3d.com/threads/nvidia-telemetry-logging-reducer.462827/";

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using Microsoft.Win32;
 
 namespace NvidiaTelemetryReducer
 {
@@ -20,15 +22,42 @@ namespace NvidiaTelemetryReducer
             SessionConfigKey
         };
 
-        // A plugin key NVTR created, plus Parameters\Session if that's its parent, since NVTR creates that one too
+        // Older drivers (seen on 596.36) have the same keys right under the service, without Parameters.
+        internal const string OldSessionConfigKey = ContainerServiceKey + @"\Session";
+
+        internal static readonly string[] OldPluginRegistryRoots =
+        {
+            ContainerServiceKey,
+            ContainerServiceKey + @"\LocalSystem",
+            OldSessionConfigKey
+        };
+
+        // The service's own command line says which ones it reads. Looking for the keys isn't enough: going back to an
+        // older driver leaves the ones from the newer driver there, and the other way around.
+        internal static bool UsesOldKeys(RegistryKey hive)
+        {
+            using var service = hive.OpenSubKey(ContainerServiceKey);
+            return service?.GetValue("ImagePath", null, RegistryValueOptions.DoNotExpandEnvironmentNames) is string command &&
+                Regex.IsMatch(command, @"-cfg\s+""?NVDisplay\.ContainerLocalSystem\\LocalSystem\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        }
+
+        internal static string[] RootsFor(RegistryKey hive) => UsesOldKeys(hive) ? OldPluginRegistryRoots : PluginRegistryRoots;
+
+        // Where the log levels of #9 are
+        internal static string LocalSystemKey(RegistryKey hive) => RootsFor(hive)[1];
+
+        internal static bool IsSessionKey(string key) =>
+            key.Equals(SessionConfigKey, StringComparison.OrdinalIgnoreCase) || key.Equals(OldSessionConfigKey, StringComparison.OrdinalIgnoreCase);
+
+        // A plugin key NVTR created, plus the session's if that's its parent, since NVTR creates that one too
         // when it's missing. Nothing else above it ever gets touched.
         internal static IEnumerable<string> EmptyKeysToRemove(string subKeyPath)
         {
             yield return subKeyPath;
             int cut = subKeyPath.LastIndexOf('\\');
-            if (cut > 0 && string.Equals(subKeyPath[..cut], SessionConfigKey, StringComparison.OrdinalIgnoreCase))
+            if (cut > 0 && IsSessionKey(subKeyPath[..cut]))
             {
-                yield return SessionConfigKey;
+                yield return subKeyPath[..cut];
             }
         }
 

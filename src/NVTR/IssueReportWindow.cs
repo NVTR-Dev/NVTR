@@ -4,17 +4,15 @@ using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
-using System.Windows.Media;
 using Microsoft.Win32;
+using NvidiaTelemetryReducer.Views;
 
 namespace NvidiaTelemetryReducer
 {
-    internal sealed class IssueReportWindow : Window
+    internal sealed class IssueReportWindow : ThemedWindow
     {
         private readonly TelemetryEngine _engine;
         private readonly TargetScope _activeScope;
@@ -29,9 +27,6 @@ namespace NvidiaTelemetryReducer
 
         public string? SavedReportPath { get; private set; }
 
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
         public IssueReportWindow(
             TelemetryEngine engine,
             TargetScope activeScope,
@@ -45,199 +40,93 @@ namespace NvidiaTelemetryReducer
             _activePluginMode = activePluginMode;
             _sessionLogText = sessionLogText;
 
-            Title = $"Report Issue — {AppInfo.AppName} {AppInfo.AppVersion}";
-            Width = 640;
-            Height = 520;
-            MinWidth = 520;
-            MinHeight = 460;
-            WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            Background = (Brush)FindResource("BgBase");
-            Foreground = (Brush)FindResource("TextPrimary");
-            FontFamily = (FontFamily)FindResource("UiFont");
+            Title = "Report an issue";
+            OpenOverOwner();
 
-            var root = new Grid();
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var body = new StackPanel { Margin = new Thickness(16, 12, 16, 14) };
+            body.Children.Add(SoftText("Makes a .txt with your NVTR version, Windows and .NET info, your settings, this session's log and the last 200 lines of nvtr.log. Attach it to an issue on GitHub or post it in the Guru3D thread. Both are on the left of the main window."));
 
-            var header = new Border
-            {
-                Background = (Brush)FindResource("BgHeader"),
-                BorderBrush = (Brush)FindResource("BorderSubtle"),
-                BorderThickness = new Thickness(0, 0, 0, 1),
-                Padding = new Thickness(20, 14, 20, 14)
-            };
-            var headerStack = new StackPanel();
-            headerStack.Children.Add(new TextBlock
-            {
-                Text = "REPORT A PROBLEM",
-                FontSize = 10,
-                FontWeight = FontWeights.Bold,
-                Foreground = (Brush)FindResource("NvGreen")
-            });
-            headerStack.Children.Add(new TextBlock
-            {
-                Text = "Save a report (.txt)",
-                FontSize = 17,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = (Brush)FindResource("TextPrimary"),
-                Margin = new Thickness(0, 2, 0, 0)
-            });
-            header.Child = headerStack;
-            Grid.SetRow(header, 0);
-            root.Children.Add(header);
-
-            var bodyScroll = new ScrollViewer
-            {
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
-            };
-            var body = new StackPanel { Margin = new Thickness(20, 14, 20, 14) };
-
-            body.Children.Add(new TextBlock
-            {
-                Text = $"Makes a .txt with your NVTR version, Windows and .NET info, your settings, this session's log and the last 200 lines of nvtr.log. Attach it to a GitHub issue ({AppInfo.GitHubUrl}) or post it in the Guru3D thread.",
-                FontSize = 12,
-                Foreground = (Brush)FindResource("TextSecondary"),
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 14)
-            });
-
-            body.Children.Add(new TextBlock
-            {
-                Text = "WHAT'S WRONG? (OPTIONAL)",
-                FontSize = 10,
-                FontWeight = FontWeights.Bold,
-                Foreground = (Brush)FindResource("TextMuted"),
-                Margin = new Thickness(0, 0, 0, 5)
-            });
-            _descriptionBox = CreateMultiLineBox(96);
+            body.Children.Add(Text("What's wrong? (optional)", "Ui.Strong", 14));
+            _descriptionBox = AnswerBox("What's wrong?");
             body.Children.Add(_descriptionBox);
-
-            body.Children.Add(new TextBlock
-            {
-                Text = "HOW TO MAKE IT HAPPEN (OPTIONAL)",
-                FontSize = 10,
-                FontWeight = FontWeights.Bold,
-                Foreground = (Brush)FindResource("TextMuted"),
-                Margin = new Thickness(0, 12, 0, 5)
-            });
-            _stepsBox = CreateMultiLineBox(76);
+            body.Children.Add(Text("How to make it happen (optional)", "Ui.Strong", 14));
+            _stepsBox = AnswerBox("How to make it happen");
             body.Children.Add(_stepsBox);
 
-            _scrubPathsCheck = new CheckBox
-            {
-                Content = "Hide my Windows username in file paths (do this if you're posting it publicly)",
-                IsChecked = true,
-                Foreground = (Brush)FindResource("TextPrimary"),
-                FontSize = 12,
-                Margin = new Thickness(0, 14, 0, 6)
-            };
+            _scrubPathsCheck = Check("Hide my Windows username in file paths (do this if you're posting it publicly)", 14);
             body.Children.Add(_scrubPathsCheck);
-
-            _includeSnapshotCheck = new CheckBox
-            {
-                Content = "Include NVIDIA driver, service and registry info (read only)",
-                IsChecked = true,
-                Foreground = (Brush)FindResource("TextPrimary"),
-                FontSize = 12
-            };
+            _includeSnapshotCheck = Check("Include NVIDIA driver, service and registry info (read only)", 4);
             body.Children.Add(_includeSnapshotCheck);
 
-            bodyScroll.Content = body;
-            Grid.SetRow(bodyScroll, 1);
-            root.Children.Add(bodyScroll);
-
-            var footer = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                Margin = new Thickness(20, 0, 20, 16)
-            };
-
-            var copyBtn = new Button
-            {
-                Content = "Copy Report",
-                Style = (Style)FindResource("NvSecondaryButton"),
-                Margin = new Thickness(0, 0, 8, 0)
-            };
-            copyBtn.Click += CopyReport_Click;
-
-            var saveBtn = new Button
-            {
-                Content = "Save Report (.txt)...",
-                Style = (Style)FindResource("NvPrimaryButton"),
-                Margin = new Thickness(0, 0, 8, 0)
-            };
-            saveBtn.Click += SaveReport_Click;
-
-            var cancelBtn = new Button
-            {
-                Content = "Cancel",
-                Style = (Style)FindResource("NvSecondaryButton"),
-                IsCancel = true
-            };
-            cancelBtn.Click += (_, _) => Close();
-
-            footer.Children.Add(copyBtn);
-            footer.Children.Add(saveBtn);
-            footer.Children.Add(cancelBtn);
-            Grid.SetRow(footer, 2);
-            root.Children.Add(footer);
-
-            Content = root;
+            var scroll = new ScrollViewer { Content = body };
+            scroll.SetResourceReference(StyleProperty, "Ui.Scroll");
+            var cancel = MakeButton("Cancel", Close);
+            cancel.IsCancel = true;
+            Content = Page(Framed(scroll), null, cancel, MakeButton("Copy report", CopyReport), MakeButton("Save report...", SaveReport, main: true));
         }
 
-        private TextBox CreateMultiLineBox(double height) => new()
+        private static TextBox AnswerBox(string name) => TextArea(new TextBox
         {
-            Height = height,
+            Height = 140,
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            VerticalContentAlignment = VerticalAlignment.Top,
-            Background = (Brush)FindResource("BgInput"),
-            Foreground = (Brush)FindResource("TextPrimary"),
-            CaretBrush = (Brush)FindResource("NvGreen"),
-            BorderBrush = (Brush)FindResource("BorderStrong"),
-            BorderThickness = new Thickness(1),
-            FontFamily = (FontFamily)FindResource("UiFont"),
-            FontSize = 12,
-            Padding = new Thickness(8)
-        };
+            Margin = new Thickness(0, 4, 0, 0)
+        }, name);
 
-        private string GenerateReport() => IssueReport.BuildIssueReport(
-            _engine.Tasks,
-            _engine.SessionId,
-            _engine.SessionBackup,
-            _activeScope,
-            _preInstallPath,
-            _activePluginMode,
-            _sessionLogText,
-            _descriptionBox.Text,
-            _stepsBox.Text,
-            _scrubPathsCheck.IsChecked == true,
-            _includeSnapshotCheck.IsChecked == true);
+        private static CheckBox Check(string text, double top)
+        {
+            var box = new CheckBox { Content = text, IsChecked = true, Height = 24, Padding = new Thickness(8, 0, 0, 0), Margin = new Thickness(0, top, 0, 0) };
+            box.SetResourceReference(StyleProperty, "Ui.Check");
+            return box;
+        }
 
-        private void CopyReport_Click(object sender, RoutedEventArgs e)
+        private bool _working;
+
+        // Looks through the installer's folder and DriverStore, so off the UI thread.
+        private async Task<string> GenerateReportAsync()
+        {
+            string description = _descriptionBox.Text, steps = _stepsBox.Text;
+            bool scrub = _scrubPathsCheck.IsChecked == true, snapshot = _includeSnapshotCheck.IsChecked == true;
+            var content = (UIElement)Content;
+            (_working, content.IsEnabled) = (true, false);
+            try
+            {
+                return await Task.Run(() => IssueReport.BuildIssueReport(_engine.Tasks, _engine.SessionId, _engine.SessionBackup,
+                    _activeScope, _preInstallPath, _activePluginMode, _sessionLogText, description, steps, scrub, snapshot));
+            }
+            finally
+            {
+                (_working, content.IsEnabled) = (false, true);
+            }
+        }
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            // What comes after the report needs the window
+            if (_working) e.Cancel = true;
+            base.OnClosing(e);
+        }
+
+        private async void CopyReport()
         {
             try
             {
-                Clipboard.SetText(GenerateReport());
-                MessageBox.Show(this, "Report copied.", "Copied",
+                Clipboard.SetText(await GenerateReportAsync());
+                AskWindow.Show(this, "Report copied.", "Copied",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Could not copy report to clipboard: {ex.Message}", "Clipboard Error",
+                AskWindow.Show(this, $"Could not copy report to clipboard: {ex.Message}", "Couldn't copy it",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
-        private void SaveReport_Click(object sender, RoutedEventArgs e)
+        private async void SaveReport()
         {
             var dlg = new SaveFileDialog
             {
-                Title = "Save NVTR Issue Diagnostic Report",
+                Title = "Save report",
                 Filter = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*",
                 FileName = $"NVTR_IssueReport_{AppInfo.AppVersion}_{DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)}.txt"
             };
@@ -252,14 +141,14 @@ namespace NvidiaTelemetryReducer
 
             try
             {
-                string report = GenerateReport();
+                string report = await GenerateReportAsync();
                 File.WriteAllText(dlg.FileName, report, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
                 SavedReportPath = dlg.FileName;
                 LogFile.TryAppendRawLogLine($"[INFO] Issue diagnostic report exported: {dlg.FileName}");
 
-                var open = MessageBox.Show(this,
+                var open = AskWindow.Show(this,
                     $"Saved to:\n{dlg.FileName}\n\nShow it in Explorer?",
-                    "Report Saved",
+                    "Report saved",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Information);
 
@@ -282,24 +171,9 @@ namespace NvidiaTelemetryReducer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Failed to save report: {ex.Message}", "Save Error",
+                AskWindow.Show(this, $"Failed to save report: {ex.Message}", "Couldn't save it",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
-        }
-
-        protected override void OnSourceInitialized(EventArgs e)
-        {
-            base.OnSourceInitialized(e);
-            try
-            {
-                IntPtr hwnd = new WindowInteropHelper(this).Handle;
-                int dark = 1;
-                // Title bar colors are cosmetic: an older Windows just ignores them, so the result is dropped.
-                _ = DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
-                int captionColor = 0x00141414;
-                _ = DwmSetWindowAttribute(hwnd, 35, ref captionColor, sizeof(int));
-            }
-            catch { }
         }
     }
 }

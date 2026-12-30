@@ -49,7 +49,7 @@ namespace NvidiaTelemetryReducer
             int changed = report.Count(HistoryState.ChangedSince);
             int problems = report.Count(HistoryState.Problem);
             if (original > 0) text += $"\n• {original} already back to the original";
-            if (changed > 0) text += $"\n• {changed} changed since then (a driver update, for example), so they'd be left alone";
+            if (changed > 0) text += $"\n• {changed} changed again since then, so NVTR skips {(changed == 1 ? "it" : "them")}";
             if (problems > 0) text += $"\n• {problems} can't be undone, the Activity Log says why";
 
             return text + "\n\nDo you want to start clean? NVTR undoes those changes now, and then you can apply your tasks again. " +

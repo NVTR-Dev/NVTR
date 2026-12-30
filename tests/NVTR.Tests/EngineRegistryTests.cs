@@ -128,6 +128,54 @@ public sealed class EngineRegistryTests : IDisposable
         Assert.False(Exists(Local + @"\NvcDispCorePlugin"));
     }
 
+    private const string OldLocal = Service + @"\LocalSystem";
+    private const string OldSession = Service + @"\Session";
+
+    // As 596.36 leaves it, on a PC that had a newer driver before.
+    private void UseAnOldDriver()
+    {
+        Set(Service, "ImagePath", @"%SystemRoot%\Display.NvContainer\NVDisplay.Container.exe -s NVDisplay.ContainerLocalSystem -l 3 -r -p 30000 -cfg NVDisplay.ContainerLocalSystem\LocalSystem /ert", RegistryValueKind.ExpandString);
+        Set(OldLocal + @"\NvcDispCorePlugin", "LogLevel", 3, RegistryValueKind.DWord);
+        Set(OldLocal + @"\_DisplayDriverRAS", "DisableLoad", 2, RegistryValueKind.DWord);
+        Set(OldLocal + @"\Watchdog\Session", "Parameters", @"-f %ProgramData%\a.log -r -l 3 -p 30000 -cfg NVDisplay.ContainerLocalSystem\Session /ert", RegistryValueKind.String);
+    }
+
+    [Fact]
+    public void Older_drivers_get_both_tasks_where_they_read_them_and_undo_puts_it_all_back()
+    {
+        UseAnOldDriver();
+        var engine = NewEngine();
+
+        Assert.True(engine.RunTask6DriverTelemetryPlugins(Log));
+        Assert.True(engine.RunTask9PostInstallRegistry(Log));
+
+        foreach (string root in new[] { Service, OldLocal, OldSession }) Assert.Equal((1, RegistryValueKind.DWord), Get(root + @"\_DisplayDriverRAS", "DisableLoad"));
+        Assert.Equal((0, RegistryValueKind.DWord), Get(OldLocal + @"\NvcDispCorePlugin", "LogLevel"));
+        Assert.Equal((0, RegistryValueKind.DWord), Get(OldLocal + @"\Watchdog", "LogLevel"));
+        Assert.Contains("-r -l 0 -p 30000", (string)Get(OldLocal + @"\Watchdog\Session", "Parameters").Value!, StringComparison.Ordinal);
+        // The ones the newer driver left aren't touched
+        Assert.False(Exists(Session) || Exists(Local + @"\_DisplayDriverRAS") || Exists(Local + @"\Watchdog"));
+
+        var undo = NewEngine().UndoEntries(Log);
+
+        Assert.Equal((_ledger.Load().Changes.Count, 0, 0), (undo.Restored, undo.SkippedExternal, undo.Failed));
+        Assert.Equal((2, 3), (Get(OldLocal + @"\_DisplayDriverRAS", "DisableLoad").Value, Get(OldLocal + @"\NvcDispCorePlugin", "LogLevel").Value));
+        Assert.Contains("-r -l 3 -p 30000", (string)Get(OldLocal + @"\Watchdog\Session", "Parameters").Value!, StringComparison.Ordinal);
+        Assert.False(Exists(OldSession) || Exists(Service + @"\_DisplayDriverRAS"));
+    }
+
+    [Theory]
+    [InlineData(@"C:\x\NVDisplay.Container.exe -s NVDisplay.ContainerLocalSystem -cfg NVDisplay.ContainerLocalSystem\LocalSystem /ert", true)]
+    [InlineData(@"C:\x\NVDisplay.Container.exe -s NVDisplay.ContainerLocalSystem -cfg NVDisplay.ContainerLocalSystem\Parameters\LocalSystem /ert", false)]
+    [InlineData(@"C:\x\NVDisplay.Container.exe -s NVDisplay.ContainerLocalSystem", false)]
+    public void The_service_s_command_line_says_which_keys_it_reads(string command, bool old)
+    {
+        // Left there by another driver
+        Set(OldLocal + @"\Watchdog", "LogLevel", 3, RegistryValueKind.DWord);
+        Set(Service, "ImagePath", command, RegistryValueKind.ExpandString);
+        Assert.Equal(old, PluginRegistry.UsesOldKeys(_hive));
+    }
+
     [Fact]
     public void Undo_skips_a_value_changed_since_and_keeps_a_key_that_has_other_values()
     {

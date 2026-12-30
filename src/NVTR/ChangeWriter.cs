@@ -10,7 +10,7 @@ using Microsoft.Win32;
 
 namespace NvidiaTelemetryReducer
 {
-    internal sealed class ChangeWriter
+    internal sealed class ChangeWriter : IChangeWriter
     {
         private readonly string _sessionId;
         private readonly string _sessionBackup;
@@ -161,16 +161,11 @@ namespace NvidiaTelemetryReducer
             try
             {
                 byte[] original = File.ReadAllBytes(path);
-                string raw = DecodeText(original, out Encoding encoding);
-                string updated = edit(raw);
-                if (string.Equals(raw, updated, StringComparison.Ordinal))
-                {
-                    if (!isSet(raw)) return EditResult.NotThere;
-                    Counts.AlreadySet++;
-                    return EditResult.AlreadySet;
-                }
+                var plan = TextPlan.Make(original, edit, isSet);
+                if (plan.Result == EditResult.AlreadySet) Counts.AlreadySet++;
+                if (plan.Result != EditResult.Changed) return plan.Result;
 
-                return Count(ChangeFile(ChangeKind.FileModified, path, original, EncodeText(updated, encoding), log));
+                return Count(ChangeFile(ChangeKind.FileModified, path, original, EncodeText(plan.Updated, plan.Encoding), log));
             }
             catch (Exception ex) when (ex is not TrustedInstallerRevertException)
             {
@@ -178,6 +173,13 @@ namespace NvidiaTelemetryReducer
                 return Count(false);
             }
         }
+
+        EditResult IChangeWriter.EditTextFile(string path, Func<string, string> edit, Func<string, string?> current, Action<string, LogSeverity> log) =>
+            EditTextFile(path, edit, txt => current(txt) != null, log);
+
+        public void FilesUnexpected(string[] paths) => Counts.Unexpected++;
+        public void RegistryUnexpected(string subKeyPath, string? valueName) => Counts.Unexpected++;
+        public void RegistryAlreadySet(string subKeyPath, string valueName, string data, RegistryValueKind kind) => Counts.AlreadySet++;
 
         private EditResult Count(bool changed)
         {
@@ -340,25 +342,11 @@ namespace NvidiaTelemetryReducer
 
         private EditResult SetRegistryValue(string subKeyPath, string valueName, object newValue, RegistryValueKind newKind, Action<string, LogSeverity> log)
         {
-            bool keyCreated;
-            bool valueExisted = false;
-            RegistryValueKind prevKind = RegistryValueKind.None;
-            string? prevData = null;
+            var plan = RegistryPlan.Make(_hive, subKeyPath, valueName, newValue, newKind);
+            var (keyCreated, prevKind, prevData, newData) = (!plan.KeyExists, plan.Kind, plan.Data, plan.NewData);
+            bool valueExisted = prevKind != null;
 
-            using (var existingKey = _hive.OpenSubKey(subKeyPath, writable: false))
-            {
-                keyCreated = existingKey == null;
-                object? prevObj = existingKey?.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-                if (prevObj != null)
-                {
-                    valueExisted = true;
-                    prevKind = existingKey!.GetValueKind(valueName);
-                    prevData = RegistryValues.Serialize(prevObj, prevKind);
-                }
-            }
-
-            string newData = RegistryValues.Serialize(newValue, newKind);
-            if (valueExisted && prevKind == newKind && string.Equals(prevData, newData, StringComparison.Ordinal))
+            if (plan.AlreadySet)
             {
                 log($"[REG] Already set: HKLM\\{subKeyPath}\\{valueName} = ({newKind}) {newData}", LogSeverity.Info);
                 return EditResult.AlreadySet;
@@ -378,7 +366,7 @@ namespace NvidiaTelemetryReducer
                 RegistryValueName = valueName,
                 KeyCreated = keyCreated,
                 ValueExistedBefore = valueExisted,
-                PreviousValueKind = valueExisted ? prevKind.ToString() : null,
+                PreviousValueKind = prevKind?.ToString(),
                 PreviousValueData = prevData,
                 NewValueKind = newKind.ToString(),
                 NewValueData = newData

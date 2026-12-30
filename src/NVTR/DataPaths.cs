@@ -30,7 +30,8 @@ namespace NvidiaTelemetryReducer
 
         public static int MigrateLegacyTempBackups()
         {
-            if (!Directory.Exists(LegacyTempBackupRoot)) return 0;
+            // The folder itself can be a junction too, see below
+            if (!Directory.Exists(LegacyTempBackupRoot) || IsReparsePoint(LegacyTempBackupRoot)) return 0;
 
             int copied = 0;
             foreach (string sessionDir in Directory.EnumerateDirectories(LegacyTempBackupRoot))

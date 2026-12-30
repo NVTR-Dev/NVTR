@@ -1,4 +1,4 @@
-# NVTR EXOSTENZA EDITION™ (v0.9.1) — User Guide & Features Overview
+# NVTR EXOSTENZA EDITION™ (v0.10.0) — User Guide & Features Overview
 
 NVTR cuts down the logging and telemetry of the NVIDIA driver and NVIDIA App.
 It keeps a backup of what it changes, so you can undo it. It follows
@@ -12,29 +12,38 @@ You need 64-bit Windows and the .NET 10 Desktop Runtime (x64). Get NVTR from the
 
 1. Close NVIDIA App and NVIDIA Control Panel.
 2. Run NVTR as administrator.
-3. On "Basic Mode", click "Enable Basic Settings".
+3. If you use Automatic Tuning in NVIDIA App, decide if you want to keep it: check
+   "I use Automatic Tuning in NVIDIA App".
+   [Both sides are here](#_nvtopps-and-automatic-tuning).
+4. Click "Enable Basic Settings".
 
-This runs the 7 tasks that are on by default. NVIDIA's services stop while it
+This runs the 7 tasks that are on by default. NVTR makes a restore point first,
+unless you turn that off in Settings & About. NVIDIA's services stop while it
 works and start again when it's done.
 
 **After updating the driver or NVIDIA App**, run it again. Updates put NVIDIA's
 files back.
 
-**To go back**, click "Undo All Changes" on Basic Mode or Tasks. The Activity Log
-shows what was restored.
+**To go back**, click "Undo All Changes". The Activity Log shows what was
+restored.
 
-**If you use Automatic Tuning in NVIDIA App**, read the note on
-[_NvTopps](#_nvtopps-and-automatic-tuning) first.
+## 2. Tasks
 
-## 2. Target scopes (Tasks tab)
+**Tasks** lists every file and registry key NVTR would change on your PC, with
+its value now and after. Uncheck what you don't want and click "Apply". Click a
+task to read what it does, or leave the mouse on a row to see its full path.
 
-Choose what the tasks change:
+"What to change" picks between your installed driver and app, an extracted
+installer or both. For an NVIDIA installer you haven't installed yet:
 
-- **After-Install Only:** the driver and NVIDIA App you have installed. This is
-  what Basic Mode uses.
-- **Pre-Install Only:** an NVIDIA installer you extracted to a folder, for example
-  with 7-Zip, before you install it.
-- **Both:** the two at once.
+1. Extract the installer to a folder, for example with 7-Zip.
+2. Pick "Extracted" and that folder, and click "Apply".
+3. Run `setup.exe` from the same folder.
+4. Use Basic Mode afterwards. The telemetry plugins and the registry can only be
+   changed once the driver is installed.
+
+**Settings & About** has the theme (Light, Dark or Onyx, which is pure black for
+OLED screens) and the text size.
 
 ## 3. Task reference
 
@@ -42,19 +51,19 @@ NVIDIA's log levels go from 0 to 6. At 0 it only logs the most serious errors.
 
 | Task | What it does | Works on | Default |
 |---|---|---|---|
-| **#1** CONF Files | Sets the log level to 0 in `.conf` files | Installed, installer | On |
-| **#2** JSON Files | Same for `.json` files. Adds `logLevel` where it's missing, and changes `debug` to `error` in `product-config.json` | Installed, installer | On |
-| **#3** NVI Installer Files | Same for `.nvi` files | Installed, installer | On |
-| **#4** arguments.txt | Sets the log level (`-l`) to 0 for the driver's container service | Installed, installer | On |
-| **#5** NVIDIA App AI Server (MCP) | Removes `McpServerPlugin.dll` and `NvAppMcpServer.exe` | Installed | Off |
-| **#6** Driver Telemetry Plugins | Stops `_NvGSTPlugin`, `_NvTopps` and `_DisplayDriverRAS` from loading | Installed | On |
-| **#7** INF Logging & Watchdog | Sets the log levels to 0 in the driver's `.inf` files | Installer | Off |
-| **#9** Registry LogLevel | Sets the log levels to 0 in the registry, without touching `.inf` files | Installed | On |
-| **#10** Telemetry Endpoint | Replaces `prod.otel.kaizen.nvidia.com` with `0.0.0.0` in `NvTelemetry.json` and NVIDIA App's `www\assets\config\config.json` | Installed, installer | On |
+| **#1** CONF files | Sets the log level to 0 in `.conf` files | Installed, installer | On |
+| **#2** JSON files | Same for `.json` files. Adds `logLevel` where it's missing, and changes `debug` to `error` in `product-config.json` | Installed, installer | On |
+| **#3** NVI files | Same for `.nvi` files | Installed, installer | On |
+| **#4** arguments.txt | Sets the log level (`-l`) to 0 in `arguments.txt`, for the driver's container service | Installed, installer | On |
+| **#5** AI server (MCP) | Removes NVIDIA App's AI server: `McpServerPlugin.dll` and `NvAppMcpServer.exe` | Installed | Off |
+| **#6** Telemetry plugins | Stops `_NvGSTPlugin`, `_NvTopps` and `_DisplayDriverRAS` from loading | Installed | On |
+| **#7** INF files | Sets the log levels to 0 in the driver's `.inf` files | Installer | Off |
+| **#9** Registry | Sets the log levels to 0 in the registry, without touching `.inf` files | Installed | On |
+| **#10** Telemetry endpoint | Replaces `prod.otel.kaizen.nvidia.com` with `0.0.0.0` in `NvTelemetry.json` and NVIDIA App's `www\assets\config\config.json` | Installed, installer | On |
 
 Some details:
 
-- **#6** keeps the DLLs by default. You can also choose to delete them, or both.
+- **#6** keeps the DLLs by default. It can also delete them, or do both.
   It leaves `_NvMsgBusBroadcast.dll` and `NvProfileUpdaterPlugin.dll` alone,
   because NVIDIA uses them for other things.
 - **#7** breaks the driver's signature. Only use it if you know how to re-sign
@@ -63,17 +72,23 @@ Some details:
 
 ### _NvTopps and Automatic Tuning
 
-With `_NvTopps` stopped, Automatic Tuning in NVIDIA App never finishes loading,
-and the Performance tab takes about 10 seconds to show its numbers. This is based
-on Brian's tests with an RTX 3070 and driver 621.47.
+It's up to you:
 
-If you use Automatic Tuning:
+- **Stopped (the default):** less telemetry, but Automatic Tuning in NVIDIA App
+  might not work. In our tests with an RTX 3070 and driver 621.47 it never
+  finished loading, and the Performance tab took about 10 seconds to show its
+  numbers.
+- **Left on:** both work as usual, but so does that plugin's telemetry, so leave
+  #10 on. m_w_h's guide also says `_NvTopps` has caused high CPU use and too many
+  disk writes in the past.
+
+To keep Automatic Tuning:
 
 1. Undo all changes, if you already ran NVTR.
-2. On the Tasks page, turn off "Stop _NvTopps too" in #6.
-3. Run the tasks from there.
+2. Check "I use Automatic Tuning in NVIDIA App", on Basic Mode or in Tasks.
+3. Apply again.
 
-## 4. Service handling & TrustedInstaller (v0.9.1)
+## 4. Service handling & TrustedInstaller (v0.10.0)
 
 - **Services:** NVTR stops `NVDisplay.ContainerLocalSystem` and
   `NvContainerLocalSystem` before changing installed files, because they can keep
@@ -97,7 +112,7 @@ are copied here the first time you open NVTR.
 
 ## 6. Reporting an issue
 
-1. Open "Activity Log" and click "Report Issue".
+1. Click "Report an issue".
 2. Tell us what happened and how to make it happen again.
 3. Keep "Hide my Windows username in file paths" checked if you're going to
    share the report in public.
@@ -107,7 +122,14 @@ are copied here the first time you open NVTR.
 
 For security problems, see [SECURITY.md](SECURITY.md).
 
-## 7. Attribution & disclaimer
+## 7. Support NVTR
+
+Like our work? You can [buy us a coffee](https://github.com/sponsors/Exostenza)
+through GitHub Sponsors.
+
+NVTR is free and always will be. Donations are split between Exostenza and Brian.
+
+## 8. Attribution & disclaimer
 
 Developed by Exostenza and Brian (indep-arg) | Technical information: m_w_h
 
