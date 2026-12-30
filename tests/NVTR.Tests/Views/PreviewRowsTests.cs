@@ -43,6 +43,22 @@ public class PreviewRowsTests
     }
 
     [Fact]
+    public void What_a_real_PC_has_can_be_told_apart()
+    {
+        var groups = Build(
+        [
+            File("1", PreviewState.WillChange, @"C:\Program Files (x86)\NVIDIA Corporation\NVIDIA App\MessageBus\messagebus.conf", new PreviewValue("4", "0")),
+            File("1", PreviewState.WillChange, @"C:\Program Files\NVIDIA Corporation\NVIDIA App\MessageBus\messagebus.conf", new PreviewValue("4", "0")),
+            File("1", PreviewState.AlreadySet, @"C:\Program Files\NVIDIA Corporation\FrameViewSDK\messagebus.conf", new PreviewValue("0", "0")),
+            File("3", PreviewState.WillChange, @"C:\a\MessageBus.nvi",
+                new PreviewValue("\"LogLevel\" value=\"4\"", "\"LogLevel\" value=\"0\""), new PreviewValue("\"LogLevel\" value=\"4\"", "\"LogLevel\" value=\"0\""))
+        ]);
+        Assert.Equal(["x86", "NVIDIA App", "FrameViewSDK"], groups.Single(g => g.Id == "1").Rows.Select(r => r.Folder));
+        var nvi = groups.Single(g => g.Id == "3").Rows.Single();
+        Assert.Equal(("value=\"4\" (+1)", "value=\"0\" (+1)"), (nvi.Before, nvi.After));
+    }
+
+    [Fact]
     public void Every_task_shows_up_somewhere()
     {
         Assert.Equal(TaskCatalog.CreateDefaultTasks().Select(t => t.Id).Order(), Build([], TargetScope.Both).Select(g => g.Id).Order());

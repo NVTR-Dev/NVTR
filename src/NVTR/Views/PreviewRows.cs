@@ -9,6 +9,7 @@ namespace NvidiaTelemetryReducer.Views
     internal static class PreviewRows
     {
         private const string NvTopps = "_NvTopps";
+        private const string X86 = @"\Program Files (x86)\";
 
         internal sealed record Task(string Id, string Title, string Short, string Text, string? Warning = null);
 
@@ -122,6 +123,12 @@ namespace NvidiaTelemetryReducer.Views
                 foreach (var program in paths.GroupBy(Program))
                 {
                     var same = program.ToList();
+                    // NVIDIA App has the same folders in both, and the rest of the path is too long to see where they differ
+                    if (same.Count == 2 && same.Count(p => p.Contains(X86, StringComparison.OrdinalIgnoreCase)) == 1)
+                    {
+                        foreach (string path in same) folders[path] = path.Contains(X86, StringComparison.OrdinalIgnoreCase) ? "x86" : program.Key;
+                        continue;
+                    }
                     int parts = 0;
                     if (program.Key.Length == 0 || same.Count > 1)
                     {
@@ -257,7 +264,8 @@ namespace NvidiaTelemetryReducer.Views
         private static string Short(IEnumerable<string> values, PreviewItem item)
         {
             if (item.Values is [{ After: null }]) return values.First() == "Deleted" ? "Deleted" : "Installed";
-            var all = values.ToList();
+            // All of them in an .nvi start the same, and with it the value didn't fit
+            var all = values.Select(v => v.Replace("\"LogLevel\" value=", "value=", StringComparison.OrdinalIgnoreCase)).ToList();
             return all.Count switch
             {
                 0 => "",
