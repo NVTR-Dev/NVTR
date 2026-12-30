@@ -1,4 +1,4 @@
-# NVTR EXOSTENZA EDITION™ (v0.9.1) — User Guide & Features Overview
+# NVTR EXOSTENZA EDITION™ (v0.10.0) — User Guide & Features Overview
 
 NVTR cuts down the logging and telemetry of the NVIDIA driver and NVIDIA App.
 It keeps a backup of what it changes, so you can undo it. It follows
@@ -88,7 +88,7 @@ To keep Automatic Tuning:
 2. Check "I use Automatic Tuning in NVIDIA App", on Basic Mode or in Tasks.
 3. Apply again.
 
-## 4. Service handling & TrustedInstaller (v0.9.1)
+## 4. Service handling & TrustedInstaller (v0.10.0)
 
 - **Services:** NVTR stops `NVDisplay.ContainerLocalSystem` and
   `NvContainerLocalSystem` before changing installed files, because they can keep
