@@ -30,7 +30,7 @@
                 </DockPanel>
                 <DockPanel Height="34">
                     <TextBlock Style="{StaticResource Ui.SoftText}" Width="120" Text="Restore point" VerticalAlignment="Center" />
-                    <CheckBox x:Name="AlwaysRestorePointBox" Content="Make a restore point first, every time changes are applied" Style="{StaticResource Ui.Check}" Padding="8,0,0,0"
+                    <CheckBox x:Name="AlwaysRestorePointBox" Content="Make a restore point first, once per session" Style="{StaticResource Ui.Check}" Padding="8,0,0,0"
                               HorizontalAlignment="Left" IsChecked="{Binding RestorePointFirst}" IsEnabled="{Binding CanEdit}" />
                 </DockPanel>
             </StackPanel>

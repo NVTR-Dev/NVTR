@@ -30,14 +30,14 @@ restored.
 ## 2. Tasks
 
 **Tasks** lists every file and registry key NVTR would change on your PC, with
-its value now and after. Uncheck what you don't want and click "Apply". Leave the
-mouse on a row to see its full path.
+its value now and after. Uncheck what you don't want and click "Apply". Click a
+task to read what it does, or leave the mouse on a row to see its full path.
 
 "What to change" picks between your installed driver and app, an extracted
 installer or both. For an NVIDIA installer you haven't installed yet:
 
 1. Extract the installer to a folder, for example with 7-Zip.
-2. Pick "Extracted installer" and that folder, and click "Apply".
+2. Pick "Extracted" and that folder, and click "Apply".
 3. Run `setup.exe` from the same folder.
 4. Use Basic Mode afterwards. The telemetry plugins and the registry can only be
    changed once the driver is installed.
@@ -78,7 +78,9 @@ It's up to you:
   might not work. In our tests with an RTX 3070 and driver 621.47 it never
   finished loading, and the Performance tab took about 10 seconds to show its
   numbers.
-- **Left on:** both work as usual, but so does that plugin's telemetry.
+- **Left on:** both work as usual, but so does that plugin's telemetry, so leave
+  #10 on. m_w_h's guide also says `_NvTopps` has caused high CPU use and too many
+  disk writes in the past.
 
 To keep Automatic Tuning:
 

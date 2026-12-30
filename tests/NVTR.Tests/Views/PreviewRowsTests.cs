@@ -27,7 +27,7 @@ public class PreviewRowsTests
     [Theory]
     [InlineData(0, "1,2,3,4,5,6,9,10")]
     [InlineData(1, "1,2,3,4,7,10")]
-    [InlineData(2, "1,2,3,4,5,6,9,7,10")]
+    [InlineData(2, "1,2,3,4,5,6,7,9,10")]
     public void Only_tasks_that_do_something_there_show_up(int scope, string ids)
     {
         Assert.Equal(ids, string.Join(',', Build([], (TargetScope)scope).Select(g => g.Id)));
@@ -39,7 +39,7 @@ public class PreviewRowsTests
         var groups = PreviewRows.WithoutFolder(TaskCatalog.CreateDefaultTasks(), TargetScope.PreInstallOnly, PluginCleanupMode.DisableLoadOnly);
         Assert.Equal(["1", "2", "3", "4", "7", "10"], groups.Select(g => g.Id));
         // Nothing was looked at, so it can't say it found nothing
-        Assert.All(groups, g => Assert.Equal((g.IsOn ? "" : "Off", false), (g.Result, g.HasRows)));
+        Assert.All(groups, g => Assert.Equal((g.IsOn ? "" : "Off", 0), (g.Result, g.Rows.Count)));
     }
 
     [Fact]

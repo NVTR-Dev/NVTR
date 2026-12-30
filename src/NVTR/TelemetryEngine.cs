@@ -201,7 +201,7 @@ namespace NvidiaTelemetryReducer
             }
             if (options.StopNvTopps && options.Scope != TargetScope.PreInstallOnly && options.SelectedTasks.Any(t => t.Id == "6"))
             {
-                log("Heads up: with _NvTopps stopped (#6), NVIDIA App's Automatic Tuning might not work and the Performance tab can take about 10 seconds to show its numbers. If you'd rather keep Automatic Tuning, undo all changes, check \"I use Automatic Tuning\" on Basic Mode and apply again.", LogSeverity.Info);
+                log("Heads up: with _NvTopps stopped (#6), NVIDIA App's Automatic Tuning might not work and the Performance tab can take about 10 seconds to show its numbers. If you'd rather keep Automatic Tuning, undo all changes, check \"I use Automatic Tuning in NVIDIA App\" on Basic Mode or in Tasks and apply again.", LogSeverity.Info);
             }
             return summary;
         }

@@ -155,17 +155,22 @@ internal static class Inspector
     {
         var outside = parts.Where(p => p.IsText && !IsInPage(p.Element)).ToList();
         foreach (var a in outside)
-        foreach (var b in outside.Where(b => b.Ink.Left - a.Ink.Right >= 60))
+        foreach (var b in outside.Where(b => b.Ink.Left - a.Ink.Right >= 60 && IsInTasks(a.Element) == IsInTasks(b.Element)))
         {
             if (Almost(a.Middle - b.Middle, 0.95, 5 * scale)) yield return FormattableString.Invariant($"row: '{b.Name}' is {b.Middle - a.Middle:0.0} lower than '{a.Name}', at the other end");
         }
     }
 
-    private static bool IsInPage(DependencyObject part)
+    // Its top part doesn't scroll, but it still has nothing to do with the sidebar.
+    private static bool IsInTasks(DependencyObject part) => IsInside(part, e => e is TaskListView);
+
+    private static bool IsInPage(DependencyObject part) => IsInside(part, e => e is ScrollContentPresenter or SettingsView);
+
+    private static bool IsInside(DependencyObject part, Func<DependencyObject, bool> wanted)
     {
         for (var e = VisualTreeHelper.GetParent(part); e != null; e = VisualTreeHelper.GetParent(e))
         {
-            if (e is ScrollContentPresenter or SettingsView) return true;
+            if (wanted(e)) return true;
         }
         return false;
     }

@@ -38,12 +38,12 @@ namespace NvidiaTelemetryReducer
 2. Tasks
 
 - Tasks lists every file and registry key NVTR would change on your PC, with its
-  value now and after. Uncheck what you don't want and click "Apply". Leave the
-  mouse on a row to see its full path.
+  value now and after. Uncheck what you don't want and click "Apply". Click a
+  task to read what it does, or leave the mouse on a row to see its full path.
 - "What to change" picks between your installed driver and app, an extracted
   installer or both.
 - For an NVIDIA installer you haven't installed yet, extract it with 7-Zip, pick
-  "Extracted installer" and its folder, click "Apply" and run setup.exe from that
+  "Extracted" and its folder, click "Apply" and run setup.exe from that
   folder. Then use Basic Mode: the telemetry plugins and the registry can only be
   changed once the driver is installed.
 - Targets & Services shows what NVTR found on your PC, and if NVIDIA's services
@@ -83,9 +83,11 @@ Only for what's installed
 - To keep Automatic Tuning, undo all changes, check "I use Automatic Tuning in
   NVIDIA App" and apply again. It's on Basic Mode and in Tasks, and it's the same
   one.
+- If you keep _NvTopps, leave #10 on for its telemetry. m_w_h's guide also says
+  it has caused high CPU use and too many disk writes in the past.
 - #9 Registry: sets LogLevel to 0 for NvcDispCorePlugin and Watchdog, and -l to 0
-  in Watchdog\Session. The driver's .INF files set these when it installs.
-  Changing them here needs no re-signing.
+  in Watchdog\Session. The driver's .INF files control these, but changing
+  them here needs no re-signing.
 - #5 AI server (MCP), off by default: deletes McpServerPlugin.dll and
   NvAppMcpServer.exe, which are NVIDIA App's AI server. They get backed up first.
 

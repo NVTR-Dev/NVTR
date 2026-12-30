@@ -8,20 +8,27 @@ namespace NvidiaTelemetryReducer.Views
     // The box on top of Basic Mode and Tasks.
     internal partial class NoticeView : UserControl
     {
+        // On one line, to leave the room to the table in Tasks.
+        public static readonly DependencyProperty IsCompactProperty =
+            DependencyProperty.Register(nameof(IsCompact), typeof(bool), typeof(NoticeView));
+
         public NoticeView()
         {
             InitializeComponent();
-            ShowAllOf(this);
-        }
-
-        // Tabbing to a button scrolls just enough to see the button, and what it's for stayed cut off above it.
-        internal static void ShowAllOf(FrameworkElement box) =>
-            box.RequestBringIntoView += (_, e) =>
+            // Tabbing to a button scrolls just enough to see the button, and what it's for stayed cut off above it.
+            RequestBringIntoView += (_, e) =>
             {
-                if (e.OriginalSource == box) return;
+                if (e.OriginalSource == this) return;
                 e.Handled = true;
                 // And the 12 of room every box has above
-                box.BringIntoView(new Rect(0, -12, box.ActualWidth, box.ActualHeight + 12));
+                BringIntoView(new Rect(0, -12, ActualWidth, ActualHeight + 12));
             };
+        }
+
+        public bool IsCompact
+        {
+            get => (bool)GetValue(IsCompactProperty);
+            set => SetValue(IsCompactProperty, value);
+        }
     }
 }

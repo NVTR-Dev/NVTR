@@ -143,7 +143,7 @@ namespace NvidiaTelemetryReducer.Views
             }
         }
 
-        public string RestorePointText => RestorePointAt.Length > 0 ? $"Restore point made at {RestorePointAt}" : "No restore point made this session yet";
+        public string RestorePointText => RestorePointAt.Length > 0 ? $"Restore point made at {RestorePointAt}" : "No restore point this session";
 
         // Something changed and NVIDIA's services are still running with what they read before.
         public bool RestartNeeded

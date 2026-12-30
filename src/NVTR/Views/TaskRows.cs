@@ -18,22 +18,32 @@ namespace NvidiaTelemetryReducer.Views
         private bool _isOn = true;
         private bool _canEdit = true;
         private bool _afterRun;
+        private bool _isOpen;
         private int _mode;
 
         public string Id { get; init; } = "";
-        public string Section { get; init; } = "";
         public string Title { get; init; } = "";
+        public string Short { get; init; } = "";
         public string Where { get; init; } = "";
         public string Text { get; init; } = "";
         public string? Warning { get; init; }
-        public string NameHeader { get; init; } = "File";
         public bool LookedAt { get; set; } = true;
         public List<ChangeRow> Rows { get; } = [];
 
         public string Number => $"#{Id}";
         public string AccessibleName => $"{Number} {Title}";
-        public bool HasRows => Rows.Count > 0;
+        public string OpenName => $"What {Number} does";
         public bool HasWarning => Warning != null;
+        // What someone should know before stopping _NvTopps.
+        public string? Note => Rows.Find(r => r is { Active: true, Note: not null })?.Note;
+        public bool HasNote => Note != null;
+
+        // With what it does in sight.
+        public bool IsOpen
+        {
+            get => _isOpen;
+            set => Set(ref _isOpen, value);
+        }
 
         // Only the plugins can be stopped in more than one way.
         public IReadOnlyList<TaskMode> Modes { get; private set; } = [];
@@ -74,7 +84,6 @@ namespace NvidiaTelemetryReducer.Views
             }
         }
 
-        // The two value columns read "Now, After" until something is applied, then "Before, Now".
         public bool AfterRun
         {
             get => _afterRun;
@@ -86,16 +95,14 @@ namespace NvidiaTelemetryReducer.Views
             }
         }
 
-        public string FirstHeader => _afterRun ? "Before" : "Now";
-        public string SecondHeader => _afterRun ? "Now" : "After";
-
         private ChangeRow? NvTopps => Rows.Find(r => r.CanBeKept);
         public bool HasTuning => NvTopps != null;
 
         public static string TuningHelp =>
             "With _NvTopps stopped, Automatic Tuning never finishes loading and the Performance tab takes about 10 seconds to show its numbers " +
-            "(our tests, RTX 3070, driver 621.47). m_w_h's guide stops it, and so does NVTR unless you check this. " +
-            "If you already applied it, undo all changes, check this and apply again.";
+            "(our tests, RTX 3070, driver 621.47). m_w_h's guide stops it, and so does NVTR unless you check \"I use Automatic Tuning in NVIDIA App\". " +
+            "If you already applied it, undo all changes, check it and apply again. " +
+            "If you keep _NvTopps, leave #10 on for its telemetry. The guide also says it has caused high CPU use and too many disk writes in the past.";
 
         // The same question as on Basic Mode: _NvTopps keeps loading for whoever uses Automatic Tuning.
         public bool UsesAutomaticTuning
@@ -223,7 +230,6 @@ namespace NvidiaTelemetryReducer.Views
         public bool WillChange => Active && State == RowState.WillChange;
         public bool Dimmed => !Active && State != RowState.Changed;
         public bool ShowFolder => Folder != null;
-        public bool ShowNote => Note != null && Active;
         public bool NeedsALook => Active && State is (RowState.CantRead or RowState.Unexpected);
 
         public string SecondValue

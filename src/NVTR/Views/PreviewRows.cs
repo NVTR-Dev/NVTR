@@ -10,41 +10,38 @@ namespace NvidiaTelemetryReducer.Views
     {
         private const string NvTopps = "_NvTopps";
 
-        internal sealed record Task(string Id, string Section, string Title, string NameHeader, string Text, string? Warning = null);
+        internal sealed record Task(string Id, string Title, string Short, string Text, string? Warning = null);
 
-        private const string Logging = "Logging configuration";
-        private const string Components = "Components, plugins and registry";
-
-        // Named like in m_w_h's guide, in the order they show up. \u2011 is a hyphen that doesn't split a file name in two lines.
+        // Named like in m_w_h's guide, in order of number. \u2011 is a hyphen that doesn't split a file name in two lines.
         internal static readonly Task[] Tasks =
         [
-            new("1", Logging, "CONF files", "File",
+            new("1", "CONF files", "Log levels of NVIDIA App and the driver",
                 "Sets \"LogLevel\" from 1-6 to 0 in NVIDIA App's and the driver's .conf files. At 0 only serious errors get logged."),
-            new("2", Logging, "JSON files", "File",
+            new("2", "JSON files", "Log levels, added where they're missing",
                 "Sets \"logLevel\" from 1-6 to 0 in the .json files, and adds \"logLevel\": 0 after \"logSizeLimit\" where it's missing. " +
                 "In product\u2011config.json it changes \"level\" from \"debug\" to \"error\"."),
-            new("3", Logging, "NVI files", "File",
+            new("3", "NVI files", "Log levels in the installer's .nvi files",
                 "Sets \"LogLevel\" value=\"1-6\" to 0 in the .nvi files that NVIDIA's installer uses."),
-            new("4", Logging, "Display.NvContainer arguments.txt", "File",
+            new("4", "Display.NvContainer arguments.txt", "Log level of the driver's container service",
                 "Sets -l from 1-6 to 0, for the driver's container service."),
-            new("5", Components, "NVIDIA App AI server (MCP)", "File",
+            new("5", "NVIDIA App AI server (MCP)", "Deletes its two files, backed up first",
                 "Deletes McpServerPlugin.dll and NvAppMcpServer.exe, NVIDIA App's AI server. They get backed up first."),
-            new("6", Components, "Driver telemetry plugins", "Plugin",
+            new("6", "Driver telemetry plugins", "Stops three optional ones",
                 "_NvGSTPlugin is game session telemetry, _DisplayDriverRAS is NVIDIA services telemetry and _NvTopps does both driver diagnostics and telemetry. " +
-                "Other NVIDIA plugins aren't touched."),
-            new("9", Components, "Log levels in the registry", "Registry key",
-                "LogLevel 0 for NvcDispCorePlugin and Watchdog, and -l 0 in Watchdog\\Session. The driver's .INF files set these when it installs. " +
-                "Changing them here needs no re\u2011signing."),
-            new("7", ".INF files of an extracted installer", "INF logging and Watchdog", "File",
+                "\"Don't load them\" sets DisableLoad to 1 in the registry and the DLLs stay. Other NVIDIA plugins aren't touched."),
+            new("7", "INF logging and Watchdog", "Log levels in the driver's .INF files",
                 "Sets LogLevel from 1-6 to 0 in the driver's .INF files, adds it where it's missing and sets -r -l # -p to 0. " +
                 "NV_DISP.CAT has to be re\u2011signed before you install it.", "Breaks the signature"),
-            new("10", "Network telemetry endpoint", "Telemetry endpoint", "File",
+            new("9", "Log levels in the registry", "What the driver's .INF files control",
+                "Sets LogLevel to 0 for NvcDispCorePlugin and Watchdog, adds it where it's missing, and sets -l to 0 in Watchdog\\Session. " +
+                "The driver's .INF files control these, but changing them here needs no re\u2011signing."),
+            new("10", "Telemetry endpoint", "The main server NVIDIA App sends telemetry to",
                 "Replaces prod.otel.kaizen.nvidia.com with 0.0.0.0 in NvTelemetry.json and in NVIDIA App's config.json. " +
                 "Signed .js files and ops\u2011gx.nvidia.com aren't touched.")
         ];
 
         // Same order as PluginCleanupMode.
-        internal static readonly string[] PluginModes = ["Stop them loading, the DLLs stay", "Delete the DLLs", "Both"];
+        internal static readonly string[] PluginModes = ["Don't load them", "Delete the DLLs", "Both"];
 
         // Everything, on or off: a task that's off still shows what it would do. So the preview has to be made with
         // every task and with _NvTopps in it.
@@ -76,12 +73,11 @@ namespace NvidiaTelemetryReducer.Views
         internal static TaskGroup Group(Task shown, TaskItem task) => new()
         {
             Id = shown.Id,
-            Section = shown.Section,
             Title = shown.Title,
+            Short = shown.Short,
             Where = task.IsPostInstallOnly ? "Installed only" : task.IsPreInstallOnly ? "Extracted only" : "Installed and extracted",
             Text = shown.Text,
             Warning = shown.Warning,
-            NameHeader = shown.NameHeader,
             IsOn = task.Enabled
         };
 
@@ -192,7 +188,8 @@ namespace NvidiaTelemetryReducer.Views
                     Key = plugin.Key,
                     Name = plugin.Key,
                     FullPath = all[0].Path,
-                    Before = pending > 0 || !all.TrueForAll(i => i.State == PreviewState.AlreadySet) ? "Loads" : "Doesn't load",
+                    // With the DLL still there it may be stopped already, so "Loads" could be wrong
+                    Before = deletes && pending > 0 ? "Installed" : pending > 0 || !all.TrueForAll(i => i.State == PreviewState.AlreadySet) ? "Loads" : "Doesn't load",
                     After = deletes ? "Deleted" : "Doesn't load",
                     Details = string.Join("\n\n", all.Select(i => Details(i, Values(i)))),
                     Values = Math.Max(pending, 1),
@@ -204,7 +201,7 @@ namespace NvidiaTelemetryReducer.Views
                     Note = isNvTopps ? "Automatic Tuning might not work" : null
                 });
             }
-            // The one that can be kept goes last, right where its note is easy to see.
+            // The one that can be kept goes last.
             return [.. rows.OrderBy(r => r.CanBeKept)];
         }
 

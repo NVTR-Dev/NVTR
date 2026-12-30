@@ -36,7 +36,7 @@ internal static class SampleData
         model.Tasks.Groups = Groups();
         model.Installer.Groups = folder.Length == 0
             ? PreviewRows.WithoutFolder(TaskCatalog.CreateDefaultTasks(), target == Target.Both ? TargetScope.Both : TargetScope.PreInstallOnly, PluginCleanupMode.DisableLoadOnly)
-            : target == Target.Both ? [.. Groups()[..^1], Inf(), Groups()[^1]] : [.. Groups().Where(g => g.Id is "1" or "2" or "3" or "4"), Inf(), Groups()[^1]];
+            : target == Target.Both ? [.. Groups()[..^2], Inf(), .. Groups()[^2..]] : [.. Groups().Where(g => g.Id is "1" or "2" or "3" or "4"), Inf(), Groups()[^1]];
         foreach (var entry in Log) model.Log.Add(entry);
         if (applied) Apply(model);
         return model;
@@ -48,6 +48,7 @@ internal static class SampleData
         ("Basic", () => Model()),
         ("Basic after a run", () => Model(applied: true, restart: true)),
         ("Tasks", () => Model(ShellPage.Tasks)),
+        ("Tasks explained", () => Opened(Model(ShellPage.Tasks, target: Target.Both, folder: Folder))),
         ("Tasks after a run", () => Model(ShellPage.Tasks, applied: true, restart: true)),
         ("Tasks without a folder", () => Model(ShellPage.Tasks, target: Target.Extracted)),
         ("Tasks for an installer", () => Model(ShellPage.Tasks, target: Target.Extracted, folder: Folder)),
@@ -56,6 +57,12 @@ internal static class SampleData
         ("Log", () => Model(ShellPage.Log)),
         ("Settings", () => Model(ShellPage.Settings))
     ];
+
+    private static ShellModel Opened(ShellModel model)
+    {
+        foreach (var task in model.List.Groups) task.IsOpen = true;
+        return model;
+    }
 
     // Inside the window, at its usual size and at its smallest. Tall is for seeing a whole page without scrolling.
     public const double Width = 1140, Height = 712, SmallWidth = 1060, SmallHeight = 640, Tall = 1900;

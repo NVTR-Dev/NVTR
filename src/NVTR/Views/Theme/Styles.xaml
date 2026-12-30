@@ -320,7 +320,55 @@
     <!-- In the list of tasks, off gets an x so it's not only the color that tells them apart -->
     <Style x:Key="Ui.TaskCheck" TargetType="CheckBox" BasedOn="{StaticResource Ui.Check}">
         <Setter Property="Tag" Value="Cross" />
-        <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.Focus}" />
+        <!-- Around the box, not around the whole height of the row -->
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Rectangle Height="22" Margin="-3,0" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Opens and closes what a task does -->
+    <Style x:Key="Ui.Unfold" TargetType="ToggleButton">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style>
+                    <Setter Property="Control.Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Rectangle Height="24" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ui.Text}" StrokeThickness="2" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                        <Path x:Name="Arrow" UseLayoutRounding="False" Width="16" Height="16" Data="M5.75,3.5 L10.25,8 L5.75,12.5" Stroke="{DynamicResource Ui.Soft}" StrokeThickness="1.5" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Arrow" Property="Data" Value="M3.5,5.5 L8,10 L12.5,5.5" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource Ui.Text}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- The pages, in the sidebar -->
@@ -508,12 +556,13 @@
         </Setter>
     </Style>
     <Style x:Key="Ui.ScrollBar" TargetType="ScrollBar">
+        <Setter Property="Background" Value="{DynamicResource Ui.Chrome}" />
         <Setter Property="Width" Value="15" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
-                    <Grid Background="{DynamicResource Ui.Chrome}">
+                    <Grid Background="{TemplateBinding Background}">
                         <Track x:Name="PART_Track" IsDirectionReversed="True">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource Ui.ScrollPage}" />

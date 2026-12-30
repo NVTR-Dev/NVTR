@@ -2,9 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only (with additional terms, see NOTICE)
 namespace NvidiaTelemetryReducer.Views
 {
-    // Tasks that go under the same title. The buttons for all of them go next to the first one.
-    internal sealed record TaskSection(string Title, IReadOnlyList<TaskGroup> Groups, bool IsFirst);
-
     // What Tasks lists: for what's installed, for an extracted installer or for both.
     internal sealed class TaskListModel : Observable
     {
@@ -21,17 +18,19 @@ namespace NvidiaTelemetryReducer.Views
             get => _groups;
             set
             {
+                // The PC gets looked at again all the time, and that shouldn't close what someone is reading.
+                var open = _groups.Where(g => g.IsOpen).Select(g => g.Id).ToHashSet();
                 foreach (var g in _groups) g.Toggled -= OnToggled;
                 _groups = value;
-                foreach (var g in _groups) g.Toggled += OnToggled;
-                foreach (var g in _groups) (g.CanEdit, g.AfterRun) = (_canEdit, _afterRun);
-                Sections = [.. _groups.GroupBy(g => g.Section).Select((s, i) => new TaskSection(s.Key, [.. s], i == 0))];
+                foreach (var g in _groups)
+                {
+                    g.Toggled += OnToggled;
+                    (g.CanEdit, g.AfterRun, g.IsOpen) = (_canEdit, _afterRun, open.Contains(g.Id));
+                }
                 Raise();
                 Changed?.Invoke();
             }
         }
-
-        public IReadOnlyList<TaskSection> Sections { get; private set; } = [];
 
         public IEnumerable<ChangeRow> Rows => _groups.SelectMany(g => g.Rows);
 
@@ -56,8 +55,13 @@ namespace NvidiaTelemetryReducer.Views
             {
                 if (!Set(ref _afterRun, value)) return;
                 foreach (var g in _groups) g.AfterRun = value;
+                Raise();
             }
         }
+
+        // "Now, After" until something is applied, then "Before, Now".
+        public string FirstHeader => _afterRun ? "Before" : "Now";
+        public string SecondHeader => _afterRun ? "Now" : "After";
 
         public bool CanEdit
         {

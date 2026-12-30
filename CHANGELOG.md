@@ -11,9 +11,9 @@
 
 ### Changed
 
-- Same pages as before with a new look. Basic Mode and Tasks explain what each task does.
+- Same pages as before with a new look. Basic Mode explains what each task does, and in Tasks you can click one to read it.
 - NVTR makes a restore point on its own before a run, instead of asking every time. You can turn it off in Settings & About.
-- Tasks only asks for the installer's folder when you pick "Extracted installer" or "Both".
+- Tasks only asks for the installer's folder when you pick "Extracted" or "Both".
 - If the NVIDIA services still need a restart, a notice stays at the top until you do it.
 - NVTR's questions and notices follow its theme, and the user guide is easier to read.
 - NVTR stays sharp when you move it to a monitor with another scale.

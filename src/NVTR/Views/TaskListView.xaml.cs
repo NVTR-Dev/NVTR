@@ -4,15 +4,13 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace NvidiaTelemetryReducer.Views
 {
     internal partial class TaskListView : UserControl
     {
         private const double NarrowBelow = 900;
-
-        public static readonly DependencyProperty IsNarrowProperty =
-            DependencyProperty.Register(nameof(IsNarrow), typeof(bool), typeof(TaskListView));
 
         private ShellModel? _model;
         private string _shown = "";
@@ -24,19 +22,14 @@ namespace NvidiaTelemetryReducer.Views
             InitializeComponent();
             SizeChanged += (_, e) =>
             {
-                IsNarrow = e.NewSize.Width < NarrowBelow;
-                Resources["AfterWidth"] = new GridLength(IsNarrow ? 168 : 190);
-                Resources["StatusWidth"] = new GridLength(IsNarrow ? 100 : 104);
+                // As much as their longest values need, and the rest is for the names
+                bool narrow = e.NewSize.Width < NarrowBelow;
+                Resources["BeforeWidth"] = new GridLength(narrow ? 232 : 242);
+                Resources["AfterWidth"] = new GridLength(narrow ? 150 : 178);
             };
+            // The rows are square and the box isn't
+            Scroll.SizeChanged += (_, e) => Scroll.Clip = new RectangleGeometry(new Rect(e.NewSize), 3, 3);
             AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnClick));
-            NoticeView.ShowAllOf(TargetBox);
-            // With what the task does under it
-            List.RequestBringIntoView += (_, e) =>
-            {
-                if (e.OriginalSource is not CheckBox { Tag: "Cross", Parent: Grid row }) return;
-                e.Handled = true;
-                row.BringIntoView(new Rect(0, -6, row.ActualWidth, 80));
-            };
             // A path can be pasted too.
             FolderBox.KeyDown += (_, e) =>
             {
@@ -60,10 +53,10 @@ namespace NvidiaTelemetryReducer.Views
         public event Action<string>? FolderTyped;
         public event Action? DefaultsPressed;
 
-        public bool IsNarrow
+        // Anywhere on the task's line, not only on its arrow.
+        private void OnBandClick(object sender, MouseButtonEventArgs e)
         {
-            get => (bool)GetValue(IsNarrowProperty);
-            private set => SetValue(IsNarrowProperty, value);
+            if (sender is FrameworkElement { DataContext: TaskGroup task }) task.IsOpen = !task.IsOpen;
         }
 
         private void OnClick(object sender, RoutedEventArgs e)

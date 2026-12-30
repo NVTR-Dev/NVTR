@@ -44,14 +44,9 @@ public class WindowLayoutTests
     {
         Same(0, 0, 233, 677, d.Box("Sidebar"));
         Same(928, 11, 188, 34, d.Box("PrimaryButton"));
-        Same(257, 69, 859, 80, d.Box("RestorePointBox"));
-        Same(257, 161, 859, 50, d.Box("TargetBox"));
-        At(d, "Logging configuration", 257, 246);
-        At(d, "CONF files", 326, 289);
-        At(d, "messagebus.conf", 304, 370);
-        At(d, "\"LogLevel\": 4", 592, 370);
-        At(d, "\"LogLevel\": 0", 834, 370);
-        At(d, "Will change", 1024, 370);
+        Same(257, 69, 859, 48, d.Box("TargetBox"));
+        Same(257, 129, 859, 48, d.Box("RestorePointBox"));
+        Same(257, 189, 859, 476, d.Box("Table"));
     });
 
     // One page at a time, and the sidebar says which one.
@@ -374,11 +369,10 @@ public class WindowLayoutTests
         {
             Drawn.Run(SampleData.Model(ShellPage.Tasks), d =>
             {
-                // Each task has a table of its own, and all of them have to look like the same one.
                 foreach (string[] column in new[]
                 {
-                    new[] { "File", "Plugin", "Registry key", "messagebus.conf", "_NvTopps", @"Watchdog\Session" },
-                    ["Now", "\"LogLevel\": 4", "Loads", "-l 3"], ["After", "Doesn't load", "-l 0", "0.0.0.0"], ["Status", "Will change", "Already set"]
+                    new[] { "File or registry key", "messagebus.conf", "arguments.txt", "NvTelemetry.json", "_NvTopps", @"Watchdog\Session" },
+                    ["Now", "\"LogLevel\": 4", "Loads", "-l 3"], ["After", "Doesn't load", "-l 0", "0.0.0.0"], ["Status", "Will change", "Already set", "1 to change", "Off"]
                 })
                 {
                     var lefts = d.Lines().Where(l => column.Contains(l.Text) && l.Element.FontSize < 14)
@@ -389,6 +383,27 @@ public class WindowLayoutTests
                 Assert.Single(boxes);
             }, width: width * text, height: SampleData.Height * text, scale: scale, text: text);
         }
+    }
+
+    // Not the columns when the scrollbar shows up, nor what was just clicked.
+    [Theory]
+    [InlineData(SampleData.SmallWidth, SampleData.SmallHeight)]
+    [InlineData(SampleData.Width, SampleData.Height)]
+    public void Nothing_moves_in_Tasks(double width, double height)
+    {
+        var seen = new HashSet<string>();
+        var bars = new HashSet<bool>();
+        foreach (var target in Enum.GetValues<Target>())
+        foreach (string folder in new[] { "", SampleData.Folder })
+        {
+            Drawn.Run(SampleData.Model(ShellPage.Tasks, target: target, folder: folder), d =>
+            {
+                seen.Add(string.Join(" ", new[] { "Now", "After", "Status" }.Select(t => d.LineOf(t).Left)) + string.Join(" ", new[] { "InstalledRadio", "ExtractedRadio", "BothRadio" }.Select(d.Box)));
+                bars.Add(((ScrollViewer)d.Named("Scroll")).ScrollableHeight > 0);
+            }, width: width, height: height);
+        }
+        Assert.Single(seen);
+        Assert.Equal(2, bars.Count);
     }
 
     [Fact]

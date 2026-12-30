@@ -3,6 +3,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using NvidiaTelemetryReducer.Views;
@@ -43,14 +44,14 @@ public class KeyboardTests
     [InlineData("Basic", "Basic Mode > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Restart services > " +
         "Create restore point > System Protection... > I use Automatic Tuning in NVIDIA App > Enable Basic Settings > Undo All Changes (3) > Customize in Tasks > Buy us a coffee > Basic Mode")]
     [InlineData("Tasks", "Tasks > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Restart services > Undo All Changes (3) > Apply 11 Changes > " +
-        "Create restore point > System Protection... > Installed driver and app > Enable all > Disable all > Defaults > #1 CONF files > #2 JSON files > #3 NVI files > " +
-        "#4 Display.NvContainer arguments.txt > #5 NVIDIA App AI server (MCP) > #6 Driver telemetry plugins > Stop them loading, the DLLs stay > I use Automatic Tuning in NVIDIA App > " +
-        "#9 Log levels in the registry > #10 Telemetry endpoint > Buy us a coffee > Tasks")]
+        "Installed > Enable all > Disable all > Defaults > Create restore point > System Protection... > #1 CONF files > What #1 does > #2 JSON files > What #2 does > #3 NVI files > What #3 does > " +
+        "#4 Display.NvContainer arguments.txt > What #4 does > #5 NVIDIA App AI server (MCP) > What #5 does > #6 Driver telemetry plugins > What #6 does > Don't load them > I use Automatic Tuning in NVIDIA App > " +
+        "#9 Log levels in the registry > What #9 does > #10 Telemetry endpoint > What #10 does > Buy us a coffee > Tasks")]
     [InlineData("Targets", "Targets & Services > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Check again > Restart services > " +
         "Installed NVIDIA folders found > Extracted driver folders found > Settings > Log file > This session's backups > Buy us a coffee > Targets & Services")]
     [InlineData("Log", "Activity Log > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > Open log file > Clear > Copy > Activity Log > Buy us a coffee > Activity Log")]
     [InlineData("Settings", "Settings & About > User guide > Report an issue > GitHub > Guru3D > App data > Backups > m_w_h's guide > " +
-        "Reset to defaults > Same as Windows > 100% > Make a restore point first, every time changes are applied > reddit.com/r/nvidia > github.com/NVTR-Dev/NVTR > forums.guru3d.com > License > Buy us a coffee > Settings & About")]
+        "Reset to defaults > Same as Windows > 100% > Make a restore point first, once per session > reddit.com/r/nvidia > github.com/NVTR-Dev/NVTR > forums.guru3d.com > License > Buy us a coffee > Settings & About")]
     public void Tab_goes_the_way_it_reads(string page, string expected)
     {
         var model = SampleData.Model(Enum.Parse<ShellPage>(page));
@@ -68,10 +69,7 @@ public class KeyboardTests
     // Going back up with Shift+Tab, a button came into view with the box it's in cut off.
     [Theory]
     [InlineData("Basic", "RestorePointButton", "RestorePointBox", 1)]
-    [InlineData("Tasks", "RestorePointButton", "RestorePointBox", 1)]
-    [InlineData("Tasks", "InstalledRadio", "TargetBox", 1)]
     [InlineData("Basic", "RestorePointButton", "RestorePointBox", 1.5)]
-    [InlineData("Tasks", "RestorePointButton", "RestorePointBox", 1.5)]
     public void The_whole_box_comes_into_view(string page, string button, string box, double text)
     {
         Drawn.Run(SampleData.Model(Enum.Parse<ShellPage>(page)), d =>
@@ -87,6 +85,33 @@ public class KeyboardTests
             Assert.InRange(d.Box(box).Top, d.Box("Header").Bottom + 11 * text, d.Box(scroll).Bottom);
             Assert.True(d.Box(box).Bottom <= d.Box(scroll).Bottom);
         }, width: SampleData.SmallWidth * text, height: SampleData.SmallHeight * text, text: text);
+    }
+
+    [Fact]
+    public void A_task_opens_and_stays_open_when_the_PC_is_looked_at_again()
+    {
+        var model = SampleData.Model(ShellPage.Tasks);
+        Drawn.Run(model, d =>
+        {
+            using var source = d.Attach();
+            d.Settle();
+            var first = model.Tasks.Groups[0];
+            bool Reads() => d.Lines().Any(l => l.Text == first.Text);
+            Assert.False(Reads());
+            var arrow = d.All<ToggleButton>().First(b => Name(b) == "What #1 does");
+            arrow.IsChecked = true;
+            d.Settle();
+            Assert.True(Reads() && first.IsOpen);
+            model.Tasks.Groups = SampleData.Groups();
+            d.Settle();
+            Assert.Equal(["1"], model.Tasks.Groups.Where(g => g.IsOpen).Select(g => g.Id));
+            // The line works like its arrow
+            void Click(string text) => d.LineOf(text).Element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.MouseUpEvent });
+            Click("CONF files");
+            Assert.False(model.Tasks.Groups[0].IsOpen);
+            Click("Log levels, added where they're missing");
+            Assert.True(model.Tasks.Groups[1].IsOpen);
+        });
     }
 
     [Fact]
@@ -114,8 +139,8 @@ public class KeyboardTests
         {
             using var source = d.Attach();
             d.Settle();
-            Go("Installed driver and app", "Extracted installer", "Both");
-            Go("Stop them loading, the DLLs stay", "Delete the DLLs", "Both");
+            Go("Installed", "Extracted", "Both");
+            Go("Don't load them", "Delete the DLLs", "Both");
 
             void Go(params string[] choices)
             {
